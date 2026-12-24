@@ -187,7 +187,7 @@ export const computeAge = (birth: Date, reference: Date = new Date(), locale: Lo
     chineseZodiac: chineseZodiacFor(start.getFullYear(), locale),
     bornWeekday: start.getDay(),
     leapDay,
-    isBirthdayToday: start.getMonth() === today.getMonth() && start.getDate() === today.getDate()
+    isBirthdayToday: daysUntilBirthday === 0
   };
 };
 
