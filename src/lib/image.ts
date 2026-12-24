@@ -32,8 +32,10 @@ export const loadImageElement = (source: string): Promise<HTMLImageElement> =>
   });
 
 export const loadImageFile = async (file: File): Promise<LoadedImage> => {
+  if (!file.size || file.size > 25 * 1024 * 1024) throw new Error('Choose a nonempty image up to 25 MB.');
   const dataUrl = await readAsDataUrl(file);
   const element = await loadImageElement(dataUrl);
+  if (!element.naturalWidth || !element.naturalHeight || element.naturalWidth * element.naturalHeight > 40000000) throw new Error('Image exceeds the 40 megapixel processing limit.');
   return {
     element,
     width: element.naturalWidth,
@@ -110,7 +112,7 @@ export const drawToCanvas = (
 export const canvasToBlob = (canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> =>
   new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error(`${type} is not supported by this browser`))),
+      (blob) => (blob && blob.type === type ? resolve(blob) : reject(new Error(`${type} is not supported by this browser`))),
       type,
       quality
     );
@@ -127,8 +129,10 @@ export const downloadBlob = (blob: Blob, filename: string): void => {
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;
+  document.body.append(link);
   link.click();
-  URL.revokeObjectURL(url);
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
 };
 
 /**
