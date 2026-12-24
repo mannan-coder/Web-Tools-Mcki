@@ -577,7 +577,7 @@ if (workspace) {
           if (sample === null) return { type: 'null' };
           if (Array.isArray(sample)) return { type: 'array', items: sample.length > 0 ? infer(sample[0]) : {} };
           if (typeof sample === 'object') {
-            const properties: Record<string, unknown> = {};
+            const properties: Record<string, unknown> = Object.create(null);
             for (const [key, entry] of Object.entries(sample as Record<string, unknown>)) properties[key] = infer(entry);
             return { type: 'object', properties, required: Object.keys(properties) };
           }
@@ -621,12 +621,13 @@ if (workspace) {
         const times = Math.max(1, Math.min(Number.isFinite(requested) ? Math.floor(requested) : 3, 1000));
         const choice = workspace.querySelector<HTMLSelectElement>('.repeat-separator')?.value ?? 'newline';
         const separator = choice === 'newline' ? '\n' : choice === 'space' ? ' ' : choice === 'comma' ? ', ' : '';
+        if (value.length * times + separator.length * (times - 1) > 2000000) throw new Error(text('Repeated output exceeds two million characters.', '重复输出过长。'));
         setOutput(Array.from({ length: times }, () => value).join(separator));
       } else if (slug === 'iso-week') {
         const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value.trim());
         if (!match) throw new Error(text('Enter a date such as 2026-09-28.', '请输入形如 2026-09-28 的日期。'));
         const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-        if (Number.isNaN(date.getTime())) throw new Error(text('That date does not exist.', '该日期不存在。'));
+        if (Number.isNaN(date.getTime()) || date.getUTCFullYear() !== Number(match[1]) || date.getUTCMonth() + 1 !== Number(match[2]) || date.getUTCDate() !== Number(match[3])) throw new Error(text('That date does not exist.', '该日期不存在。'));
         const weekday = date.getUTCDay();
         const thursday = new Date(date);
         thursday.setUTCDate(date.getUTCDate() + 4 - (weekday || 7));
@@ -708,15 +709,13 @@ if (workspace) {
   workspace.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((button) => button.addEventListener('click', () => { void run(Number(button.dataset.action)); }));
   workspace.querySelector('.copy-output')?.addEventListener('click', async () => {
     if (!output.value) return;
-    await navigator.clipboard.writeText(output.value);
-    notify(text('Result copied', '结果已复制'));
+    try { await navigator.clipboard.writeText(output.value); notify(text('Result copied', '结果已复制')); } catch { output.focus(); output.select(); notify(text('Copy unavailable. Copy the selected text manually.', '请手动复制选中的文本。'), true); }
   });
   workspace.querySelector('.clear-tool')?.addEventListener('click', () => {
     if (input) input.value = '';
     if (secondary) secondary.value = '';
     output.value = '';
-    localStorage.removeItem(storageKey);
-    localStorage.removeItem(secondaryStorageKey);
+    try { localStorage.removeItem(storageKey); localStorage.removeItem(secondaryStorageKey); } catch { /* storage unavailable */ }
     refreshEditors();
     input?.focus();
   });
