@@ -119,7 +119,10 @@ check('a range ending at the last page is not reported', parsePageRanges('8-', 1
 check('a range starting at the first page is not reported', parsePageRanges('-3', 10).issues, []);
 check('a fully invalid range still reports out-of-range', parsePageRanges('20-30', 10).issues, [{ code: 'out-of-range', token: '20-30' }]);
 // 全是无效片段时退回全选，用户不会面对一个空计划
-check('all-invalid input falls back to everything', parsePageRanges('20-30', 10).isEverything, true);
+check('all-invalid input never selects everything', parsePageRanges('20-30', 10).isEverything, false);
+check('invalid range selects no pages', parsePageRanges('abc', 10).pages, []);
+check('invalid extraction produces no files', planSplit({ mode: 'extract', pageCount: 10, ranges: 'abc' }).plans, []);
+check('invalid split token does not leak full document', planSplit({ mode: 'ranges', pageCount: 10, ranges: '2,abc' }).plans.map(p => p.pages), [[2]]);
 check('mixed valid and invalid keeps the valid pages', parsePageRanges('2, abc', 10).pages, [2]);
 check('no pages at all yields nothing', parsePageRanges('1-3', 0).pages, []);
 
