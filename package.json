@@ -80,7 +80,8 @@
     "verify:supply-chain": "node scripts/verify-supply-chain.mjs",
     "verify:content-seo": "node --experimental-strip-types scripts/verify-content-seo.mjs",
     "verify:release-safety": "node scripts/verify-release-safety.mjs",
-    "deploy:worker": "wrangler deploy --config ./wrangler.toml"
+    "deploy:worker": "wrangler deploy --config ./wrangler.toml",
+    "verify:productivity": "node --experimental-strip-types scripts/verify-productivity.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.0",
