@@ -25,3 +25,12 @@ unique(articles.map(a=>a.slug),'Duplicate article slugs');
 for(const a of articles){assert(a.sections.length>=3, 'Incomplete article: '+a.slug);assert(a.tools.length>=2,'Missing contextual links: '+a.slug);unique(a.sections.map(s=>s[0]),'Repeated article headings: '+a.slug);for(const [heading,body] of a.sections){assert(heading.trim()&&body.trim(),'Empty article section: '+a.slug);}}
 const linkedTools=new Set(articles.flatMap(a=>a.tools));
 console.log('Editorial link coverage: '+linkedTools.size+'/'+tools.length+' tools');
+
+const toolInfo=readFileSync(new URL('../src/components/ToolInfo.astro',import.meta.url),'utf8');
+const faqMatch=toolInfo.match(/const faqByTool: Record<string, string\[\]\[\]> = ([\s\S]*?);\nconst faqs/);
+assert(faqMatch,'Missing FAQ data');
+const faqData=JSON.parse(faqMatch[1]);
+assert.equal(Object.keys(faqData).length,tools.length);
+for(const t of tools){assert(faqData[t.slug]?.length,'Missing FAQ: '+t.slug);for(const [q,a] of faqData[t.slug])assert(q.trim()&&a.trim(),'Empty FAQ: '+t.slug);}
+unique(Object.values(faqData).flat().map(([q])=>q),'Duplicate FAQ questions');
+console.log('FAQ coverage: '+Object.keys(faqData).length+'/'+tools.length);
