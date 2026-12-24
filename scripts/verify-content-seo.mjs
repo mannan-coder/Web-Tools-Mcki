@@ -40,3 +40,7 @@ for(const t of tools)assert(linkedTools.has(t.slug),'Unlinked tool: '+t.slug);
 unique(articles.flatMap(a=>a.sections.map(s=>s[1])),'Duplicate article section bodies');
 for(const a of articles){unique(a.tools,'Repeated tool links: '+a.slug);}
 console.log('Editorial coverage and duplicate section checks passed');
+
+for(const t of tools){const g=studioGuides[t.slug];for(const key of ['steps','example','caution','detail'])assert(typeof g[key]==='string'&&g[key].trim().length>0,'Missing guide '+key+': '+t.slug);}
+unique(tools.map(t=>studioGuides[t.slug].example),'Duplicate practical examples');
+console.log('Guide completeness and example uniqueness verified');
