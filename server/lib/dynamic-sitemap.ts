@@ -4,7 +4,7 @@ import { validSlug } from './cms.ts';
 const xml = (s:string) => s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]!));
 export function sitemapPaths(disabled:readonly string[], published:readonly string[]):string[]{
  const blocked=new Set(disabled);
- return [...new Set(['/', '/learn/', '/workspaces/', '/text-workspace/', '/image-workspace/', '/pdf-workspace/', ...['en'].flatMap(l=>['about','contact','privacy','sitemap'].map(p=>`/${l}/${p}`)), ...tools.filter(t=>!blocked.has(t.slug)).flatMap(t=>['en'].map(l=>`/${l}/${t.slug}`)), ...articles.map(a=>`/learn/${a.slug}/`), ...published.filter(validSlug).map(s=>`/learn/cms/${s}/`)])];
+ return [...new Set(['/', '/learn/', '/editorial-standards/', '/workspaces/', '/text-workspace/', '/image-workspace/', '/pdf-workspace/', ...['en'].flatMap(l=>['about','contact','privacy','sitemap'].map(p=>`/${l}/${p}`)), ...tools.filter(t=>!blocked.has(t.slug)).flatMap(t=>['en'].map(l=>`/${l}/${t.slug}`)), ...articles.map(a=>`/learn/${a.slug}/`), ...published.filter(validSlug).map(s=>`/learn/cms/${s}/`)])];
 }
 export function renderSitemap(origin:string, disabled:readonly string[], published:readonly string[]):string{
  const base=new URL(origin); if(!['https:','http:'].includes(base.protocol))throw new Error('Invalid site origin');
