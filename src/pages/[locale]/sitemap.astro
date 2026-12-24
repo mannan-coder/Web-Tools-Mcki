@@ -11,10 +11,10 @@ const brand = brands[locale].brand;
 ---
 
 <BaseLayout locale={locale} title={chinese ? `站点地图｜${brand}` : `Sitemap | ${brand}`} description={chinese ? `浏览${brand}的全部在线工具和站点页面。` : `Browse every online tool and site page on ${brand}.`} pathname={`/${locale}/sitemap`}>
-  <article class="legal-page sitemap-page">
-    <p class="eyebrow">{chinese ? '工具栈' : 'MCKI'}</p>
+  <article class="legal-page info-page sitemap-page">
+    <header class="info-hero"><p class="eyebrow">{chinese ? '工具栈' : 'MCKI'}</p>
     <h1>{chinese ? '站点地图' : 'Sitemap'}</h1>
-    <p>{chinese ? '在这里浏览所有工具和站点页面。搜索引擎可使用 XML 站点地图。' : 'Browse all tools and site pages here. Search engines can use the XML sitemap.'}</p>
+    <p>{chinese ? '在这里浏览所有工具和站点页面。搜索引擎可使用 XML 站点地图。' : 'Browse all tools and site pages here. Search engines can use the XML sitemap.'}</p></header><div class="info-body sitemap-directory">
     {categoryEntries().map(([category, label]) => (
       <section>
         <h2>{label[locale]}</h2>
@@ -23,7 +23,7 @@ const brand = brands[locale].brand;
         </ul>
       </section>
     ))}
-    <h2>{chinese ? '站点页面' : 'Site pages'}</h2>
+    <section><h2>{chinese ? '站点页面' : 'Site pages'}</h2>
     <ul class="legal-link-list">
       <li><a href={`/${locale}/about`}>{chinese ? `关于${brand}` : `About ${brand}`}</a></li>
       <li><a href={`/${locale}/privacy`}>{chinese ? '隐私政策' : 'Privacy policy'}</a></li>
@@ -31,5 +31,6 @@ const brand = brands[locale].brand;
       <li><a href="/learn/">Knowledge center (EN)</a></li>
       <li><a href="/sitemap.xml">{chinese ? 'XML 站点地图' : 'XML sitemap'}</a></li>
     </ul>
+    </section></div>
   </article>
 </BaseLayout>
