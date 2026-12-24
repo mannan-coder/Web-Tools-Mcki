@@ -34,3 +34,9 @@ assert.equal(Object.keys(faqData).length,tools.length);
 for(const t of tools){assert(faqData[t.slug]?.length,'Missing FAQ: '+t.slug);for(const [q,a] of faqData[t.slug])assert(q.trim()&&a.trim(),'Empty FAQ: '+t.slug);}
 unique(Object.values(faqData).flat().map(([q])=>q),'Duplicate FAQ questions');
 console.log('FAQ coverage: '+Object.keys(faqData).length+'/'+tools.length);
+
+assert.equal(linkedTools.size,tools.length,'Incomplete editorial tool coverage');
+for(const t of tools)assert(linkedTools.has(t.slug),'Unlinked tool: '+t.slug);
+unique(articles.flatMap(a=>a.sections.map(s=>s[1])),'Duplicate article section bodies');
+for(const a of articles){unique(a.tools,'Repeated tool links: '+a.slug);}
+console.log('Editorial coverage and duplicate section checks passed');
