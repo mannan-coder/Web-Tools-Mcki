@@ -32,6 +32,7 @@ const popular = popularSlugs.map((slug) => {
   return tool;
 });
 const categories = categoryEntries();
+const taskOptions = [["Prepare a PDF application","Combine scans and documents, arrange pages and check the result.","pdf merge combine scan application certificate document submission","pdf-merge","pdf-application-package"],["Fix an API response","Inspect JSON and compare payloads before testing your server.","api json error debug developer validation response","json-formatter","json-contract-testing"],["Make website images smaller","Compare image dimensions, formats and compression.","photo image compress resize website speed picture","image-compressor","website-image-budget"],["Create a printable QR code","Generate a code and verify its destination before printing.","qr barcode menu poster campaign scan","qr-generator","qr-code-campaign-checklist"],["Compare loan payments","Compare monthly payments and total borrowing costs.","loan interest repayment finance monthly payment","loan-calculator","loan-estimate-comparison"],["Clean up a CSV import","Inspect separators, identifiers and encoding before importing.","csv excel spreadsheet import data columns","csv-json","csv-import-troubleshooting"],["Fix a date or timestamp","Check seconds, milliseconds and calendar boundaries.","date time timestamp timezone unix calendar","timestamp","date-time-api-checklist"],["Publish documentation","Review Markdown formatting, tables and links.","markdown writing documentation table publish","markdown-to-html","markdown-publishing-review"],["Prepare website icons","Check icon readability and exported assets.","favicon app icon logo branding","favicon-generator","responsive-icon-checklist"],["Understand password hashes","Explore fictional examples of password hashing and verification.","password bcrypt hash security login","bcrypt","password-storage-basics"]];
 // 首页搜索用整张表做数据源，内联进 HTML 只保留渲染所需的最小字段。
 const searchIndex = tools.map((tool) => ({
   s: tool.slug,
@@ -61,6 +62,7 @@ const searchIndex = tools.map((tool) => ({
 
 </section>
 
+{!zh && <section class="home-section task-finder" aria-labelledby="task-finder-title"><div class="section-heading"><h2 id="task-finder-title">What do you need to get done?</h2><a class="text-link" href="/learn/">Browse practical guides →</a></div><p>Find a starting tool and a step-by-step guide for your task.</p><label for="task-query">Describe your task</label><input id="task-query" type="search" placeholder="e.g. combine PDF documents or compress a photo" autocomplete="off"/><p id="task-count" role="status"></p><div class="workflow-grid" id="task-results">{taskOptions.map(([title,description,keywords,slug,article])=><article data-task={`${title} ${description} ${keywords}`.toLowerCase()}><h3>{title}</h3><p>{description}</p><a class="text-link" href={`/en/${slug}`}>Open tool →</a><p><a href={`/learn/${article}/`}>Read the guide</a></p></article>)}</div><p id="task-empty" hidden>No matching task. <a href="#all-tools">Browse all tools</a> or try a shorter phrase.</p></section>}
 <section class="home-section studio-featured" aria-label={zh ? '推荐工具' : 'Featured workspaces'}>
   <div class="section-heading"><h2>{zh ? '推荐工具' : 'Start with these tools'}</h2><a class="text-link" href="#all-tools">{t.allTools} →</a></div>
   <div class="mcki-bento">
@@ -164,3 +166,15 @@ const searchIndex = tools.map((tool) => ({
    if (event.key === 'Escape') document.querySelector('#home-search-results')?.setAttribute('hidden','');
  });
 </script>
+
+<script>
+const query=document.querySelector<HTMLInputElement>('#task-query');
+const cards=Array.from(document.querySelectorAll<HTMLElement>('#task-results [data-task]'));
+const count=document.querySelector('#task-count');
+const empty=document.querySelector<HTMLElement>('#task-empty');
+const refreshTasks=()=>{const words=(query?.value.toLowerCase().match(/[a-z0-9]+/g)??[]).filter(w=>!['i','want','to','a','the','my','how','can','do','need','and','for','please'].includes(w));let visible=0;for(const card of cards){const score=words.filter(w=>card.dataset.task?.includes(w)).length;card.hidden=words.length>0&&score===0;if(!card.hidden)visible++;}if(count)count.textContent=visible+' matching tasks';if(empty)empty.hidden=visible!==0;};
+query?.addEventListener('input',refreshTasks);refreshTasks();
+</script>
+<style>
+.task-finder input{display:block;width:100%;max-width:720px;padding:.85rem 1rem;margin:.5rem 0;background:#151515;color:#eee;border:1px solid #666;border-radius:6px}.task-finder input:focus-visible{outline:2px solid #a3e635;outline-offset:3px}.task-finder [hidden]{display:none!important}.task-finder .workflow-grid{margin-top:1rem}.task-finder article a{display:inline-block;margin-top:.4rem}
+</style>
