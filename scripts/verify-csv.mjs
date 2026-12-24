@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {csvToJson} from '../src/lib/csv.ts';
+assert.deepEqual(csvToJson('name,qty\r\nPen,2'),[{name:'Pen',qty:'2'}]);
+assert.deepEqual(csvToJson('name,note\nPen,"red, blue"'),[{name:'Pen',note:'red, blue'}]);
+assert.deepEqual(csvToJson('name,note\nPen,"first\nsecond"'),[{name:'Pen',note:'first\nsecond'}]);
+assert.deepEqual(csvToJson('name,note\nPen,"say ""hi"""'),[{name:'Pen',note:'say "hi"'}]);
+assert.deepEqual(csvToJson('\uFEFFname,note\nPen,  keep  '),[{name:'Pen',note:'  keep  '}]);
+assert.deepEqual(csvToJson('a,b\r1,\r'),[{a:'1',b:''}]);
+for(const bad of ['a,a\n1,2','a,\n1,2','a,b\n1','a,b\n1,2,3','a\n"unclosed','a\n"x"y'])assert.throws(()=>csvToJson(bad));
+console.log('CSV conversion checks passed');
