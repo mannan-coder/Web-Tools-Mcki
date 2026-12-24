@@ -63,8 +63,9 @@ export const parsePageRanges = (input: string, pageCount: number): ParsedRanges 
   if (raw === '') return { pages: allPages(total), issues, isEverything: true };
   if (raw === '*' || /^all$/i.test(raw)) return { pages: allPages(total), issues, isEverything: true };
 
+  const seen = new Set<number>();
   const add = (page: number) => {
-    if (page >= 1 && page <= total && !pages.includes(page)) pages.push(page);
+    if (page >= 1 && page <= total && !seen.has(page)) { seen.add(page); pages.push(page); }
   };
 
   for (const token of raw.split(',').map((part) => part.trim()).filter((part) => part !== '')) {
@@ -252,7 +253,7 @@ export const planSplit = (input: {
 
   for (const token of tokens) {
     const single = parsePageRanges(token, total);
-    if (single.pages.length > 0) groups.push(single.pages);
+    if (single.pages.length > 0 && !(single.isEverything && single.issues.length)) groups.push(single.pages);
   }
 
   return {
