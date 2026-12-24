@@ -12,9 +12,10 @@ interface Props {
   pathname: string;
   noindex?: boolean;
   singleLanguage?: boolean;
+  ogType?: "website" | "article";
 }
 
-const { locale, title, description, pathname, noindex = false, singleLanguage = false } = Astro.props;
+const { locale, title, description, pathname, noindex = false, singleLanguage = false, ogType = "website" } = Astro.props;
 /*
  * 站点根地址一律取自 `Astro.site`，它在 astro.config.mjs 里由 `process.env.SITE_URL`
  * 决定，sitemap 用的也是同一个值。
@@ -46,20 +47,22 @@ const adsEnabled = false; // No ad requests until certified CMP integration.
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow'} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang={htmlLang} href={canonical} />
-    <link rel="alternate" hreflang="x-default" href={canonical} />
+    {!noindex && !singleLanguage && <link rel="alternate" hreflang={htmlLang} href={canonical} />}
+    {!noindex && !singleLanguage && <link rel="alternate" hreflang="x-default" href={canonical} />}
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#111111" />
     <title>{title}</title>
-    {!noindex && <meta property="og:type" content="website" />}
+    {!noindex && <meta property="og:type" content={ogType} />}
     {!noindex && <meta property="og:title" content={title} />}
     {!noindex && <meta property="og:description" content={description} />}
     {!noindex && <meta property="og:url" content={canonical} />}
     {!noindex && <meta property="og:site_name" content="MCKI" />}
     {!noindex && <meta name="twitter:card" content="summary" />}
+    {!noindex && <meta name="twitter:title" content={title} />}
+    {!noindex && <meta name="twitter:description" content={description} />}
     {adsClient && <meta name="google-adsense-account" content={adsClient} />}
     {adsClient && adsEnabled && (
       <script
@@ -70,8 +73,9 @@ const adsEnabled = false; // No ad requests until certified CMP integration.
     )}
   </head>
   <body>
+    <a class="skip-to-content" href="#main-content">Skip to main content</a>
     <Header locale={locale} />
-    <main><slot /></main>
+    <main id="main-content"><slot /></main>
     <Footer locale={locale} />
     <script>import "../scripts/studio-library";</script>
     <div class="toast" role="status" aria-live="polite"></div>
