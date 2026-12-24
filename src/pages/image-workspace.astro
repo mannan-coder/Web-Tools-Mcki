@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout locale="en" title="Batch Image Workspace – Resize and convert images | MCKI" description="Resize and convert multiple images locally in your browser, compare output sizes and download individual results." pathname="/image-workspace/">
+<section class="info-page image-workspace"><header class="info-hero"><p class="premium-kicker">MCKI / PRODUCTIVITY</p><h1>Prepare multiple images in one workspace.</h1><p>Resize, convert and adjust compression for a batch of photographs or graphics without uploading them to a processing server.</p></header>
+<div class="info-body"><label for="batch-files">Choose JPEG, PNG or WebP images (up to 20)</label><input id="batch-files" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+<div class="batch-controls"><label>Maximum width <input id="batch-width" type="number" min="1" max="4096" value="1600"/></label><label>Maximum height <input id="batch-height" type="number" min="1" max="4096" value="1600"/></label><label>Output format <select id="batch-format"><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></label><label>Lossy quality (1–100) <input id="batch-quality" type="number" min="1" max="100" value="85"/></label><button id="batch-run" type="button">Process images</button><button id="batch-clear" type="button">Clear results</button></div>
+<p>Images retain their aspect ratio and are never enlarged. JPEG uses a white background for transparent areas. PNG ignores the quality setting. Animated images are not supported; only a still frame may be exported.</p><p id="batch-status" role="status"></p><div id="batch-results"></div>
+<section><h2>Prepare a website image collection</h2><p>Choose a maximum width and height appropriate for your layout, compare the output sizes and inspect important details before publishing. A conversion can increase file size, so keep the originals. For individual adjustments use the <a href="/en/image-cropper">image cropper</a> or <a href="/en/image-inspector">image inspector</a>.</p><p><a href="/learn/website-image-budget/">Read the website image budget guide</a>.</p></section>
+<section><h2>Privacy and processing limits</h2><p>Files are processed using browser image decoding and canvas. This workspace does not intentionally upload or persist them. Export may remove metadata and change color rendering. Keep originals, especially when metadata or exact color reproduction matters.</p></section></div></section>
+</BaseLayout>
+<script>
+const files=document.querySelector<HTMLInputElement>('#batch-files');
+const run=document.querySelector<HTMLButtonElement>('#batch-run');
+const clear=document.querySelector<HTMLButtonElement>('#batch-clear');
+const results=document.querySelector<HTMLElement>('#batch-results');
+const status=document.querySelector('#batch-status');
+const urls:string[]=[];
+const say=(s:string)=>{if(status)status.textContent=s;};
+const reset=()=>{for(const url of urls)URL.revokeObjectURL(url);urls.length=0;results?.replaceChildren();};
+const number=(id:string)=>Number(document.querySelector<HTMLInputElement>(id)?.value);
+const size=(n:number)=>(n/1024).toFixed(1)+' KiB';
+run?.addEventListener('click',async()=>{
+if(!files||!results||!run)return;
+const selected=Array.from(files.files??[]);const w=number('#batch-width'),h=number('#batch-height'),q=number('#batch-quality');const format=document.querySelector<HTMLSelectElement>('#batch-format')?.value??'image/webp';
+if(!selected.length||selected.length>20||selected.reduce((n,f)=>n+f.size,0)>100*1024*1024){say('Choose 1–20 images totaling no more than 100 MiB.');return;}
+if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>4096||h>4096||!Number.isFinite(q)||q<1||q>100||!['image/jpeg','image/png','image/webp'].includes(format)){say('Check the dimensions, format and quality.');return;}
+reset();run.disabled=true;files.disabled=true;if(clear)clear.disabled=true;let ok=0;
+try{for(const [index,file] of selected.entries()){
+say('Processing '+(index+1)+' of '+selected.length);
+const row=document.createElement('article');const title=document.createElement('h3');title.textContent=file.name;row.append(title);results.append(row);
+let bitmap:ImageBitmap|undefined;
+try{if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('Unsupported format or file exceeds 20 MiB.');
+bitmap=await createImageBitmap(file);if(bitmap.width*bitmap.height>40000000)throw Error('Image exceeds 40 megapixels.');
+const ratio=Math.min(1,w/bitmap.width,h/bitmap.height);const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio));const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable.');
+if(format==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);}ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,format,q/100));if(!blob||blob.type!==format)throw Error('Requested output format is unavailable in this browser.');
+const url=URL.createObjectURL(blob);urls.push(url);const detail=document.createElement('p');detail.textContent=canvas.width+' × '+canvas.height+' pixels · '+size(file.size)+' → '+size(blob.size);const link=document.createElement('a');link.href=url;link.download=file.name.replace(/\.[^.]+$/,'')+'-mcki.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[format]??'img');link.textContent='Download result';row.append(detail,link);ok++;canvas.width=canvas.height=1;
+}catch(error){const p=document.createElement('p');p.textContent=error instanceof Error?error.message:'Could not process image.';row.append(p);}finally{bitmap?.close();}
+}}finally{run.disabled=false;files.disabled=false;if(clear)clear.disabled=false;say(ok+' of '+selected.length+' images processed.');}
+});
+clear?.addEventListener('click',()=>{reset();if(files)files.value='';say('Results cleared.');});
+window.addEventListener('pagehide',event=>{if(!event.persisted)reset();});
+</script>
+<style>
+.batch-controls{display:flex;flex-wrap:wrap;gap:1rem;align-items:end;margin:1rem 0}.batch-controls label{display:grid;gap:.4rem}.batch-controls input,.batch-controls select,.batch-controls button,#batch-files{max-width:100%;padding:.65rem;background:#202020;color:#eee;border:1px solid #777;border-radius:4px}.batch-controls input{width:9rem}#batch-results article{border:1px solid #555;padding:1rem;margin:.75rem 0;overflow-wrap:anywhere}.image-workspace :focus-visible{outline:2px solid #a3e635;outline-offset:3px}
+</style>
