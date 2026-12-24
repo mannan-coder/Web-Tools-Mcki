@@ -18,7 +18,690 @@ const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
 const zh = locale === 'zh';
 const name = tool.title[locale];
 const guide = studioGuides[tool.slug];
-const faqByTool: Record<string, string[][]> = {"json-formatter":[["Does formatting change JSON values?","Formatting changes whitespace outside strings. Parsing and reserializing may also affect duplicate keys or numeric precision."],["Is valid JSON the same as valid API data?","No. The API may require specific fields, types and business rules."]],"text-counter":[["Does a space count as a character?","A space is a character; check the destination's counting rules for Unicode and line endings."],["Why do byte and character counts differ?","UTF-8 uses multiple bytes for many non-ASCII characters."]],"pdf-merge":[["Will merging preserve digital signatures?","Editing a signed PDF can invalidate its digital signatures."],["How can I check the merged result?","Compare its page count with the sum of the input documents and inspect their boundaries."]],"base64":[["Is Base64 encryption?","No. It is reversible encoding without a secret key."],["Why is encoded text longer?","Base64 represents three input bytes using four output characters, with padding when needed."]],"jwt-decoder":[["Does decoding verify a JWT?","No. Verification requires trusted keys, an allowed algorithm and claim validation."]],"percentage-calculator":[["Can percentage growth be calculated from zero?","Ordinary relative percentage growth is undefined when the starting value is zero."]],"image-compressor":[["Does a smaller image always look worse?","Not necessarily. Format, dimensions and encoding settings affect quality and size. Compare the actual exports."]],"qr-generator":[["Can I change a printed static QR code?","The encoded value cannot be changed after printing. A redirect you control can change where a URL leads."]],"regex-tester":[["Will a JavaScript regex work in every language?","No. Regex engines differ in syntax, flags and matching behavior."]],"pdf-extract-text":[["Can text extraction read scanned pages?","A scan without a text layer generally requires OCR rather than ordinary text extraction."]]};
+const faqByTool: Record<string, string[][]> = {
+  "json-formatter": [
+    [
+      "Does formatting change JSON values?",
+      "Formatting changes whitespace outside strings. Parsing and reserializing may also affect duplicate keys or numeric precision."
+    ],
+    [
+      "Is valid JSON the same as valid API data?",
+      "No. The API may require specific fields, types and business rules."
+    ]
+  ],
+  "text-counter": [
+    [
+      "Does a space count as a character?",
+      "A space is a character; check the destination's counting rules for Unicode and line endings."
+    ],
+    [
+      "Why do byte and character counts differ?",
+      "UTF-8 uses multiple bytes for many non-ASCII characters."
+    ]
+  ],
+  "pdf-merge": [
+    [
+      "Will merging preserve digital signatures?",
+      "Editing a signed PDF can invalidate its digital signatures."
+    ],
+    [
+      "How can I check the merged result?",
+      "Compare its page count with the sum of the input documents and inspect their boundaries."
+    ]
+  ],
+  "base64": [
+    [
+      "Is Base64 encryption?",
+      "No. It is reversible encoding without a secret key."
+    ],
+    [
+      "Why is encoded text longer?",
+      "Base64 represents three input bytes using four output characters, with padding when needed."
+    ]
+  ],
+  "jwt-decoder": [
+    [
+      "Does decoding verify a JWT?",
+      "No. Verification requires trusted keys, an allowed algorithm and claim validation."
+    ]
+  ],
+  "percentage-calculator": [
+    [
+      "Can percentage growth be calculated from zero?",
+      "Ordinary relative percentage growth is undefined when the starting value is zero."
+    ]
+  ],
+  "image-compressor": [
+    [
+      "Does a smaller image always look worse?",
+      "Not necessarily. Format, dimensions and encoding settings affect quality and size. Compare the actual exports."
+    ]
+  ],
+  "qr-generator": [
+    [
+      "Can I change a printed static QR code?",
+      "The encoded value cannot be changed after printing. A redirect you control can change where a URL leads."
+    ]
+  ],
+  "regex-tester": [
+    [
+      "Will a JavaScript regex work in every language?",
+      "No. Regex engines differ in syntax, flags and matching behavior."
+    ]
+  ],
+  "pdf-extract-text": [
+    [
+      "Can text extraction read scanned pages?",
+      "A scan without a text layer generally requires OCR rather than ordinary text extraction."
+    ]
+  ],
+  "jsonpath": [
+    [
+      "Why does my query return nothing?",
+      "Check property spelling, nesting and whether the expression selects an array or an object."
+    ]
+  ],
+  "xml-json": [
+    [
+      "Will conversion preserve XML namespaces?",
+      "Not necessarily; verify namespace declarations, attributes and mixed content against the original."
+    ]
+  ],
+  "yaml-json": [
+    [
+      "Why did a quoted number become text?",
+      "Quoted scalars can represent strings; inspect the converted type before deploying configuration."
+    ]
+  ],
+  "csv-json": [
+    [
+      "How do I include a comma inside a field?",
+      "Enclose the field in double quotes and escape embedded quotes according to the CSV dialect."
+    ]
+  ],
+  "toml-json": [
+    [
+      "Can TOML dates round-trip through JSON?",
+      "JSON has no native date type, so inspect how dates are represented."
+    ]
+  ],
+  "properties-yaml": [
+    [
+      "Are dotted keys always nested objects?",
+      "No. Check how the receiving application interprets dotted property names."
+    ]
+  ],
+  "json-escape": [
+    [
+      "Should I escape an entire JSON document?",
+      "Only when embedding it as a string; ordinary JSON objects do not need that extra layer."
+    ]
+  ],
+  "json-to-code": [
+    [
+      "Are generated types a complete API contract?",
+      "No. A sample may omit optional fields or alternative types."
+    ]
+  ],
+  "json-schema-generator": [
+    [
+      "Does one example establish all validation rules?",
+      "No. Add required fields, ranges and other constraints from the actual contract."
+    ]
+  ],
+  "json-diff": [
+    [
+      "Does array order matter?",
+      "Often yes; changing array positions can change meaning even when object key order does not."
+    ]
+  ],
+  "url-encoder": [
+    [
+      "Should I encode an entire URL?",
+      "Usually encode individual parameter values so structural separators remain intact."
+    ]
+  ],
+  "html-entities": [
+    [
+      "Does escaping HTML sanitize markup?",
+      "No. Sanitizing untrusted markup requires a suitable sanitizer and context-specific protections."
+    ]
+  ],
+  "unicode": [
+    [
+      "Why are some emoji represented by two escapes?",
+      "UTF-16 uses surrogate pairs for code points outside the basic multilingual plane."
+    ]
+  ],
+  "binary-text": [
+    [
+      "Why must binary input contain complete bytes?",
+      "UTF-8 decoding requires byte boundaries and valid byte sequences."
+    ]
+  ],
+  "hex-text": [
+    [
+      "Why is an odd number of hex digits invalid?",
+      "Each byte requires two hexadecimal digits."
+    ]
+  ],
+  "url-parser": [
+    [
+      "Is the fragment sent to the server?",
+      "Browsers generally handle URL fragments locally rather than including them in HTTP requests."
+    ]
+  ],
+  "basic-auth": [
+    [
+      "Can I use this header without HTTPS?",
+      "Basic credentials are reversible and need a protected transport."
+    ]
+  ],
+  "rot13": [
+    [
+      "Is ROT13 secure encryption?",
+      "No. Its fixed substitution is easily reversed."
+    ]
+  ],
+  "morse-code": [
+    [
+      "Why do spaces matter in Morse code?",
+      "Separators distinguish letters and words; ambiguous spacing can change the decoded message."
+    ]
+  ],
+  "xor-cipher": [
+    [
+      "Is repeating-key XOR safe for secrets?",
+      "No. Use reviewed authenticated encryption for real confidential data."
+    ]
+  ],
+  "font-subset": [
+    [
+      "Why are some letters missing after subsetting?",
+      "The selected character set may exclude glyphs needed by your text."
+    ]
+  ],
+  "font-converter": [
+    [
+      "Does conversion grant font redistribution rights?",
+      "No. Check the original font license before distributing the result."
+    ]
+  ],
+  "case-converter": [
+    [
+      "Can changing case alter identifiers?",
+      "Yes. Case-sensitive identifiers and acronyms may need to remain unchanged."
+    ]
+  ],
+  "whitespace-cleaner": [
+    [
+      "Is removing indentation safe for code?",
+      "Not always. Python and YAML use indentation structurally."
+    ]
+  ],
+  "text-repeater": [
+    [
+      "Why avoid extremely large repetition counts?",
+      "Large outputs can consume browser memory and make the page unresponsive."
+    ]
+  ],
+  "text-sorter": [
+    [
+      "Why might accented words sort differently?",
+      "Sorting depends on locale and comparison rules."
+    ]
+  ],
+  "line-numberer": [
+    [
+      "Can I paste numbered output directly into code?",
+      "Only if the destination expects numbers; inserted prefixes can invalidate source code."
+    ]
+  ],
+  "text-diff": [
+    [
+      "Does a whitespace difference always change meaning?",
+      "No, but whitespace can be significant in code and structured data."
+    ]
+  ],
+  "markdown-to-html": [
+    [
+      "Is generated HTML safe to publish automatically?",
+      "Review or sanitize untrusted HTML before embedding it."
+    ]
+  ],
+  "markdown-table": [
+    [
+      "How do I include a pipe in a table cell?",
+      "Escape it according to the Markdown renderer's table syntax."
+    ]
+  ],
+  "markdown-resume": [
+    [
+      "Will every applicant tracking system read the export?",
+      "No. Verify the final document against the employer's accepted formats."
+    ]
+  ],
+  "random-string": [
+    [
+      "Is every random string suitable as a secret?",
+      "Only if generated with a cryptographically secure source and sufficient entropy."
+    ]
+  ],
+  "slug-generator": [
+    [
+      "Can two titles produce the same slug?",
+      "Yes. Check for collisions before assigning permanent URLs."
+    ]
+  ],
+  "nato-alphabet": [
+    [
+      "Why use the phonetic alphabet?",
+      "It helps distinguish similar sounding letters during voice communication."
+    ]
+  ],
+  "pinyin-converter": [
+    [
+      "Can a Chinese character have several pronunciations?",
+      "Yes. Context determines the correct reading for many polyphonic characters."
+    ]
+  ],
+  "char-encoding": [
+    [
+      "Why does decoded text look corrupted?",
+      "The selected character encoding may differ from the original byte encoding."
+    ]
+  ],
+  "word-frequency": [
+    [
+      "Why are similar words counted separately?",
+      "Tokenization may treat inflections, punctuation and case as distinct."
+    ]
+  ],
+  "email-normalizer": [
+    [
+      "Can dots always be removed from email addresses?",
+      "No. Provider-specific alias rules must not be applied universally."
+    ]
+  ],
+  "web-calculator": [
+    [
+      "Why can decimal arithmetic show rounding differences?",
+      "Binary floating-point cannot exactly represent every decimal fraction."
+    ]
+  ],
+  "date-calculator": [
+    [
+      "Do all months have the same length?",
+      "No. Calendar month arithmetic differs from adding a fixed number of days."
+    ]
+  ],
+  "age-calculator": [
+    [
+      "Why can age differ around midnight?",
+      "The chosen date and time zone can affect whether a birthday has occurred."
+    ]
+  ],
+  "holiday-schedule": [
+    [
+      "Does a holiday calendar cover every country?",
+      "No. Check the provider's region and year against official local announcements."
+    ]
+  ],
+  "postcode-lookup": [
+    [
+      "Does a postcode identify a single address?",
+      "Not necessarily; postal codes can cover multiple addresses."
+    ]
+  ],
+  "mobile-lookup": [
+    [
+      "Can a number prefix prove the current carrier?",
+      "No. Number portability can change the carrier."
+    ]
+  ],
+  "roman-numeral": [
+    [
+      "Is IIII always an error?",
+      "Some clock faces use IIII, while conventional modern notation uses IV."
+    ]
+  ],
+  "unit-converter": [
+    [
+      "Can mass be converted directly to volume?",
+      "Only with additional information such as density."
+    ]
+  ],
+  "tax-calculator": [
+    [
+      "Is the estimate a tax filing calculation?",
+      "No. Actual liability depends on jurisdiction, tax year and applicable rules."
+    ]
+  ],
+  "loan-calculator": [
+    [
+      "Does a lower monthly payment mean a cheaper loan?",
+      "Not necessarily. A longer term may increase total interest."
+    ]
+  ],
+  "hash-generator": [
+    [
+      "Can a hash be decrypted?",
+      "A cryptographic digest is not ciphertext and has no decryption operation."
+    ]
+  ],
+  "password-strength": [
+    [
+      "Does a high score guarantee account security?",
+      "No. Reuse, phishing and compromised credentials remain risks."
+    ]
+  ],
+  "coordinate-converter": [
+    [
+      "Why does coordinate order matter?",
+      "Swapping latitude and longitude can identify an entirely different location."
+    ]
+  ],
+  "number-base": [
+    [
+      "Why is digit 2 invalid in binary?",
+      "Base two permits only digits zero and one."
+    ]
+  ],
+  "color-converter": [
+    [
+      "Can identical color values look different on screens?",
+      "Yes. Display calibration, color profiles and surrounding colors affect appearance."
+    ]
+  ],
+  "code-beautifier": [
+    [
+      "Does formatting fix program bugs?",
+      "No. Run tests after formatting to verify behavior."
+    ]
+  ],
+  "code-minifier": [
+    [
+      "Should I keep the original source?",
+      "Yes. Retain readable source and appropriate source maps for debugging."
+    ]
+  ],
+  "sql-formatter": [
+    [
+      "Does formatting make SQL safe from injection?",
+      "No. Use parameterized queries and appropriate database permissions."
+    ]
+  ],
+  "http-status": [
+    [
+      "Does HTTP 200 guarantee business success?",
+      "No. An application may report a business error in a successful HTTP response."
+    ]
+  ],
+  "mime-type": [
+    [
+      "Can a file extension prove its content type?",
+      "No. Inspect actual content and validate untrusted files."
+    ]
+  ],
+  "ipv4-converter": [
+    [
+      "How many bits are in an IPv4 address?",
+      "An IPv4 address contains 32 bits."
+    ]
+  ],
+  "whois-lookup": [
+    [
+      "Does missing registrant information mean a domain is unregistered?",
+      "No. Registration information may be redacted for privacy."
+    ]
+  ],
+  "user-agent-parser": [
+    [
+      "Can a user agent prove device identity?",
+      "No. User-agent strings can be reduced, modified or spoofed."
+    ]
+  ],
+  "url-params": [
+    [
+      "Can a query parameter appear more than once?",
+      "Yes. Applications differ in how they interpret repeated keys."
+    ]
+  ],
+  "chmod-calculator": [
+    [
+      "What does permission 755 mean?",
+      "The owner has read, write and execute permissions; group and others have read and execute."
+    ]
+  ],
+  "crontab": [
+    [
+      "Does every scheduler use the same cron syntax?",
+      "No. Field counts, time zones and special expressions vary."
+    ]
+  ],
+  "gitignore-generator": [
+    [
+      "Does gitignore remove already tracked files?",
+      "No. Existing tracked files require separate index changes."
+    ]
+  ],
+  "env-parser": [
+    [
+      "Should I paste production environment variables?",
+      "No. Use fictional values instead of live secrets."
+    ]
+  ],
+  "mermaid-editor": [
+    [
+      "Will every Mermaid renderer support the same syntax?",
+      "No. Features vary by version and security configuration."
+    ]
+  ],
+  "token-counter": [
+    [
+      "Are token counts identical across AI models?",
+      "No. Tokenizers and message formatting differ."
+    ]
+  ],
+  "uuid-generator": [
+    [
+      "Does a UUID replace authorization?",
+      "No. Access must still be checked independently."
+    ]
+  ],
+  "ulid-generator": [
+    [
+      "Does a ULID expose a timestamp?",
+      "Yes. Its time component can reveal approximate generation time."
+    ]
+  ],
+  "mac-address-generator": [
+    [
+      "Can a generated address identify a real device?",
+      "No. A synthetic address is not evidence of device ownership."
+    ]
+  ],
+  "aes-encrypt": [
+    [
+      "Is encryption enough to detect tampering?",
+      "Use authenticated encryption with appropriate key and nonce handling."
+    ]
+  ],
+  "bcrypt": [
+    [
+      "Can bcrypt hashes be decrypted?",
+      "No. Password verification compares a candidate using the stored hash parameters."
+    ]
+  ],
+  "hmac-generator": [
+    [
+      "How does HMAC differ from an ordinary hash?",
+      "HMAC uses a secret key to authenticate a message."
+    ]
+  ],
+  "iso-week": [
+    [
+      "Can the ISO week year differ from the calendar year?",
+      "Yes. Dates near New Year may belong to an adjacent ISO week year."
+    ]
+  ],
+  "timestamp": [
+    [
+      "Does a Unix timestamp contain a time zone?",
+      "No. A time zone determines how the instant is displayed."
+    ]
+  ],
+  "qr-decoder": [
+    [
+      "Should I open every decoded URL?",
+      "No. Inspect the destination and avoid unfamiliar or suspicious links."
+    ]
+  ],
+  "barcode-generator": [
+    [
+      "Does generating a barcode register a product identifier?",
+      "No. Obtain legitimate identifiers from the relevant issuing organization."
+    ]
+  ],
+  "image-converter": [
+    [
+      "Can JPEG preserve transparent backgrounds?",
+      "Ordinary JPEG does not support an alpha channel."
+    ]
+  ],
+  "image-to-base64": [
+    [
+      "Does Base64 make an image smaller?",
+      "Usually not. Encoding increases byte representation size."
+    ]
+  ],
+  "svg-to-datauri": [
+    [
+      "Is a data URI automatically safe?",
+      "No. Untrusted SVG and its embedding context still require security review."
+    ]
+  ],
+  "svg-converter": [
+    [
+      "Does raster conversion create editable vector paths?",
+      "Not necessarily. Rasterization and vector tracing are different processes."
+    ]
+  ],
+  "image-cropper": [
+    [
+      "Can cropping remove part of a subject permanently?",
+      "The exported copy omits cropped pixels; keep the original."
+    ]
+  ],
+  "image-slicer": [
+    [
+      "How can I verify adjacent slices?",
+      "Compare their boundaries and combined dimensions with the original."
+    ]
+  ],
+  "image-inspector": [
+    [
+      "Does missing metadata prove a photo is authentic?",
+      "No. Metadata can be removed or modified."
+    ]
+  ],
+  "image-watermark": [
+    [
+      "Does a watermark establish copyright ownership?",
+      "No. It is a visible marking, not proof of legal ownership."
+    ]
+  ],
+  "watermark-remover": [
+    [
+      "Can I remove any watermark I find?",
+      "Only process images you own or have permission to modify."
+    ]
+  ],
+  "app-icon": [
+    [
+      "Do all app stores accept the same icon sizes?",
+      "No. Check current platform-specific asset requirements."
+    ]
+  ],
+  "favicon-generator": [
+    [
+      "Why does an old favicon still appear?",
+      "Browser caching can retain previous icon assets."
+    ]
+  ],
+  "id-photo": [
+    [
+      "Does an edited photo guarantee official acceptance?",
+      "No. Verify the issuing authority's dimensions and editing restrictions."
+    ]
+  ],
+  "signature": [
+    [
+      "Is a drawn signature a cryptographic digital signature?",
+      "No. A drawn mark does not provide cryptographic integrity verification."
+    ]
+  ],
+  "text-to-image": [
+    [
+      "Why might exported text wrap differently?",
+      "Font availability, canvas width and rendering settings affect layout."
+    ]
+  ],
+  "gif-maker": [
+    [
+      "Why can GIF colors look different?",
+      "GIF palettes are limited to 256 colors per frame."
+    ]
+  ],
+  "cutout": [
+    [
+      "Why are hair and transparent edges difficult to isolate?",
+      "Fine details and partial transparency complicate foreground segmentation."
+    ]
+  ],
+  "pdf-split": [
+    [
+      "Does splitting delete pages from the original?",
+      "Keep the original separately and inspect the exported files."
+    ]
+  ],
+  "pdf-organize": [
+    [
+      "Can rearranging pages affect bookmarks?",
+      "Yes. Verify bookmarks and internal links after export."
+    ]
+  ],
+  "pdf-page-number": [
+    [
+      "Do visible page numbers change PDF page labels?",
+      "Not necessarily. Printed numbers and viewer page labels are separate."
+    ]
+  ],
+  "pdf-watermark": [
+    [
+      "Does a watermark redact sensitive text?",
+      "No. Underlying text may remain accessible."
+    ]
+  ],
+  "pdf-from-images": [
+    [
+      "Will image-based PDF pages contain searchable text?",
+      "Not automatically. Searchable text generally requires OCR."
+    ]
+  ],
+  "pdf-to-images": [
+    [
+      "Will higher resolution increase file size?",
+      "Usually yes; compare output dimensions and quality."
+    ]
+  ],
+  "pdf-info": [
+    [
+      "Does PDF metadata prove document authenticity?",
+      "No. Metadata can be edited and is not a substitute for signature verification."
+    ]
+  ]
+};
 const faqs = faqByTool[tool.slug] ?? [];
 const relatedArticles = articles.filter(article => article.tools.includes(tool.slug));
 ---
