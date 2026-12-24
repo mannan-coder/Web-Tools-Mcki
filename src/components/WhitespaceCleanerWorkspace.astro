@@ -60,6 +60,8 @@ const sample = '  Toolstack    keeps   useful  tools  local.  \n\n\n  Paste mess
       </div>
     </div>
   </div>
+
+{!zh && <div class="wk-actions" data-example-panel="wc-input"><label for="wc-input-examples">Practice examples</label><select id="wc-input-examples"><option value="">Choose an example</option>{[["Messy pasted text","  Product    name  \n\n  Quantity   5  "],["Indented lines","    Alpha\n      Beta\n    Gamma"]].map(([label,value])=><option value={value}>{label}</option>)}</select><button type="button" class="wk-link" data-load-example>Load example</button><span role="status" data-example-status></span></div>}
 </section>
 
 <script>
@@ -105,4 +107,9 @@ const sample = '  Toolstack    keeps   useful  tools  local.  \n\n\n  Paste mess
   root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(refresh, 40));
   input?.addEventListener('input', refresh);
   window.setTimeout(refresh, 140);
+</script>
+
+<script>
+const panel=document.querySelector<HTMLElement>('[data-example-panel="wc-input"]');
+panel?.querySelector('[data-load-example]')?.addEventListener('click',()=>{const choice=panel.querySelector<HTMLSelectElement>('select');const input=document.querySelector<HTMLTextAreaElement>('#wc-input');const status=panel.querySelector('[data-example-status]');if(!choice?.value||!input)return;if(input.value!==input.dataset.sample&&input.value.trim()&&!window.confirm('Replace the current input with this example?'))return;input.value=choice.value;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();if(status)status.textContent='Example loaded.';});
 </script>
