@@ -15,7 +15,7 @@ const zh = locale === 'zh';
 const t = copy[locale];
 void tool;
 
-const sample = 'Toolstack — Free developer tools';
+const sample = 'MCKI — Free developer tools';
 ---
 
 <section
@@ -98,6 +98,7 @@ const sample = 'Toolstack — Free developer tools';
   const buttons = Array.from(root?.querySelectorAll('[data-action]') ?? []);
   let mode = 0;
   let timer = 0;
+  let running = false;
 
   const setStatus = (state, message) => {
     if (!status) return;
@@ -126,7 +127,9 @@ const sample = 'Toolstack — Free developer tools';
       refreshStats();
       return;
     }
-    buttons[mode]?.click();
+    if (running) return;
+    running = true;
+    try { buttons[mode]?.click(); } finally { running = false; }
     window.setTimeout(() => {
       refreshStats();
       const failed = !output?.value;
@@ -138,8 +141,9 @@ const sample = 'Toolstack — Free developer tools';
 
   buttons.forEach((button) => {
     button.addEventListener('click', () => {
+      if (running) return;
       selectMode(Number(button.dataset.action));
-      run();
+      window.setTimeout(refreshStats, 40);
     });
   });
 
