@@ -246,6 +246,7 @@ if (workspace) {
     const rawValue = unescapeProperty(separator < 0 ? '' : line.slice(separator + 1)).trim();
     if (!key) throw new Error(text('Each property needs a key.', '每个 Properties 条目都需要键名。'));
     const parts = key.split('.');
+    if (parts.some(part => !part || ['__proto__', 'constructor', 'prototype'].includes(part))) throw new Error('Unsafe or empty property path.');
     let target = result;
     parts.forEach((part, index) => {
       if (index === parts.length - 1) target[part] = rawValue === '' ? '' : yaml.load(rawValue);
@@ -323,12 +324,17 @@ if (workspace) {
           setOutput(JSON.stringify(parsed, null, action === 0 ? indent : 0));
         }
       } else if (slug === 'json-to-xml') {
-        const { XMLBuilder, XMLParser } = await loadXml();
+        const { XMLBuilder, XMLParser, XMLValidator } = await loadXml();
         if (action === 0) setOutput(new XMLBuilder({ format: true, ignoreAttributes: false }).build({ root: JSON.parse(value) }));
-        else setOutput(JSON.stringify(new XMLParser({ ignoreAttributes: false }).parse(value), null, 2));
+        else {
+          if (/<!DOCTYPE\b|<!ENTITY\b/i.test(value)) throw new Error('DTD and entity declarations are not supported.');
+          const validation = XMLValidator.validate(value);
+          if (validation !== true) throw new Error(validation.err.msg);
+          setOutput(JSON.stringify(new XMLParser({ ignoreAttributes: false, processEntities: false }).parse(value), null, 2));
+        }
       } else if (slug === 'json-to-yaml') {
         const yaml = (await loadYaml()).default;
-        setOutput(action === 0 ? yaml.dump(JSON.parse(value), { noRefs: true, lineWidth: -1 }) : JSON.stringify(yaml.load(value), null, 2));
+        setOutput(action === 0 ? yaml.dump(JSON.parse(value), { noRefs: true, lineWidth: -1 }) : JSON.stringify(yaml.load(value) ?? null, null, 2));
       } else if (slug === 'jsonpath') {
         const { JSONPath } = await loadJsonPath();
         setOutput(JSONPath({ path: query?.value || '$', json: JSON.parse(value), wrap: true }));
@@ -392,8 +398,9 @@ if (workspace) {
         const rows = JSON.parse(value);
         if (!Array.isArray(rows) || !rows.every((row) => row && typeof row === 'object' && !Array.isArray(row))) throw new Error(text('Enter a JSON array of objects.', '请输入 JSON 对象数组。'));
         const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
+        if (!columns.length || columns.some(column => !column.trim())) throw new Error('CSV requires nonempty column names.');
         const escapeCsv = (cell: unknown) => `"${(typeof cell === 'object' && cell !== null ? JSON.stringify(cell) : String(cell ?? '')).replace(/"/g, '""')}"`;
-        setOutput([columns.map(escapeCsv).join(','), ...rows.map((row) => columns.map((column) => escapeCsv(row[column])).join(','))].join('\n'));
+        setOutput([columns.map(escapeCsv).join(','), ...rows.map((row) => columns.map((column) => escapeCsv(Object.hasOwn(row, column) ? row[column] : '')).join(','))].join('\n'));
       } else if (slug === 'yaml-properties') {
         const yaml = (await loadYaml()).default;
         if (action === 0) setOutput(flattenProperties(yaml.load(value)).join('\n'));
