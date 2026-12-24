@@ -75,7 +75,7 @@ const adsEnabled = false; // No ad requests until certified CMP integration.
   <body>
     <a class="skip-to-content" href="#main-content">Skip to main content</a>
     <Header locale={locale} />
-    <main id="main-content"><slot /></main>
+    <main id="main-content" tabindex="-1"><slot /></main>
     <Footer locale={locale} />
     <script>import "../scripts/studio-library";</script>
     <div class="toast" role="status" aria-live="polite"></div>
@@ -91,9 +91,11 @@ const adsEnabled = false; // No ad requests until certified CMP integration.
       const slug=location.pathname.replace(/\/$/,'').split('/').pop()??'';
       const key='mcki-explicit-text-transfer-v1';
       const target=document.querySelector<HTMLTextAreaElement>(inputs[slug]??'#mcki-no-input');
+      if(!target){try{sessionStorage.removeItem(key);}catch{/* Storage unavailable. */}}
       if(target){
         try{
           const raw=sessionStorage.getItem(key);
+          sessionStorage.removeItem(key);
           if(raw){
             const item=JSON.parse(raw);
             if(item.target===slug){
