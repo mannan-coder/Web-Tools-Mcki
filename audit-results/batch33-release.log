@@ -1,0 +1,11 @@
+
+> release:verify
+> node scripts/release-verify.mjs
+
+Release gate: npm run check:runtime
+
+> check:runtime
+> node scripts/check-runtime.mjs
+
+Unsupported Node.js 22.16.0; use Node 22.19+ (22.x) or 24+.
+Release blocked: 1

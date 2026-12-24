@@ -1,0 +1,14 @@
+Unsupported Node.js 22.16.0; use Node 22.19+ (22.x) or 24+.
+current runtime exit=1
+Unsupported Node.js 22.18.9; use Node 22.19+ (22.x) or 24+.
+22.18.9 exit=1
+Node.js 22.19.0: runtime checks passed
+22.19.0 exit=0
+Node.js 22.20.0: runtime checks passed
+22.20.0 exit=0
+Unsupported Node.js 23.0.0; use Node 22.19+ (22.x) or 24+.
+23.0.0 exit=1
+Node.js 24.0.0: runtime checks passed
+24.0.0 exit=0
+Unsupported Node.js invalid; use Node 22.19+ (22.x) or 24+.
+invalid exit=1

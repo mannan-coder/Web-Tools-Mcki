@@ -1,0 +1,106 @@
+---
+import { tools, categories, type Locale } from '../data/tools';
+import { brands, copy, homePath } from '../lib/i18n';
+import BrandMark from './BrandMark.astro';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+// 中英两版品牌名（英文页 Toolstack / 中文页 工具栈）—— 唯一来源在 lib/i18n.ts 的 brands
+const brand = brands[locale];
+const home = homePath(locale);
+// 页头导航只放 6 个高频分类；图像 / PDF 留给首页目录，避免页头挤成一排小字。
+const navCategories = ['json', 'encoding', 'text', 'developer', 'image', 'calculator'] as const;
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href={home} aria-label={locale === 'zh' ? `${brand.brand}首页` : `${brand.brand} home`}>
+      <span class="brand-mark" aria-hidden="true"><BrandMark /></span>
+      <span>{brand.brandHead}<span>{brand.brandTail}</span></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <a href={home}>{locale === "en" ? "Home" : "首页"}</a>
+      {navCategories.slice(2,4).map((key) => <a href={`${home}#${key}`}>{categories[key][locale]}</a>)}
+      <a href="/learn/">{locale === "en" ? "Learn" : "学习 (EN)"}</a>
+      <details class="mcki-more"><summary>{locale === "en" ? "All categories" : "全部分类"}</summary><div>{Object.entries(categories).map(([key,label]) => <a href={`${home}#${key}`}>{label[locale]}</a>)}</div></details>
+    </nav>
+    <div class="header-actions">
+      <div class="header-search">
+        <label class="sr-only" for="tool-search">{t.search}</label>
+        <input id="tool-search" type="search" placeholder={t.searchHint} autocomplete="off" />
+        <div id="tool-search-results" class="search-results" hidden></div>
+      </div>
+      <a class="mcki-nav-cta" href={`${home}#all-tools`}>{locale === "en" ? "Explore tools" : "探索工具"}</a>
+      <button type="button" class="icon-button mcki-theme" aria-label="Switch color theme" aria-pressed="false">◐</button>
+
+      <button class="mobile-menu-button icon-button" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <nav class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href={home}>{t.allTools}</a>
+    <a href="/learn/">{locale === "en" ? "Knowledge center" : "学习 (EN)"}</a>
+    {Object.entries(categories).map(([key, label]) => <a href={`${home}#${key}`}>{label[locale]}</a>)}
+  </nav>
+</header>
+
+<script define:vars={{ tools, locale }}>
+  const mobileButton = document.querySelector('.mobile-menu-button');
+  const mobileNav = document.querySelector('.mobile-nav');
+  mobileButton?.addEventListener('click', () => {
+    if (!mobileNav) return;
+    const isOpen = mobileButton.getAttribute('aria-expanded') === 'true';
+    mobileNav.hidden = isOpen;
+    mobileButton.setAttribute('aria-expanded', String(!isOpen));
+  });
+  mobileNav?.addEventListener('click', () => {
+    mobileNav.hidden = true;
+    mobileButton?.setAttribute('aria-expanded', 'false');
+  });
+
+  const more = document.querySelector('.mcki-more');
+  document.addEventListener('click', (event) => { if (!more?.contains(event.target)) more?.removeAttribute('open'); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { more?.removeAttribute('open'); results?.setAttribute('hidden',''); mobileNav?.setAttribute('hidden',''); mobileButton?.setAttribute('aria-expanded','false'); } });
+  more?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => more.removeAttribute('open')));
+  const search = document.querySelector('#tool-search');
+  const results = document.querySelector('#tool-search-results');
+  const escapeHtml = (value) => value.replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character]);
+  search?.addEventListener('input', (event) => {
+    const term = event.target.value.trim().toLowerCase();
+    if (!term || !results) {
+      results?.setAttribute('hidden', '');
+      return;
+    }
+    const matches = tools.filter((tool) => [tool.title[locale], tool.description[locale], ...tool.keywords].join(' ').toLowerCase().includes(term)).slice(0, 6);
+    results.innerHTML = matches.length
+      ? matches.map((tool) => `<a href="/${locale}/${tool.slug}"><strong>${escapeHtml(tool.title[locale])}</strong><span>${escapeHtml(tool.description[locale])}</span></a>`).join('')
+      : `<p>${locale === 'zh' ? '没有匹配的工具。' : 'No matching tools.'}</p>`;
+    results.removeAttribute('hidden');
+  });
+  document.addEventListener('click', (event) => {
+    if (!document.querySelector('.header-search')?.contains(event.target)) results?.setAttribute('hidden', '');
+  });
+</script>
+
+<script>
+ const toggle = document.querySelector<HTMLButtonElement>('.mcki-theme');
+ const apply = (dark: boolean) => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; toggle?.setAttribute('aria-pressed', String(dark)); };
+ try { apply(localStorage.getItem('mcki-theme') !== 'light'); } catch { apply(true); }
+ toggle?.addEventListener('click', () => { const dark = document.documentElement.dataset.theme !== 'dark'; apply(dark); try { localStorage.setItem('mcki-theme', dark ? 'dark' : 'light'); } catch {} });
+</script>
+
+<script>
+  // Reorder actual DOM nodes, preserving keyboard and screen-reader order.
+  const order = document.documentElement.dataset.cmsCategoryOrder?.split(',');
+  if (order?.length) {
+    for (const selector of ['.category-quicknav', '.tool-directory', '.mcki-more > div', '.mobile-nav', '.desktop-nav']) {
+      const parent = document.querySelector(selector);
+      if (!parent) continue;
+      const nodes = Array.from(parent.children).filter(el => el.matches('section.tool-category, a[href*="#"]'));
+      const key = (el: Element) => el.matches('section.tool-category') ? el.id : (el.getAttribute('href') || '').split('#')[1];
+      const ranked = nodes.filter(el => order.includes(key(el)));
+      const slots = ranked.map(el => { const marker = document.createComment('category'); el.before(marker); return marker; });
+      ranked.sort((a,b) => order.indexOf(key(a))-order.indexOf(key(b)));
+      slots.forEach((marker,i) => marker.replaceWith(ranked[i]));
+    }
+  }
+</script>

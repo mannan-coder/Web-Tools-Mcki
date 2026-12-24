@@ -1,0 +1,7 @@
+# MCKI release candidate
+
+This package incorporates the actual Astro 7.5.3 package and lockfile from the Windows release report. The two unrelated validateContent imports in server/index.ts are now distinct; the CMS route uses the tool-content validator and the comment route retains the comment validator. Runtime metadata now matches the Astro minimum Node 22.23.4 (22.x) or 24+.
+
+Verified here: backend TypeScript syntax parsing, no duplicate named imports, site configuration, hardcoded origin scanner, lockfile metadata (793 entries). Full backend type checking, fresh build, browser testing and vulnerability remediation remain unverified because the registry is unavailable and local Node is 22.16.0. The previous Windows report showed 60/60 regression tests, 244 pages, 242 sitemap URLs, 5 audit findings (2 high, 3 moderate). Do not treat those as new results.
+
+Run from a new extracted folder on Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/final-local.ps1` (without -Migrate). The migrated lockfile is already included. Do not use npm audit fix --force: the previous audit proposes downgrading Astro. The remaining SVG dependency chain needs compatible upstream fixes, not arbitrary overrides. Do not deploy until checks and audit pass, local API/browser tests and malware scan are completed, and monitored contact email, corresponding source repository, D1 identifier, secrets and consent configuration are set. Ads remain disabled. Preserve license and attribution.

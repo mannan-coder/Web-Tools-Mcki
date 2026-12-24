@@ -1,0 +1,6 @@
+# AdSense readiness — static release
+Changes: redesigned About, Contact, Privacy, footer source link, unclamped cards, adaptive directory grid, reduced desktop navigation, accurate homepage wording and recommendations rather than unmeasured popularity.
+Source attribution and AGPL license retained. Confirm corresponding public repository actually contains this release and notices before launch.
+Policy basis: user-provided Google AdSense program policies and content/user-experience screenshots. https://support.google.com/adsense/answer/10015918 and https://support.google.com/adsense/answer/48182
+Before review: run a fresh build, test every tool with representative input and output, check external lookup services and downloads, test mobile menus and keyboard access, inspect each guide for correctness and originality, confirm mailbox works, verify production crawling and redirects, remediate remaining dependency advisories, measure performance, and configure publisher verification and certified CMP where required before ad serving. No ad scripts or optional analytics are enabled by this change. Avoid artificial traffic and ad clicks. No approval guarantee.
+Source checks passed; no fresh browser render, build, plagiarism scan or live deployment performed in this environment.

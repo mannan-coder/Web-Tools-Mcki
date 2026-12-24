@@ -1,0 +1,486 @@
+{
+  "guides": [
+    {
+      "slug": "json-formatter",
+      "words": 39
+    },
+    {
+      "slug": "base64",
+      "words": 30
+    },
+    {
+      "slug": "url-encoder",
+      "words": 40
+    },
+    {
+      "slug": "jwt-decoder",
+      "words": 38
+    },
+    {
+      "slug": "timestamp",
+      "words": 28
+    },
+    {
+      "slug": "image-compressor",
+      "words": 36
+    },
+    {
+      "slug": "pdf-merge",
+      "words": 45
+    },
+    {
+      "slug": "qr-generator",
+      "words": 35
+    },
+    {
+      "slug": "percentage-calculator",
+      "words": 25
+    },
+    {
+      "slug": "text-counter",
+      "words": 33
+    },
+    {
+      "slug": "whois-lookup",
+      "words": 33
+    },
+    {
+      "slug": "loan-calculator",
+      "words": 35
+    },
+    {
+      "slug": "jsonpath",
+      "words": 30
+    },
+    {
+      "slug": "xml-json",
+      "words": 32
+    },
+    {
+      "slug": "yaml-json",
+      "words": 31
+    },
+    {
+      "slug": "csv-json",
+      "words": 30
+    },
+    {
+      "slug": "json-escape",
+      "words": 25
+    },
+    {
+      "slug": "json-diff",
+      "words": 33
+    },
+    {
+      "slug": "html-entities",
+      "words": 25
+    },
+    {
+      "slug": "url-parser",
+      "words": 24
+    },
+    {
+      "slug": "basic-auth",
+      "words": 25
+    },
+    {
+      "slug": "hex-text",
+      "words": 22
+    },
+    {
+      "slug": "binary-text",
+      "words": 20
+    },
+    {
+      "slug": "rot13",
+      "words": 19
+    },
+    {
+      "slug": "case-converter",
+      "words": 23
+    },
+    {
+      "slug": "whitespace-cleaner",
+      "words": 25
+    },
+    {
+      "slug": "text-sorter",
+      "words": 29
+    },
+    {
+      "slug": "line-numberer",
+      "words": 24
+    },
+    {
+      "slug": "slug-generator",
+      "words": 25
+    },
+    {
+      "slug": "word-frequency",
+      "words": 21
+    },
+    {
+      "slug": "web-calculator",
+      "words": 25
+    },
+    {
+      "slug": "age-calculator",
+      "words": 25
+    },
+    {
+      "slug": "roman-numeral",
+      "words": 19
+    },
+    {
+      "slug": "unit-converter",
+      "words": 22
+    },
+    {
+      "slug": "number-base",
+      "words": 23
+    },
+    {
+      "slug": "color-converter",
+      "words": 23
+    },
+    {
+      "slug": "http-status",
+      "words": 30
+    },
+    {
+      "slug": "mime-type",
+      "words": 24
+    },
+    {
+      "slug": "ipv4-converter",
+      "words": 22
+    },
+    {
+      "slug": "chmod-calculator",
+      "words": 30
+    },
+    {
+      "slug": "crontab",
+      "words": 29
+    },
+    {
+      "slug": "gitignore-generator",
+      "words": 30
+    },
+    {
+      "slug": "regex-tester",
+      "words": 29
+    },
+    {
+      "slug": "uuid-generator",
+      "words": 23
+    },
+    {
+      "slug": "hash-generator",
+      "words": 32
+    },
+    {
+      "slug": "password-strength",
+      "words": 30
+    },
+    {
+      "slug": "qr-decoder",
+      "words": 26
+    },
+    {
+      "slug": "image-converter",
+      "words": 25
+    },
+    {
+      "slug": "image-cropper",
+      "words": 30
+    },
+    {
+      "slug": "image-inspector",
+      "words": 25
+    },
+    {
+      "slug": "pdf-split",
+      "words": 26
+    },
+    {
+      "slug": "pdf-info",
+      "words": 25
+    },
+    {
+      "slug": "pdf-from-images",
+      "words": 24
+    },
+    {
+      "slug": "pdf-to-images",
+      "words": 29
+    },
+    {
+      "slug": "pdf-extract-text",
+      "words": 26
+    },
+    {
+      "slug": "pdf-organize",
+      "words": 25
+    },
+    {
+      "slug": "pdf-watermark",
+      "words": 24
+    },
+    {
+      "slug": "pdf-page-number",
+      "words": 21
+    },
+    {
+      "slug": "toml-json",
+      "words": 36
+    },
+    {
+      "slug": "properties-yaml",
+      "words": 25
+    },
+    {
+      "slug": "json-to-code",
+      "words": 29
+    },
+    {
+      "slug": "json-schema-generator",
+      "words": 29
+    },
+    {
+      "slug": "unicode",
+      "words": 23
+    },
+    {
+      "slug": "morse-code",
+      "words": 26
+    },
+    {
+      "slug": "xor-cipher",
+      "words": 28
+    },
+    {
+      "slug": "font-subset",
+      "words": 30
+    },
+    {
+      "slug": "font-converter",
+      "words": 30
+    },
+    {
+      "slug": "text-repeater",
+      "words": 23
+    },
+    {
+      "slug": "text-diff",
+      "words": 24
+    },
+    {
+      "slug": "markdown-to-html",
+      "words": 25
+    },
+    {
+      "slug": "markdown-table",
+      "words": 26
+    },
+    {
+      "slug": "markdown-resume",
+      "words": 24
+    },
+    {
+      "slug": "random-string",
+      "words": 31
+    },
+    {
+      "slug": "nato-alphabet",
+      "words": 20
+    },
+    {
+      "slug": "pinyin-converter",
+      "words": 20
+    },
+    {
+      "slug": "char-encoding",
+      "words": 29
+    },
+    {
+      "slug": "email-normalizer",
+      "words": 26
+    },
+    {
+      "slug": "date-calculator",
+      "words": 27
+    },
+    {
+      "slug": "holiday-schedule",
+      "words": 25
+    },
+    {
+      "slug": "postcode-lookup",
+      "words": 29
+    },
+    {
+      "slug": "mobile-lookup",
+      "words": 29
+    },
+    {
+      "slug": "tax-calculator",
+      "words": 26
+    },
+    {
+      "slug": "coordinate-converter",
+      "words": 23
+    },
+    {
+      "slug": "code-beautifier",
+      "words": 26
+    },
+    {
+      "slug": "code-minifier",
+      "words": 26
+    },
+    {
+      "slug": "sql-formatter",
+      "words": 24
+    },
+    {
+      "slug": "user-agent-parser",
+      "words": 29
+    },
+    {
+      "slug": "url-params",
+      "words": 24
+    },
+    {
+      "slug": "env-parser",
+      "words": 21
+    },
+    {
+      "slug": "mermaid-editor",
+      "words": 23
+    },
+    {
+      "slug": "token-counter",
+      "words": 23
+    },
+    {
+      "slug": "ulid-generator",
+      "words": 25
+    },
+    {
+      "slug": "mac-address-generator",
+      "words": 24
+    },
+    {
+      "slug": "aes-encrypt",
+      "words": 37
+    },
+    {
+      "slug": "bcrypt",
+      "words": 30
+    },
+    {
+      "slug": "hmac-generator",
+      "words": 26
+    },
+    {
+      "slug": "iso-week",
+      "words": 26
+    },
+    {
+      "slug": "barcode-generator",
+      "words": 27
+    },
+    {
+      "slug": "image-to-base64",
+      "words": 26
+    },
+    {
+      "slug": "svg-to-datauri",
+      "words": 27
+    },
+    {
+      "slug": "svg-converter",
+      "words": 26
+    },
+    {
+      "slug": "image-slicer",
+      "words": 23
+    },
+    {
+      "slug": "image-watermark",
+      "words": 24
+    },
+    {
+      "slug": "watermark-remover",
+      "words": 32
+    },
+    {
+      "slug": "app-icon",
+      "words": 23
+    },
+    {
+      "slug": "favicon-generator",
+      "words": 25
+    },
+    {
+      "slug": "id-photo",
+      "words": 25
+    },
+    {
+      "slug": "signature",
+      "words": 25
+    },
+    {
+      "slug": "text-to-image",
+      "words": 21
+    },
+    {
+      "slug": "gif-maker",
+      "words": 27
+    },
+    {
+      "slug": "cutout",
+      "words": 27
+    }
+  ],
+  "articles": [
+    {
+      "slug": "debug-json",
+      "words": 141
+    },
+    {
+      "slug": "prepare-images",
+      "words": 161
+    },
+    {
+      "slug": "safe-pdf-workflow",
+      "words": 144
+    },
+    {
+      "slug": "encoding-vs-encryption",
+      "words": 138
+    },
+    {
+      "slug": "understand-percentages",
+      "words": 143
+    },
+    {
+      "slug": "csv-data-checklist",
+      "words": 192
+    },
+    {
+      "slug": "timestamp-timezones",
+      "words": 162
+    },
+    {
+      "slug": "qr-code-print-check",
+      "words": 180
+    },
+    {
+      "slug": "jwt-inspection",
+      "words": 166
+    }
+  ]
+}

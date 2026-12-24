@@ -1,0 +1,166 @@
+---
+import { tools, type Locale } from '../data/tools';
+import { categoryEntries, toolsInCategory } from '../lib/tool-order';
+import { copy, homePath } from '../lib/i18n';
+import ToolCard from './ToolCard.astro';
+import AdSlot from './AdSlot.astro';
+import ToolIcon from './ToolIcon.astro';
+import { articles } from '../data/articles';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+const home = homePath(locale);
+/*
+ * 常用工具是人工排的，不是按分类取前 N 个：这一排要覆盖「大多数人进来想干的事」，
+ * 所以 JSON 格式化、Base64、时间戳、二维码、图片压缩、URL 编码各占一格。slug 必须
+ * 真实存在（`getTool` 缺失时这里会直接报错，不会静默少一格）。
+ */
+const popularSlugs = [
+  'json-formatter',
+  'json-diff',
+  'base64',
+  'url-encoder',
+  'timestamp',
+  'qr-generator',
+  'image-compressor',
+  'pinyin-converter'
+];
+const popular = popularSlugs.map((slug) => {
+  const tool = tools.find((entry) => entry.slug === slug);
+  if (!tool) throw new Error(`home: unknown popular tool "${slug}"`);
+  return tool;
+});
+const categories = categoryEntries();
+// 首页搜索用整张表做数据源，内联进 HTML 只保留渲染所需的最小字段。
+const searchIndex = tools.map((tool) => ({
+  s: tool.slug,
+  t: tool.title[locale],
+  d: tool.description[locale],
+  k: tool.keywords.join(' ')
+}));
+---
+
+<section class="home-hero">
+  <p class="premium-kicker">{zh ? "数字工作空间" : "MCKI / DIGITAL TOOLBOX"}</p>
+  <h1>{zh ? <>你的<em>在线工具箱</em>，打开就能用</> : <>Make everyday digital<br/><em>tasks simpler.</em></>}</h1>
+  <p class="hero-lead">{zh ? t.homeLead : "Format JSON, prepare images, organize PDFs and check calculations. Many tools process data in your browser; some lookups need an internet connection."}</p>
+  <div class="home-search">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="m13.5 13.5 3.5 3.5" stroke-linecap="round" /></svg>
+    <label class="sr-only" for="home-search-input">{t.search}</label>
+    <input id="home-search-input" type="search" placeholder={zh ? `搜索 ${tools.length} 个工具，例如：JSON、Base64、时间戳` : `Search ${tools.length} tools — JSON, Base64, timestamp…`} autocomplete="off" />
+    <button class="hero-search-action" type="button" id="hero-explore">{zh ? "探索" : "EXPLORE"}</button>
+    <div class="home-search-results" id="home-search-results" hidden></div>
+  </div>
+  <p class="home-hero-meta">
+    <strong>{tools.length} {zh ? '个工具' : 'tools'}</strong>
+    <span>{categories.length} {zh ? '个分类' : 'categories'}</span>
+    <span>{zh ? '无需注册登录' : 'No sign-up'}</span>
+    <span>{zh ? '许多工具在本地运行' : 'Many tools run locally'}</span>
+  </p>
+
+</section>
+
+<section class="home-section studio-featured" aria-label={zh ? '推荐工具' : 'Featured workspaces'}>
+  <div class="section-heading"><h2>{zh ? '推荐工具' : 'Start with these tools'}</h2><a class="text-link" href="#all-tools">{t.allTools} →</a></div>
+  <div class="mcki-bento">
+    {popular.slice(0,4).map((tool,i) => <a class="mcki-feature" href={`/${locale}/${tool.slug}`}><span class="mcki-feature-index">0{i+1} / TOOL</span><ToolIcon name={tool.icon}/><strong>{tool.title[locale]}</strong><span class="mcki-arrow" aria-hidden="true">↗</span></a>)}
+  </div>
+</section>
+<AdSlot locale={locale} slot="bottom" />
+<div class="directory-label">{zh ? "按类别浏览" : "01 / EXPLORE BY CATEGORY"}</div>
+<nav class="category-quicknav" aria-label="Tool categories">{categories.map(([category, label]) => <a href={`#${category}`}><span>{label[locale]}</span><small>{toolsInCategory(category).length} {zh ? "个工具" : "tools"}</small><span aria-hidden="true">↗</span></a>)}</nav>
+<section class="home-section studio-library" data-studio-library data-locale={locale} hidden>
+  <div class="section-heading"><h2>{zh ? "我的工具" : "YOUR WORKSPACE"}</h2><button type="button" data-clear-library>{zh ? "清除" : "Clear history & saved tools"}</button></div>
+  <div data-library-items class="studio-library-items"></div>
+  <div hidden data-library-index>{tools.map(tool => <a data-slug={tool.slug} href={`/${locale}/${tool.slug}`}>{tool.title[locale]}</a>)}</div>
+</section>
+<section class="home-section workflow-section" aria-labelledby="workflow-title">
+  <div class="section-heading"><h2 id="workflow-title">Solve a task, not just a file format</h2><a class="text-link" href="/learn/">All practical guides →</a></div>
+  <div class="workflow-grid">{articles.filter(a => ['debug-json','prepare-images','safe-pdf-workflow','csv-data-checklist'].includes(a.slug)).map(a => <article><p class="eyebrow">{a.category}</p><h3><a href={`/learn/${a.slug}/`}>{a.title}</a></h3><p>{a.intro}</p><a class="text-link" href={`/learn/${a.slug}/`}>Read the workflow →</a></article>)}</div>
+</section>
+
+<section class="home-section tool-directory" id="all-tools" aria-labelledby="all-tools-title">
+  <div class="directory-controls"><label for="directory-filter">{zh ? '筛选工具' : 'Filter tools'}</label><input id="directory-filter" type="search" placeholder={zh ? '搜索工具' : 'Type to filter the directory…'} /><button type="button" id="directory-reset">{zh ? '重置' : 'Reset'}</button><span id="directory-count" role="status"></span></div>
+  <div class="section-heading">
+    <h2 id="all-tools-title">{zh ? `全部 ${tools.length} 个工具` : `Explore all ${tools.length} tools`}</h2>
+  </div>
+  {categories.map(([category, label]) => (
+    <section class="tool-category" id={category} data-category={category} aria-labelledby={`${category}-title`}>
+      <h3 id={`${category}-title`}>{label[locale]}</h3>
+      <div class="tool-grid">
+        {toolsInCategory(category).map((tool) => <ToolCard tool={tool} locale={locale} />)}
+      </div>
+    </section>
+  ))}
+</section>
+
+
+
+
+<script define:vars={{ searchIndex, locale, home }}>
+  const input = document.querySelector('#home-search-input');
+  const box = document.querySelector('#home-search-results');
+  const escapeHtml = (value) => value.replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[c]);
+  const render = () => {
+    const term = (input?.value ?? '').trim().toLowerCase();
+    if (!box) return;
+    if (!term) { box.hidden = true; box.innerHTML = ''; return; }
+    const hits = searchIndex
+      .map((item) => { const title = item.t.toLowerCase(); const hay = `${item.t} ${item.d} ${item.k} ${item.s}`.toLowerCase(); const words = term.split(/\s+/); return {item, score: words.every(word => hay.includes(word)) ? (title === term ? 100 : title.startsWith(term) ? 50 : title.includes(term) ? 25 : 1) : 0}; })
+      .filter(hit => hit.score > 0).sort((a,b) => b.score-a.score).map(hit => hit.item)
+      .slice(0, 8);
+    box.innerHTML = hits.length
+      ? hits.map((item) => `<a href="/${locale}/${item.s}"><strong>${escapeHtml(item.t)}</strong><small>${escapeHtml(item.d)}</small></a>`).join('')
+      : `<a class="empty">${locale === 'zh' ? '没有匹配的工具' : 'No matching tools'}</a>`;
+    box.hidden = false;
+  };
+  input?.addEventListener('input', render);
+  input?.addEventListener('focus', render);
+  document.addEventListener('click', (event) => { if (!event.target.closest('.home-search')) { if (box) box.hidden = true; } });
+  input?.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' && !box?.hidden) { event.preventDefault(); box?.querySelector('a[href]')?.focus(); return; }
+    if (event.key !== 'Enter' || box?.hidden) return;
+    const first = box?.querySelector('a[href]');
+    if (first) window.location.href = first.getAttribute('href');
+  });
+  box?.addEventListener('keydown', (event) => {
+    const links = Array.from(box.querySelectorAll('a[href]')); const i = links.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); const next = i + (event.key === 'ArrowDown' ? 1 : -1); if (next < 0) input?.focus(); else links[Math.min(next, links.length-1)]?.focus(); }
+    if (event.key === 'Escape') { input?.focus(); box.hidden = true; }
+  });
+  document.querySelector('#hero-explore')?.addEventListener('click', () => {
+    const first = box?.querySelector('a[href]');
+    if (input?.value.trim() && first) window.location.href = first.getAttribute('href');
+    else document.querySelector('#all-tools')?.scrollIntoView({block:'start'});
+  });
+  void home;
+</script>
+
+<script>
+ const filter = document.querySelector<HTMLInputElement>('#directory-filter');
+ const status = document.querySelector('#directory-count');
+ const update = () => {
+   const term = (filter?.value ?? '').trim().toLowerCase();
+   let count = 0;
+   document.querySelectorAll<HTMLElement>('.tool-directory .tool-category').forEach(section => {
+     let visible = 0;
+     section.querySelectorAll<HTMLElement>('.tool-card').forEach(card => {
+       const hay = `${card.textContent} ${card.dataset.slug}`.toLowerCase();
+       const match = term.split(/\s+/).every(word => hay.includes(word));
+       card.hidden = !match;
+       if (match) visible++;
+     });
+     section.hidden = visible === 0;
+     count += visible;
+   });
+   if (status) status.textContent = String(count);
+ };
+ filter?.addEventListener('input', update);
+ document.querySelector('#directory-reset')?.addEventListener('click', () => { if(filter) { filter.value = ''; update(); filter.focus(); } });
+ update();
+ document.addEventListener('keydown', event => {
+   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); document.querySelector<HTMLInputElement>('#home-search-input')?.focus(); }
+   if (event.key === 'Escape') document.querySelector('#home-search-results')?.setAttribute('hidden','');
+ });
+</script>

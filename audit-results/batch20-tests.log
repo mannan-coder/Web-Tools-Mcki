@@ -1,0 +1,11 @@
+(node:20426) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+9 articles: editorial structure, links and sitemap checks passed
+111/111 guides; all checks passed
+(node:20437) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+check-site-config: ok
+check-no-hardcoded-origin: ok
+Configure your monitored contact email in site.json
+Configure corresponding modified source repository in site.json
+Configure your D1 database identifier

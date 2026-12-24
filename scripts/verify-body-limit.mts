@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {boundedRequest} from '../server/lib/body-limit.ts';
+const req=(body:string,headers:Record<string,string>={})=>new Request('https://mcki.site/api/test',{method:'POST',body,headers});
+assert.equal(await (await boundedRequest(req('abcd'),4))?.text(),'abcd');
+assert.equal(await boundedRequest(req('abcde'),4),null);
+assert.equal(await boundedRequest(req('a',{'content-length':'100'}),4),null);
+assert.equal(await boundedRequest(req('abcde',{'content-length':'1'}),4),null);
+assert.equal(await boundedRequest(req('a',{'content-length':'-1'}),4),null);
+assert.equal(await boundedRequest(req('ééé'),4),null);
+assert.equal((await boundedRequest(req('ok',{'x-test':'yes'}),4))?.headers.get('x-test'),'yes');
+assert.equal(await (await boundedRequest(req(''),4))?.text(),'');
+console.log('8 body limit checks passed');

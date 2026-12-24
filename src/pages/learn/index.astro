@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { articles } from '../../data/articles';
+---
+<BaseLayout locale="en" title="Knowledge Center | MCKI" description="Practical guides for development, images, PDFs, security and everyday calculations." pathname="/learn/" singleLanguage={true}>
+<section class="knowledge-shell"><p class="eyebrow">MCKI / KNOWLEDGE CENTER</p><h1>WORK SMARTER.</h1><p>Practical workflows, examples and limitations for everyday digital work.</p><div class="knowledge-grid">{articles.map(a=><a class="knowledge-card" href={`/learn/${a.slug}/`}><span>{a.category}</span><h2>{a.title}</h2><p>{a.intro}</p><strong>Read guide →</strong></a>)}</div></section>
+</BaseLayout>
+
+

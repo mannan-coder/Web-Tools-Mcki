@@ -1,0 +1,2 @@
+# Batch 28 — media upload hardening (partial QA)
+Replaced signature-only PNG validation with bounded chunk parsing, CRC checks, mandatory IDAT/IEND, rejection of trailing bytes and a 4,194,304 pixel cap. Registered nine media assertions in regression runner. This is structural validation, not full PNG decoding or malware detection. Existing larger images may need resizing for new uploads. No theme changes. Full build, dependency audit, browser testing and all-tool functional testing remain pending. See audit-results/batch28-regression.log.

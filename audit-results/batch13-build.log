@@ -1,0 +1,7 @@
+
+> build
+> node scripts/render-seo.mjs && astro check && astro build
+
+render-seo: SITE_URL is not set; using http://localhost:4321 for local builds. Set SITE_URL in the production build environment.
+render-seo: http://localhost:4321 -> sitemap.xml (1 urls), robots.txt, 0 html file(s)
+sh: 1: astro: not found

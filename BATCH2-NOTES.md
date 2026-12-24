@@ -1,0 +1,2 @@
+# UtilityNest redesign
+Provisional brand name, forest green and lime visual system, new icon assets, home typography, category navigation and shared tool workspace styles. Existing routes and tool logic retained. Original license and attribution retained. Before launch: confirm brand availability, replace upstream contact and configure a repository containing corresponding modified source, set SITE_URL, configure own backend and AdSense, test build and mobile layouts. Ads remain disabled by default. No runtime testing performed.

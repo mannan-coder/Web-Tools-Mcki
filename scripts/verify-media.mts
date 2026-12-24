@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {imageType,mediaId,MEDIA_LIMIT} from '../server/lib/media.ts';
+const b=Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==','base64'));
+assert.equal(imageType(b),'image/png');
+assert.equal(imageType(b.slice(0,24)),null);
+assert.equal(imageType(b.slice(0,-1)),null);
+assert.equal(imageType(Uint8Array.from([...b,0])),null);
+const bad=b.slice();bad[45]^=1;assert.equal(imageType(bad),null);
+assert.equal(imageType(new Uint8Array(24)),null);
+assert.equal(imageType(new Uint8Array(MEDIA_LIMIT+1)),null);
+assert.ok(mediaId('a'.repeat(64)));assert.ok(!mediaId('../x'));
+console.log('9 media validation checks passed');

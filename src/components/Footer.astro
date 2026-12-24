@@ -1,0 +1,29 @@
+---
+import type { Locale } from '../data/tools';
+import { brands, copy, homePath } from '../lib/i18n';
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const brand = brands[locale];
+const home = homePath(locale);
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      {/* 字标必须包在同一个 span 里：.brand 是 inline-flex + gap，把 head 和 tail 拆成两个flex 项会在中间多出一条缝（页脚曾因此显示成「工具 栈」）。 */}
+      <p class="mcki-footer-tag">Practical tools for everyday digital work</p>
+      <a class="brand footer-brand" href={home}><span>{brand.brandHead}<span>{brand.brandTail}</span></span></a>
+    </div>
+    <nav aria-label="Footer navigation">
+      <a href="/learn/">{locale === "en" ? "Knowledge center" : "学习 (EN)"}</a>
+      <a href={`/${locale}/about`}>{t.about}</a>
+      <a href={`/${locale}/privacy`}>{t.privacy}</a>
+      <a href={`/${locale}/sitemap`}>{t.sitemap}</a>
+      <a href={`/${locale}/contact`}>{t.contact}</a>
+    </nav>
+    <div class="footer-meta">
+      <p class="copyright">© {new Date().getFullYear()} {brand.brand}</p>
+      <p class="powered-by"><a href={`/${locale}/about#source`}>Source &amp; licensing</a></p>
+    </div>
+  </div>
+</footer>

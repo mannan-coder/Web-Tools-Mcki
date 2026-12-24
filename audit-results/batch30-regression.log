@@ -1,0 +1,123 @@
+  ok   verify:admin                 all checks passed
+  ok   verify:age                   All age checks passed.
+  ok   verify:api                   all checks passed
+  ok   verify:app-icon              All app icon checks passed.
+  ok   verify:body-limit            8 body limit checks passed
+  ok   verify:calc                  all checks passed
+  ok   verify:char-info             All character info checks passed.
+  ok   verify:cms                   CMS validation and escaping: all checks passed
+  ok   verify:color                 All colour checks passed.
+  ok   verify:comments              all checks passed
+  ok   verify:coordinate            all checks passed
+  ok   verify:cron                  All checks passed.
+  ok   verify:crop                  All crop checks passed.
+  ok   verify:cutout                all checks passed
+  ok   verify:dynamic-sitemap       Dynamic sitemap: 10 checks passed
+  ok   verify:editor                All editor language checks passed.
+  ok   verify:editorial             9 articles: editorial structure, links and sitemap checks passed
+  FAIL verify:font-converter        Node.js v22.16.0
+node:internal/modules/package_json_reader:256
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'fonteditor-core' imported from /mnt/data/mcki-batch30/scripts/verify-font-converter.mts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+    at packageResolve (node:internal/modules/esm/resolve:768:81)
+    at moduleResolve (node:internal/modules/esm/resolve:854:18)
+    at defaultResolve (node:internal/modules/esm/resolve:984:11)
+    at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+    at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+    at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v22.16.0
+
+  ok   verify:font-subset           all checks passed
+  ok   verify:gif                   all checks passed
+  ok   verify:gitignore             All gitignore checks passed.
+  ok   verify:holiday               all checks passed
+  ok   verify:http-status           All HTTP status checks passed.
+  ok   verify:inpaint               All inpaint checks passed.
+  ok   verify:json-diff             all checks passed
+  ok   verify:launch                14 launch checks passed
+  ok   verify:loan                  all checks passed
+  ok   verify:media                 9 media validation checks passed
+  ok   verify:metadata              All image metadata checks passed.
+  ok   verify:mime                  All MIME checks passed.
+  ok   verify:mobile                all checks passed
+  ok   verify:number-base           All number base checks passed.
+  ok   verify:pdf                   all checks passed
+  ok   verify:percentage            All percentage checks passed.
+  ok   verify:photo                 All photo spec checks passed.
+  FAIL verify:pinyin                Node.js v22.16.0
+node:internal/modules/package_json_reader:256
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'pinyin-pro' imported from /mnt/data/mcki-batch30/scripts/verify-pinyin.mts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+    at packageResolve (node:internal/modules/esm/resolve:768:81)
+    at moduleResolve (node:internal/modules/esm/resolve:854:18)
+    at defaultResolve (node:internal/modules/esm/resolve:984:11)
+    at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+    at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+    at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v22.16.0
+
+  ok   verify:postcode              all checks passed
+  ok   verify:pv                    all checks passed
+  ok   verify:resume                all checks passed
+  ok   verify:scanner-guard         All scanner guard checks passed.
+  ok   verify:sensitive-words       All sensitive-word checks passed.
+  ok   verify:signature             All signature checks passed.
+  ok   verify:site-custom           all checks passed
+  ok   verify:slice                 All slice checks passed.
+  ok   verify:studio-guides         111/111 guides; all checks passed
+  ok   verify:svg-converter         All svg converter checks passed.
+  ok   verify:tax                   all checks passed
+  ok   verify:text-image            all checks passed
+  ok   verify:timestamp             All timestamp checks passed.
+  ok   verify:token                 All token checks passed.
+  ok   verify:tool-cms              Tool catalog and validation: all checks passed
+  ok   verify:tool-content          Tool content validation: all checks passed
+  FAIL verify:tool-order            Node.js v22.16.0
+(node:7625) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/modules/package_json_reader:256
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'pinyin-pro' imported from /mnt/data/mcki-batch30/src/lib/tool-order.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+    at packageResolve (node:internal/modules/esm/resolve:768:81)
+    at moduleResolve (node:internal/modules/esm/resolve:854:18)
+    at defaultResolve (node:internal/modules/esm/resolve:984:11)
+    at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+    at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+    at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v22.16.0
+
+  ok   verify:ua                    All user-agent checks passed.
+  ok   verify:units                 All unit checks passed.
+  ok   verify:whois                 all checks passed
+  ok   verify:workspaces            all checks passed
+
+共 57 个断言脚本，用时 31.7s
+
+失败的脚本：
+  - verify:font-converter（退出码 1）：Node.js v22.16.0
+  - verify:pinyin（退出码 1）：Node.js v22.16.0
+  - verify:tool-order（退出码 1）：Node.js v22.16.0

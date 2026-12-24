@@ -1,0 +1,3 @@
+# Batch 20 — Editorial and privacy readiness
+Added four original practical articles (CSV imports, timestamps, QR print verification, JWT inspection). Existing article routing and dynamic sitemap consume the expanded catalog. Added editorial structure, unique slug, related-tool and sitemap assertions. Updated English and Chinese privacy statements to reflect disabled advertising and analytics scripts.
+Tests: nine articles and 111 guides passed; site configuration and origin checks passed. Launch gate remains blocked by placeholder contact, repository and D1 ID. Certified CMP, live integration, full build, independent editorial review and security audit remain pending. No ad activation or theme changes.

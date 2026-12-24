@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "product": {
+    "name": {
+      "en": "MCKI",
+      "zh": "MCKI"
+    }
+  },
+  "contactEmail": "contact@mcki.site",
+  "author": {
+    "name": "Martin",
+    "url": "https://github.com/onblog"
+  },
+  "repository": "https://github.com/mannan-coder/Web-Tools-Mcki",
+  "externalLinks": {
+    "github": "https://github.com/mannan-coder/Web-Tools-Mcki"
+  }
+}

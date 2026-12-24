@@ -1,0 +1,2 @@
+# Batch 24
+English public home category visibility controls: validated optional hidden category list, admin checkboxes, server-side removal of category sections and built-in navigation links. Direct tool URLs and sitemap remain unchanged. At least one category must remain visible. Existing settings remain compatible. Category ordering, custom navigation links to hidden categories, Chinese localization, browser/Worker integration, full build, malware audit and CMP remain outstanding.

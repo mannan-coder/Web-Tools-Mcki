@@ -1,0 +1,2 @@
+# Batch 22
+Optional replacement of English header navigation and optional footer links, using existing validated ordered link lists. Home and Learn remain in header; About, Privacy and Contact remain in footer. Existing settings default to append mode. Five new validation assertions passed; regression runner 51/54, three dependency-blocked suites. No certified CMP or ad activation. Category ordering and live HTMLRewriter verification remain pending. No theme changes.

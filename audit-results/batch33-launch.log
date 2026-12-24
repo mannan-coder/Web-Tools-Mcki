@@ -1,0 +1,7 @@
+
+> check:launch
+> node scripts/check-launch.mjs
+
+Configure your monitored contact email in site.json
+Configure corresponding modified source repository in site.json
+Configure your D1 database identifier

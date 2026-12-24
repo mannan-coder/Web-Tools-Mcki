@@ -1,0 +1,8 @@
+14 launch checks passed
+check-site-config: ok
+check-no-hardcoded-origin: ok
+Configure your monitored contact email in site.json
+Configure corresponding modified source repository in site.json
+Configure your D1 database identifier
+SQLite integrity: ok
+Tables: 12

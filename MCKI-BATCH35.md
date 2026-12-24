@@ -1,0 +1,6 @@
+# Batch 35
+Preserves the uploaded post-audit dependency lockfile and local TypeScript fixes. Fixes Windows URL-to-path conversion in the origin guard, normalizes separators, and repairs a pre-existing inverted exclusion that skipped most source files. Historical logs and backup files are excluded from the guard. Windows verification now merges native stderr in cmd.exe before PowerShell receives it.
+
+Astro migration is a separate experimental step: run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/migrate-astro.ps1` on a copy of the project. This pins the audit-recommended Astro version and installs its reported markdown peer dependency. It is not a verified migration. On failure restore package.json and package-lock.json from the pre-astro7 backups and run npm ci --ignore-scripts. Do not deploy until checks, audit, build and browser QA pass. The supplied lockfile remains on Astro 5.18.2 with nine previously reported vulnerabilities.
+
+Local sandbox: Node 22.16 and npm registry DNS unavailable. Site config, origin guard and lock metadata checks passed. Full regression attempt is not comparable to Windows 60/60 because dependencies and TypeScript runtime support are unavailable. No production build, CSS changes, UI changes, or live deployment performed.

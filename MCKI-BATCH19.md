@@ -1,0 +1,2 @@
+# Batch 19 — inactive advertisement configuration
+Admin site customization now stores validated AdSense publisher and top/bottom slot IDs in existing revision-protected settings. No schema migration required. No ad activation, scripts, tracking, or consent integration. Category ordering and navigation replacement remain pending. Reset restores all site settings including ad IDs. Tests: 24 customization assertions passed (7 new). Full build and Worker/browser integration not verified.

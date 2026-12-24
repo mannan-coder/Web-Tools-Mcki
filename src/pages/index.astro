@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeContent from '../components/HomeContent.astro';
+import { tools } from '../data/tools';
+const title = `MCKI | ${tools.length} Free Online Tools`;
+const description = 'Explore free developer, image, PDF, text and calculation tools. Many run directly in your browser.';
+---
+<BaseLayout locale="en" title={title} description={description} pathname="/">
+  <HomeContent locale="en" />
+</BaseLayout>

@@ -1,0 +1,58 @@
+
+> verify:all
+> node scripts/verify-all.mjs
+
+  ok   verify:admin                 all checks passed
+  ok   verify:age                   All age checks passed.
+  ok   verify:api                   all checks passed
+  ok   verify:app-icon              All app icon checks passed.
+  ok   verify:calc                  all checks passed
+  ok   verify:char-info             All character info checks passed.
+  ok   verify:color                 All colour checks passed.
+  ok   verify:comments              all checks passed
+  ok   verify:coordinate            all checks passed
+  ok   verify:cron                  All checks passed.
+  ok   verify:crop                  All crop checks passed.
+  ok   verify:cutout                all checks passed
+  ok   verify:editor                All editor language checks passed.
+  FAIL verify:font-converter        Node.js v22.16.0
+  ok   verify:font-subset           all checks passed
+  ok   verify:gif                   all checks passed
+  ok   verify:gitignore             All gitignore checks passed.
+  ok   verify:holiday               all checks passed
+  ok   verify:http-status           All HTTP status checks passed.
+  ok   verify:inpaint               All inpaint checks passed.
+  ok   verify:json-diff             all checks passed
+  ok   verify:loan                  all checks passed
+  ok   verify:metadata              All image metadata checks passed.
+  ok   verify:mime                  All MIME checks passed.
+  ok   verify:mobile                all checks passed
+  ok   verify:number-base           All number base checks passed.
+  ok   verify:pdf                   all checks passed
+  ok   verify:percentage            All percentage checks passed.
+  ok   verify:photo                 All photo spec checks passed.
+  FAIL verify:pinyin                Node.js v22.16.0
+  ok   verify:postcode              all checks passed
+  ok   verify:pv                    all checks passed
+  ok   verify:resume                all checks passed
+  ok   verify:scanner-guard         All scanner guard checks passed.
+  ok   verify:sensitive-words       All sensitive-word checks passed.
+  ok   verify:signature             All signature checks passed.
+  ok   verify:slice                 All slice checks passed.
+  ok   verify:svg-converter         All svg converter checks passed.
+  ok   verify:tax                   all checks passed
+  ok   verify:text-image            all checks passed
+  ok   verify:timestamp             All timestamp checks passed.
+  ok   verify:token                 All token checks passed.
+  FAIL verify:tool-order            Node.js v22.16.0
+  ok   verify:ua                    All user-agent checks passed.
+  ok   verify:units                 All unit checks passed.
+  ok   verify:whois                 all checks passed
+  ok   verify:workspaces            all checks passed
+
+共 47 个断言脚本，用时 15.6s
+
+失败的脚本：
+  - verify:font-converter（退出码 1）：Node.js v22.16.0
+  - verify:pinyin（退出码 1）：Node.js v22.16.0
+  - verify:tool-order（退出码 1）：Node.js v22.16.0

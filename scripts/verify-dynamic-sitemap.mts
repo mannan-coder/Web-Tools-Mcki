@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { sitemapPaths, renderSitemap } from '../server/lib/dynamic-sitemap.ts';
+const paths=sitemapPaths(['json-formatter'],['new-guide','bad/<tag>','new-guide']);
+assert(!paths.includes('/en/json-formatter'));
+assert(!paths.some(p=>/^\/zh(?:\/|$)/.test(p)));
+assert(paths.includes('/en/pdf-merge'));
+assert(paths.includes('/learn/cms/new-guide/'));
+assert(!paths.some(p=>p.includes('<')));
+assert.equal(paths.length,new Set(paths).size);
+assert(!paths.includes('/en/'));
+assert(!paths.includes('/admin/'));
+assert(renderSitemap('https://example.com',[],[]).includes('<loc>https://example.com/en/json-formatter</loc>'));
+assert.throws(()=>renderSitemap('javascript:alert(1)',[],[]));
+console.log('Dynamic sitemap: 10 checks passed');

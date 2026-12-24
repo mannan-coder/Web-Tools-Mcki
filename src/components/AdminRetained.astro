@@ -1,0 +1,228 @@
+---
+/**
+ * 后台管理页（后台子域上的 `/admin`，2026-10-12 起）。
+ *
+ * 形态：**单页静态 + 前端 fetch**。
+ * - 这个页面是纯静态资产，打开后台本身只消耗一次 Worker 请求（`/admin*` 在
+ *   `run_worker_first` 里，由 Worker 把这张页面取出来返回）；它发出的 `/api/admin/*` 另算。
+ * - 不套 `BaseLayout`：后台不需要站点导航、页脚、评论区、hreflang 与统计脚本。
+ *   解耦之后，站点改版不会改坏后台，后台也不会把体积带进站点首屏。
+ * - 中文单语：使用者只有管理员一个人，双语只是让文案翻倍、没人受益。
+ *
+ * 路径：本页挂在主站的 `/admin`（`/admin*` 在 `run_worker_first` 里，由 Worker 返回这张静态单页，
+ * 并顺手清掉历史遗留 cookie）；`/admin/<任意>` 都回同一张页面 —— 它只有一个视图，没有客户端路由。
+ * 2026-10-24 起后台不再单独分域。页面里的跨站链接用相对路径即可（与站点同 host）。
+ *
+ * 索引策略：`noindex,nofollow` + robots.txt 禁止抓取 + 从 sitemap 排除（三处都要，
+ * 见 astro.config.mjs 的 filter）。页面里**没有任何数据**，所以即使被收录也只是
+ * 一个空壳；但让搜索结果显示“后台管理”对谁都没好处。
+ *
+ * 布局：`data-view` 是这一页唯一的形态开关（由 `scripts/admin.ts` 维护），
+ * 样式按它切换 —— `login` 时整屏居中那张卡片，`console` 时是固定栏宽的区块流。
+ */
+import BrandMark from '../components/BrandMark.astro';
+import '../styles/global.css';
+import '../styles/admin.css';
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#111111" />
+    <title>Admin Studio · MCKI</title>
+  </head>
+  <body>
+    <div class="adm" data-admin data-view="login">
+      <header class="adm-top">
+        <!-- 后台挂在主站 `/admin`，回到站点用相对路径即可（不再是跨 host 链接） -->
+        <a class="adm-brand" href="/">
+          <span class="brand-mark" aria-hidden="true"><BrandMark /></span>
+          <span>MCKI</span>
+          <small>admin</small>
+        </a>
+        <p class="adm-top-state" data-admin-state>Checking session…</p>
+        <button class="adm-btn" type="button" data-admin-logout hidden>Sign out</button>
+      </header>
+
+      <!-- Sign in。未Sign in时由脚本显示；Password只进 wrangler secret，页面不留任何默认值 -->
+      <section class="adm-login" data-admin-login hidden>
+        <h1>Sign in to Admin Studio</h1>
+        <p class="adm-login-hint">Use the administrator credentials configured on your server. Repeated failed attempts trigger a temporary lockout. Change the bootstrap password on first sign-in.</p>
+        <form data-admin-form>
+          <div class="adm-field">
+            <label class="adm-label" for="adm-user">Username</label>
+            <input
+              class="adm-input"
+              id="adm-user"
+              name="username"
+              autocomplete="username"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+            />
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="adm-pass">Password</label>
+            <input class="adm-input" id="adm-pass" name="password" type="password" autocomplete="current-password" required />
+          </div>
+          <button class="adm-btn adm-btn--primary" type="submit" data-admin-submit>Sign in</button>
+        </form>
+        <p class="adm-note" data-admin-note hidden></p>
+      </section>
+
+      <!-- 控制台 -->
+      <section data-admin-console hidden>
+        <nav class="adm-jump" aria-label="Admin sections"><a href="#overview">Overview</a><a href="#moderation">Moderation</a><a href="#settings">Settings</a><a href="#content-studio">Content Studio</a><a href="#tool-manager">Tool Manager</a><a href="#media-library">Media Library</a><a href="#site-custom">Site customization</a><a href="#tool-content">Tool Content &amp; SEO</a><a href="/learn/">Knowledge center ↗</a></nav>
+        <section class="adm-section" id="content-studio">
+<h2 class="adm-h2">Content Studio</h2><p>Manage database-backed articles. Save a draft before publishing.</p>
+<button class="adm-btn" type="button" data-cms-load>Load articles</button>
+<select class="adm-input" data-cms-list aria-label="Select article"><option value="">New article</option></select>
+<form data-cms-form>
+<label>Slug<input class="adm-input" name="slug" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" /></label>
+<label>Title<input class="adm-input" name="title" required maxlength="120" /></label>
+<label>SEO description<textarea class="adm-input" name="description" required maxlength="300"></textarea></label>
+<label>Article body (plain text, blank lines separate paragraphs)<textarea class="adm-input" name="body" rows="12" required maxlength="12000"></textarea></label>
+<div><button class="adm-btn adm-btn--primary" type="submit">Save draft</button> <button class="adm-btn" type="button" data-cms-action="publish">Publish saved draft</button> <button class="adm-btn" type="button" data-cms-action="unpublish">Unpublish</button> <button class="adm-btn" type="button" data-cms-action="delete">Delete unpublished</button></div>
+</form><p role="status" data-cms-status></p><a data-cms-preview hidden target="_blank" rel="noopener">Open published article</a>
+</section>
+<section id="tool-manager" class="adm-card">
+<h2 class="adm-h2">Tool Manager</h2><p>Enable or temporarily disable existing tools in both languages. Changes take effect immediately.</p>
+<button type="button" class="adm-btn" data-tool-load>Load tools</button>
+<label>Filter tools <input class="adm-input" type="search" data-tool-filter /></label>
+<p role="status" data-tool-status></p><div data-tool-list></div>
+<h3>Recent availability changes</h3><button type="button" class="adm-btn" data-tool-audit>Load history</button><ol data-tool-history></ol>
+</section>
+<section id="media-library" class="adm-card"><h2 class="adm-h2">Media Library</h2><p>Public PNG assets only. Maximum 256 KiB each, 40 assets. Do not upload private information.</p><button class="adm-btn" type="button" data-media-load>Load library</button><form data-media-form><input type="file" accept="image/png" required/><button class="adm-btn" type="submit">Upload PNG</button></form><p data-media-status role="status"></p><div data-media-list></div></section><section id="site-custom" class="adm-card"><h2 class="adm-h2">Site customization</h2><p>English category labels, extra navigation links and footer tagline. Existing legal links remain.</p><button type="button" class="adm-btn" data-sc-load>Load settings</button><form data-sc-form hidden><label>Footer tagline <input class="adm-input" name="tagline" required maxlength="160" /></label><label>Brand image from Media Library <select class="adm-input" name="logoId"><option value="">Default brand mark</option></select></label><label>Logo size (20–64 px)<input class="adm-input" name="logoSize" type="number" min="20" max="64" value="32" required /></label><fieldset><legend>Advertisement configuration (inactive)</legend><p>Save publisher and slot IDs for future consent integration. No ads or tracking scripts are activated.</p><label>Publisher ID <input class="adm-input" name="adPublisher" placeholder="ca-pub-0000000000000000" maxlength="23" /></label><label>Top slot ID <input class="adm-input" name="adTop" maxlength="10" inputmode="numeric" /></label><label>Bottom slot ID <input class="adm-input" name="adBottom" maxlength="10" inputmode="numeric" /></label></fieldset><label>Category order (comma-separated category keys; include every key once)<input class="adm-input" name="categoryOrder" required /></label><div data-sc-categories></div><label><input type="checkbox" name="replaceHeader" /> Replace existing header links (Home and Learn retained)</label><label>Header links (one label | /path per line)<textarea class="adm-input" name="header" rows="5"></textarea></label><label><input type="checkbox" name="replaceFooter" /> Replace optional footer links (legal links retained)</label><label>Footer links (one label | /path per line)<textarea class="adm-input" name="footer" rows="5"></textarea></label><button class="adm-btn" type="submit">Publish settings</button><button class="adm-btn" type="button" data-sc-reset>Restore defaults</button></form><p data-sc-status role="status"></p></section>
+<section id="tool-content" class="adm-card"><h2 class="adm-h2">Tool Content &amp; SEO</h2><p>Edit English tool pages. Saving publishes immediately; reset restores source defaults.</p><label>Tool <select class="adm-input" data-tc-select></select></label> <button type="button" class="adm-btn" data-tc-load>Load content</button><form data-tc-form hidden>
+{Object.entries({title:100,description:500,seoTitle:120,seoDescription:320,steps:3000,example:3000,caution:3000}).map(([key,max])=><label>{key}<textarea class="adm-input" name={key} maxlength={max} required rows={max>500?4:2}></textarea></label>)}
+<button class="adm-btn adm-btn--primary" type="submit">Publish changes</button> <button class="adm-btn" type="button" data-tc-reset>Restore defaults</button></form><p role="status" data-tc-status></p></section>
+<section class="adm-section" id="overview">
+          <h2 class="adm-h2">Overview</h2>
+          <dl class="adm-stats" data-admin-stats></dl>
+        </section>
+
+        <section class="adm-section" id="moderation">
+          <h2 class="adm-h2">Comment moderation</h2>
+          <p class="adm-hint">Published comments are public. Deleting a comment permanently removes its replies as well.</p>
+
+          <form class="adm-filters" data-admin-filters>
+            <div class="adm-field">
+              <label class="adm-label" for="adm-tool">Tool slug</label>
+              <input
+                class="adm-input"
+                id="adm-tool"
+                name="tool"
+                placeholder="All tools if blank"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+            </div>
+            <div class="adm-field">
+              <label class="adm-label" for="adm-q">Content keyword</label>
+              <input class="adm-input" id="adm-q" name="q" placeholder="Any content if blank" />
+            </div>
+            <button class="adm-btn" type="submit">Search</button>
+            <button class="adm-btn" type="button" data-admin-reset>Reset</button>
+          </form>
+
+          <!-- 列表整体是一块面板：条数/翻页在表头，正文在下面，空状态也是面板内的一行 -->
+          <div class="adm-panel">
+            <div class="adm-panel-head">
+              <p class="adm-status" data-admin-status role="status" aria-live="polite"></p>
+              <nav class="adm-pager" data-admin-pager hidden>
+                <button class="adm-btn" type="button" data-admin-prev>Previous</button>
+                <span data-admin-pageinfo></span>
+                <button class="adm-btn" type="button" data-admin-next>Next</button>
+              </nav>
+            </div>
+            <ul class="adm-list" data-admin-list></ul>
+            <!-- 空状态占位：始终在 DOM 里，由脚本决定显隐 -->
+            <p class="adm-empty" data-admin-empty hidden>No comments match these filters.</p>
+          </div>
+        </section>
+
+        <section class="adm-section" id="settings">
+          <h2 class="adm-h2">Settings</h2>
+          <div class="adm-actions">
+            <button class="adm-btn" type="button" data-admin-open="sensitive">Comment blocklist</button>
+            <button class="adm-btn" type="button" data-admin-open="credentials">Account and password</button>
+          </div>
+          <p class="adm-hint">Manage the moderation blocklist and administrator credentials.</p>
+        </section>
+      </section>
+
+      <!-- Settings弹窗：原生 <dialog>（showModal）自带模态语义、焦点陷阱与 Esc Close。 -->
+      <dialog class="adm-dialog" data-admin-dialog="sensitive" aria-labelledby="adm-dialog-sensitive-title">
+        <div class="adm-dialog-head">
+          <h2 class="adm-dialog-title" id="adm-dialog-sensitive-title">Comment blocklist</h2>
+          <button class="adm-dialog-close" type="button" data-admin-dialog-close aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="adm-dialog-body">
+          <p class="adm-note" data-sensitive-summary>Loading blocklist…</p>
+          <div class="adm-actions">
+            <input type="file" accept=".txt,text/plain" data-sensitive-file hidden />
+            <button class="adm-btn adm-btn--primary" type="button" data-sensitive-upload>Upload list</button>
+            <a class="adm-btn" href="/api/admin/sensitive-words/export" download="sensitive-words.txt">Download list</a>
+            <button class="adm-btn adm-btn--danger" type="button" data-sensitive-clear>Clear list</button>
+          </div>
+          <p class="adm-hint">
+            Uploading replaces the entire list. An empty list disables filtering. Download, edit and upload to update the list.
+          </p>
+          <p class="adm-note" data-sensitive-note hidden></p>
+        </div>
+      </dialog>
+
+      <dialog class="adm-dialog" data-admin-dialog="credentials" aria-labelledby="adm-dialog-credentials-title">
+        <div class="adm-dialog-head">
+          <h2 class="adm-dialog-title" id="adm-dialog-credentials-title">Account and password</h2>
+          <button class="adm-dialog-close" type="button" data-admin-dialog-close aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="adm-dialog-body">
+          <p class="adm-note" data-admin-cred-state>Loading account…</p>
+          <form class="adm-cred-form" data-admin-cred-form>
+            <div class="adm-field">
+              <label class="adm-label" for="adm-cred-user">New username (optional)</label>
+              <input class="adm-input" id="adm-cred-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="3–32 letters, numbers, dots, underscores or hyphens" />
+            </div>
+            <div class="adm-field">
+              <label class="adm-label" for="adm-cred-pass">New password (optional, at least 16 characters)</label>
+              <input class="adm-input" id="adm-cred-pass" name="newPassword" type="password" autocomplete="new-password" />
+            </div>
+            <div class="adm-field">
+              <label class="adm-label" for="adm-cred-pass2">Confirm new password</label>
+              <input class="adm-input" id="adm-cred-pass2" name="confirmPassword" type="password" autocomplete="new-password" />
+            </div>
+            <div class="adm-field">
+              <label class="adm-label" for="adm-cred-current">Current password (required)</label>
+              <input class="adm-input" id="adm-cred-current" name="currentPassword" type="password" autocomplete="current-password" required />
+            </div>
+            <button class="adm-btn adm-btn--primary" type="submit" data-admin-cred-submit>Save</button>
+          </form>
+          <p class="adm-note" data-admin-cred-note hidden></p>
+        </div>
+      </dialog>
+    </div>
+
+    <script>
+      import '../scripts/admin';
+      import '../scripts/cms-admin';
+      import '../scripts/tool-manager';
+      import '../scripts/tool-content';
+      import '../scripts/site-custom';
+      import '../scripts/media-admin';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+
+> build
+> npm run check:runtime && node scripts/render-seo.mjs && astro check && astro build
+
+
+> check:runtime
+> node scripts/check-runtime.mjs
+
+Unsupported Node.js 22.16.0; use Node 22.19+ (22.x) or 24+.

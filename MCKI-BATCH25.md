@@ -1,0 +1,2 @@
+# Batch 25 — navigation visibility synchronization
+Custom header and footer links to hidden category anchors are filtered server-side, including English root variants. Direct tool URLs remain available. Three new assertions pass alongside the 36 previous customization assertions. Category ordering, Chinese localization, full build, browser integration, malware audit and certified CMP remain pending. No theme changes.
