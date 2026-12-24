@@ -52,8 +52,7 @@ export interface LoanSummary {
 export const equalInstalmentPayment = (principal: number, monthlyRate: number, months: number): number => {
   if (months <= 0) return 0;
   if (monthlyRate <= 0) return principal / months;
-  const factor = (1 + monthlyRate) ** months;
-  return (principal * monthlyRate * factor) / (factor - 1);
+  return principal * (monthlyRate / -Math.expm1(-months * Math.log1p(monthlyRate)));
 };
 
 export const buildLoan = (input: LoanInput): LoanSummary => {
@@ -65,10 +64,11 @@ export const buildLoan = (input: LoanInput): LoanSummary => {
 
   if (months > 0 && principal > 0) {
     if (input.method === 'equal-principal') {
-      const principalPart = principal / months;
+      const regularPrincipal = principal / months;
       let remaining = principal;
       for (let period = 1; period <= months; period += 1) {
         const interestPart = remaining * monthlyRate;
+        const principalPart = period === months ? remaining : Math.min(remaining, regularPrincipal);
         remaining = Math.max(0, remaining - principalPart);
         rows.push({
           period,
