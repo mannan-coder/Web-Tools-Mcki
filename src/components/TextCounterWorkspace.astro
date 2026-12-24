@@ -39,6 +39,8 @@ Toolstack 是一个免费在线工具箱，绝大多数工具在你的浏览器�
       <div class="tc-stat"><b data-tc="reading">0</b><span>{zh ? '阅读时长（分钟）' : 'Minutes to read'}</span></div>
     </aside>
   </div>
+
+{!zh && <div class="wk-actions" data-example-panel="tc-input"><label for="tc-input-examples">Practice examples</label><select id="tc-input-examples"><option value="">Choose an example</option>{[["Short message","Your order is ready for collection."],["Unicode comparison","Hello 🌍 café"],["Two paragraphs","First paragraph.\n\nSecond paragraph."]].map(([label,value])=><option value={value}>{label}</option>)}</select><button type="button" class="wk-link" data-load-example>Load example</button><span role="status" data-example-status></span></div>}
 </section>
 
 <script define:vars={{ sample }}>
@@ -85,4 +87,9 @@ Toolstack 是一个免费在线工具箱，绝大多数工具在你的浏览器�
     input.focus();
   });
   count();
+</script>
+
+<script>
+const panel=document.querySelector<HTMLElement>('[data-example-panel="tc-input"]');
+panel?.querySelector('[data-load-example]')?.addEventListener('click',()=>{const choice=panel.querySelector<HTMLSelectElement>('select');const input=document.querySelector<HTMLTextAreaElement>('#tc-input');const status=panel.querySelector('[data-example-status]');if(!choice?.value||!input)return;if(input.value!==input.dataset.sample&&input.value.trim()&&!window.confirm('Replace the current input with this example?'))return;input.value=choice.value;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();if(status)status.textContent='Example loaded.';});
 </script>
