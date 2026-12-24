@@ -155,6 +155,7 @@ if (root) {
     });
 
   const checkPdfFile = (file: File): string | null => {
+    if (!file.size) return text('The PDF is empty.', 'PDF 文件为空。');
     if (!isPdf(file)) return text(`${file.name} is not a PDF.`, `${file.name} 不是 PDF 文件。`);
     if (file.size > MAX_PDF_BYTES) {
       return text(
@@ -167,7 +168,7 @@ if (root) {
 
   const pageCountOf = async (bytes: ArrayBuffer): Promise<number> => {
     const { PDFDocument } = await loadPdfLib();
-    const pdfLib = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    const pdfLib = await PDFDocument.load(bytes, { ignoreEncryption: false, updateMetadata: false });
     return pdfLib.getPageCount();
   };
 
@@ -366,6 +367,7 @@ if (root) {
       for (const file of accepted.slice(0, room)) {
         try {
           const bytes = await readBytes(file);
+          if (entries.reduce((sum, entry) => sum + entry.file.size, 0) + file.size > MAX_PDF_BYTES) throw new Error('Combined PDF input exceeds 100 MB.');
           entries.push({ file, bytes, pages: await pageCountOf(bytes) });
         } catch {
           setError(text(`Could not read ${file.name}.`, `无法读取 ${file.name}。`));
@@ -402,7 +404,7 @@ if (root) {
         const { PDFDocument } = await loadPdfLib();
         const merged = await PDFDocument.create();
         for (const entry of entries) {
-          const source = await PDFDocument.load(entry.bytes, { ignoreEncryption: true });
+          const source = await PDFDocument.load(entry.bytes, { ignoreEncryption: false });
           const copied = await merged.copyPages(source, source.getPageIndices());
           copied.forEach((page) => merged.addPage(page));
         }
@@ -535,7 +537,7 @@ if (root) {
       setBusy(true, text('Splitting…', '正在拆分…'));
       try {
         const { PDFDocument } = await loadPdfLib();
-        const source = await PDFDocument.load(state.bytes, { ignoreEncryption: true });
+        const source = await PDFDocument.load(state.bytes, { ignoreEncryption: false });
         const files: Array<{ blob: Blob; name: string }> = [];
         for (const item of result.plans) {
           const target = await PDFDocument.create();
@@ -689,7 +691,7 @@ if (root) {
       setBusy(true, text('Saving…', '正在保存…'));
       try {
         const { PDFDocument, degrees } = await loadPdfLib();
-        const source = await PDFDocument.load(state.bytes, { ignoreEncryption: true });
+        const source = await PDFDocument.load(state.bytes, { ignoreEncryption: false });
         const target = await PDFDocument.create();
         for (const item of items) {
           const [page] = await target.copyPages(source, [item.source - 1]);
@@ -761,7 +763,7 @@ if (root) {
       setBusy(true, text('Stamping page numbers…', '正在添加页码…'));
       try {
         const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
-        const pdfLib = await PDFDocument.load(documentState.bytes, { ignoreEncryption: true });
+        const pdfLib = await PDFDocument.load(documentState.bytes, { ignoreEncryption: false });
         const size = Math.max(PAGE_NUMBER_SIZE.min, Math.min(PAGE_NUMBER_SIZE.max, Number(sizeInput?.value ?? PAGE_NUMBER_SIZE.default)));
         const margin = Math.max(
           PAGE_NUMBER_MARGIN.min,
@@ -899,7 +901,7 @@ if (root) {
       setBusy(true, text('Stamping the watermark…', '正在添加水印…'));
       try {
         const { PDFDocument, StandardFonts, degrees, rgb } = await loadPdfLib();
-        const pdfLib = await PDFDocument.load(documentState.bytes, { ignoreEncryption: true });
+        const pdfLib = await PDFDocument.load(documentState.bytes, { ignoreEncryption: false });
         const opacity = clampOpacity(Number(opacityInput?.value ?? WATERMARK.opacity.default));
         const angle = Number(rotationInput?.value ?? WATERMARK.rotation.default);
         const size = Math.max(WATERMARK.size.min, Math.min(WATERMARK.size.max, Number(sizeInput?.value ?? WATERMARK.size.default)));
@@ -1464,7 +1466,7 @@ if (root) {
       } catch {
         // 加密文档在没忽略限制时会抛错，能忽略打开说明只是「有保护」而非损坏。
         encrypted = true;
-        pdfLib = await PDFDocument.load(ready.bytes, { ignoreEncryption: true, updateMetadata: false });
+        pdfLib = await PDFDocument.load(ready.bytes, { ignoreEncryption: false, updateMetadata: false });
       }
 
       const summary = summarisePages(
