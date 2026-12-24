@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout locale="en" title="Text Workspace – Combine everyday text operations | MCKI" description="Clean, sort, format and encode text in one browser workspace with undo and download." pathname="/text-workspace/">
+<section class="info-page text-workspace">
+<header class="info-hero"><p class="premium-kicker">MCKI / PRODUCTIVITY</p><h1>One text workspace. Multiple operations.</h1><p>Clean pasted text, sort lines, format JSON or encode a value without switching pages. Each operation works on the current text.</p></header>
+<div class="info-body">
+<label for="workspace-text">Working text</label>
+<textarea id="workspace-text" rows="14" spellcheck="false" autocomplete="off" placeholder="Paste non-confidential text here"></textarea>
+<div class="workspace-actions">
+<label for="workspace-operation">Operation</label>
+<select id="workspace-operation"><option value="trim">Trim line ends</option><option value="blank">Remove blank lines</option><option value="unique">Remove duplicate lines</option><option value="sort">Sort lines A–Z</option><option value="upper">Uppercase</option><option value="lower">Lowercase</option><option value="json">Format JSON</option><option value="minify">Minify JSON</option><option value="url">Encode URL component</option><option value="decode">Decode URL component</option><option value="base64">Encode Base64 (UTF-8)</option></select>
+<button type="button" id="workspace-apply">Apply</button><button type="button" id="workspace-undo" disabled>Undo</button><button type="button" id="workspace-copy">Copy</button><button type="button" id="workspace-download">Download text</button><button type="button" id="workspace-clear">Clear</button>
+</div><p id="workspace-status" role="status"></p><p id="workspace-count"></p>
+<section><h2>Try a practical workflow</h2><p>Paste a list of product names, trim line ends, remove duplicates and sort. Review the result before downloading. JSON formatting can alter duplicate keys and large numeric values; retain the original for comparison.</p><button type="button" id="workspace-example">Load example list</button></section>
+<section><h2>Privacy and limitations</h2><p>This workspace processes text in the browser and does not intentionally store it between visits. Undo history is held in memory until the page is closed or cleared. Avoid confidential information and keep an original copy.</p><p><a href="/en/text-counter">Detailed text statistics</a> · <a href="/en/json-formatter">JSON formatter</a> · <a href="/learn/markdown-publishing-review/">Publishing guide</a></p></section>
+</div></section>
+</BaseLayout>
+<script>
+const input=document.querySelector<HTMLTextAreaElement>('#workspace-text');
+const operation=document.querySelector<HTMLSelectElement>('#workspace-operation');
+const undo=document.querySelector<HTMLButtonElement>('#workspace-undo');
+const status=document.querySelector('#workspace-status');
+const count=document.querySelector('#workspace-count');
+const history:string[]=[];
+const say=(message:string)=>{if(status)status.textContent=message;};
+const refresh=()=>{if(count)count.textContent=(input?.value.length??0)+' UTF-16 code units';if(undo)undo.disabled=!history.length;};
+const replace=(value:string)=>{if(!input||value===input.value)return;history.push(input.value);if(history.length>10)history.shift();input.value=value;refresh();};
+document.querySelector('#workspace-apply')?.addEventListener('click',()=>{if(!input||!operation)return;const v=input.value;if(v.length>1000000){say('Limit: one million code units.');return;}try{let result=v;const lines=v.split(/\r\n|\r|\n/);switch(operation.value){case 'trim':result=lines.map(s=>s.trim()).join('\n');break;case 'blank':result=lines.filter(s=>s.trim()).join('\n');break;case 'unique':result=[...new Set(lines)].join('\n');break;case 'sort':result=lines.sort((a,b)=>a.localeCompare(b,'en')).join('\n');break;case 'upper':result=v.toUpperCase();break;case 'lower':result=v.toLowerCase();break;case 'json':result=JSON.stringify(JSON.parse(v),null,2);break;case 'minify':result=JSON.stringify(JSON.parse(v));break;case 'url':result=encodeURIComponent(v);break;case 'decode':result=decodeURIComponent(v);break;case 'base64':result=btoa(Array.from(new TextEncoder().encode(v),b=>String.fromCharCode(b)).join(''));break;}replace(result);say(result===v?'No change needed.':'Operation applied.');}catch{say('Could not process this input. Your text has not changed.');}});
+undo?.addEventListener('click',()=>{if(input&&history.length){input.value=history.pop()!;refresh();say('Previous operation restored.');}});
+input?.addEventListener('input',()=>{history.length=0;refresh();});
+document.querySelector('#workspace-clear')?.addEventListener('click',()=>{if(input&&confirm('Clear text and undo history?')){input.value='';history.length=0;refresh();say('Cleared.');}});
+document.querySelector('#workspace-example')?.addEventListener('click',()=>{if(input&&(!input.value||confirm('Replace current text with example?')))replace('  Notebook  \nPen\n\nNotebook\nPencil\nPen');});
+document.querySelector('#workspace-copy')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(input?.value??'');say('Copied.');}catch{say('Copy unavailable. Select and copy the text manually.');}});
+document.querySelector('#workspace-download')?.addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([input?.value??''],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='mcki-text.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+refresh();
+</script>
+<style>
+.text-workspace textarea{display:block;width:100%;box-sizing:border-box;min-height:18rem;background:#151515;color:#eee;border:1px solid #666;padding:1rem;font:inherit;resize:vertical}.workspace-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin:1rem 0}.workspace-actions button,.workspace-actions select,#workspace-example{padding:.65rem;background:#202020;color:#eee;border:1px solid #777;border-radius:4px}.workspace-actions button:disabled{opacity:.5}.text-workspace :focus-visible{outline:2px solid #a3e635;outline-offset:3px}
+</style>
