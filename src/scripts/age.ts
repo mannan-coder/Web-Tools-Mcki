@@ -56,7 +56,15 @@ if (root) {
     const birthText = birthInput?.value ?? '';
     const referenceText = referenceInput?.value ?? formatDate(new Date());
     const birth = birthText ? parseDate(birthText) : null;
-    const reference = parseDate(referenceText) ?? new Date();
+    const reference = parseDate(referenceText);
+    lastCopy = '';
+    if (!reference) {
+      if (headline) headline.textContent = '';
+      if (table) table.hidden = true;
+      if (notes) notes.textContent = zh ? '请选择有效日期。' : 'Choose a valid reference date.';
+      if (copyButton) copyButton.disabled = true;
+      return;
+    }
 
     if (!birth) {
       if (headline) headline.textContent = '';
@@ -129,7 +137,7 @@ if (root) {
 
   copyButton?.addEventListener('click', () => {
     if (lastCopy === '') return;
-    void navigator.clipboard.writeText(lastCopy).then(() => notify(zh ? '已复制结果' : 'Result copied'));
+    void navigator.clipboard?.writeText(lastCopy).then(() => notify(zh ? '已复制结果' : 'Result copied')).catch(() => notify(zh ? '复制失败' : 'Copy unavailable. Select the result manually.'));
   });
 
   // The reference date is "today", which only the client knows on a static build.
