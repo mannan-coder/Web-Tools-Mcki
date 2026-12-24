@@ -582,3 +582,19 @@ textarea { min-height: 15rem; padding: .65rem .7rem; }
 .guide-reading a,.knowledge-article .info-body a{text-decoration:underline;text-underline-offset:.2em;overflow-wrap:anywhere}
 .guide-reading li,.knowledge-article .info-body li{margin-block:.65rem}
 .guide-reading summary:focus-visible,.guide-reading a:focus-visible,.knowledge-article a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+
+/* Unified productivity and public page alignment */
+.info-page{width:min(1240px,calc(100% - 2rem));max-width:none;margin-inline:auto;box-sizing:border-box}
+.info-page .info-hero{padding:clamp(1.25rem,3vw,2.5rem)}
+.info-page .info-hero h1{max-width:30ch;font-size:clamp(1.8rem,3.5vw,3rem)}
+.info-page .info-body{min-width:0}
+.info-page :is(input,select,textarea,button){font-family:inherit;max-width:100%;box-sizing:border-box}
+.info-page :is(#assembly-files,#batch-files){padding:1.5rem;border:1px dashed var(--line);background:var(--surface);width:100%;color:var(--text)}
+.info-page input[type=file]::file-selector-button{background:var(--accent);color:#111;border:0;padding:.7rem 1rem;margin-right:1rem;font-weight:700;cursor:pointer}
+.info-page :is(#assembly-run,#batch-run,#workspace-apply){background:var(--accent);color:#111;border:1px solid var(--accent);font-weight:700;padding:.8rem 1.4rem}
+.info-page :is(#assembly-name,#workspace-text){width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.info-page :is(#assembly-list,#batch-results):empty{display:none}
+.info-page :is(#assembly-status,#batch-status,#workspace-status):empty{display:none}
+.info-page :is(.assembly-actions,.batch-controls,.workspace-actions){gap:.75rem;align-items:center}
+.info-page :is(button,select,input):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){.info-page{width:calc(100% - 1.5rem);padding-block:1rem}.info-page .info-hero{padding:1.25rem}.info-page :is(.assembly-actions,.batch-controls,.workspace-actions)>button{flex:1 1 130px}.info-page .batch-controls>label{flex:1 1 140px}}
