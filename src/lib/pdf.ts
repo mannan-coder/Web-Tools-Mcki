@@ -117,7 +117,7 @@ export const parsePageRanges = (input: string, pageCount: number): ParsedRanges 
   }
 
   // 全部片段都无效时退回全选，免得用户面对一个空计划。
-  if (pages.length === 0) return { pages: allPages(total), issues, isEverything: true };
+  if (pages.length === 0) return { pages: [], issues, isEverything: false };
   return { pages, issues, isEverything: false };
 };
 
@@ -241,7 +241,7 @@ export const planSplit = (input: {
 
   if (input.mode === 'extract') {
     return {
-      plans: [{ index: 0, pages: parsed.pages, label: formatPageRanges(parsed.pages) }],
+      plans: parsed.pages.length ? [{ index: 0, pages: parsed.pages, label: formatPageRanges(parsed.pages) }] : [],
       issues: parsed.issues
     };
   }
