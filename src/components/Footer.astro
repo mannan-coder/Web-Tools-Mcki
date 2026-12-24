@@ -9,9 +9,9 @@ const home = homePath(locale);
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <div>
-      <p class="mcki-footer-tag">Practical tools for everyday digital work</p>
+    <div class="footer-identity">
       <a class="brand footer-brand" href={home}><span>{brand.brandHead}<span>{brand.brandTail}</span></span></a>
+      <p class="copyright">© {new Date().getFullYear()} {brand.brand}</p>
     </div>
     <nav aria-label="Footer navigation">
       <a href="/learn/">Knowledge center</a>
@@ -20,9 +20,13 @@ const home = homePath(locale);
       <a href={`/${locale}/sitemap`}>{t.sitemap}</a>
       <a href={`/${locale}/contact`}>{t.contact}</a>
     </nav>
-    <div class="footer-meta">
-      <p class="copyright">© {new Date().getFullYear()} {brand.brand}</p>
-      <p class="powered-by"><a href={`/${locale}/about#source`}>Legal notices</a></p>
-    </div>
   </div>
 </footer>
+
+<style>
+  .site-footer .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem 2rem; padding-block: 1.25rem; }
+  .footer-identity { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
+  .footer-identity .copyright { margin: 0; white-space: nowrap; }
+  .site-footer nav { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
+  @media (max-width: 640px) { .site-footer .footer-inner { justify-content: center; } .footer-identity, .site-footer nav { justify-content: center; } }
+</style>
