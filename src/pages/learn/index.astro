@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { topics } from '../../data/topics';
 import { articles } from '../../data/articles';
 ---
 <BaseLayout locale="en" title="Knowledge Center | MCKI" description="Practical guides for development, images, PDFs, security and everyday calculations." pathname="/learn/" singleLanguage={true}>
-<section class="knowledge-shell"><header class="info-hero"><p class="eyebrow">MCKI / KNOWLEDGE CENTER</p><h1>Practical guides for digital work.</h1><p>Practical workflows, examples and limitations for everyday digital work.</p></header><div class="knowledge-grid">{articles.map(a=><a class="knowledge-card" href={`/learn/${a.slug}/`}><span>{a.category}</span><h2>{a.title}</h2><p>{a.intro}</p><strong>Read guide →</strong></a>)}</div></section>
+<section class="knowledge-shell"><header class="info-hero"><p class="eyebrow">MCKI / KNOWLEDGE CENTER</p><h1>Practical guides for digital work.</h1><p>Practical workflows, examples and limitations for everyday digital work.</p></header><nav aria-label="Guide topics" class="info-body"><h2>Explore by topic</h2><div class="knowledge-grid">{topics.map(t=><a class="knowledge-card" href={`/learn/topic/${t.slug}/`}><h3>{t.name}</h3><p>{t.description}</p></a>)}</div></nav><h2>All guides</h2><div class="knowledge-grid">{articles.map(a=><a class="knowledge-card" href={`/learn/${a.slug}/`}><span>{a.category}</span><h2>{a.title}</h2><p>{a.intro}</p><strong>Read guide →</strong></a>)}</div></section>
 </BaseLayout>
 
 
