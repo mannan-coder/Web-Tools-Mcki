@@ -1,3 +1,4 @@
+import { csvToJson } from '../lib/csv';
 import { CodeEditor } from '../lib/code-editor';
 import type { HighlightLanguage } from '../lib/highlight';
 import { editorLanguages } from '../data/editor-languages';
@@ -542,30 +543,7 @@ if (workspace) {
           setOutput(new TextDecoder().decode(Uint8Array.from(bytes, (byte, index) => byte ^ keyBytes[index % keyBytes.length])));
         }
       } else if (slug === 'csv-to-json') {
-        const parseCsvLine = (line: string) => {
-          const cells: string[] = [];
-          let current = '';
-          let quoted = false;
-          for (let index = 0; index < line.length; index++) {
-            const character = line[index];
-            if (quoted) {
-              if (character === '"' && line[index + 1] === '"') { current += '"'; index++; }
-              else if (character === '"') quoted = false;
-              else current += character;
-            } else if (character === '"') quoted = true;
-            else if (character === ',') { cells.push(current); current = ''; }
-            else current += character;
-          }
-          cells.push(current);
-          return cells.map((cell) => cell.trim());
-        };
-        const lines = value.trim().split(/\r?\n/).filter((line) => line.trim() !== '');
-        if (lines.length < 2) throw new Error(text('Enter a header row plus at least one data row.', '请提供表头行与至少一行数据。'));
-        const headers = parseCsvLine(lines[0]);
-        setOutput(lines.slice(1).map((line) => {
-          const cells = parseCsvLine(line);
-          return Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? '']));
-        }));
+        setOutput(csvToJson(value));
       } else if (slug === 'toml-to-json') {
         const { parse: parseToml } = await import('smol-toml');
         setOutput(parseToml(value));
