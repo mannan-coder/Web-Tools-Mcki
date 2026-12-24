@@ -337,7 +337,9 @@ export const formatUnitValue = (value: number): string => {
 
 /** Parses user input, accepting thousands separators and exponent notation. */
 export const parseUnitInput = (input: string): number | null => {
-  const trimmed = input.trim().replace(/,/g, '');
+  const raw = input.trim();
+  if (raw.includes(',') && !/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?(e[+-]?\d+)?$/i.test(raw)) return null;
+  const trimmed = raw.replace(/,/g, '');
   if (trimmed === '') return null;
   if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(trimmed)) return null;
   const value = Number(trimmed);
