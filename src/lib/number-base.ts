@@ -116,11 +116,11 @@ export const parseInBase = (input: string, base: BaseDefinition): ParseResult =>
   const cleaned = input.trim().replace(/[\s_]/g, '');
   if (cleaned === '') return { error: 'empty' };
   const negative = cleaned.startsWith('-');
-  let digits = negative ? cleaned.slice(1) : cleaned;
+  let digits = /^[+-]/.test(cleaned) ? cleaned.slice(1) : cleaned;
   let prefixRadix: number | undefined;
   const lowered = digits.toLowerCase();
   for (const candidate of baseDefinitions) {
-    if (!candidate.prefix) continue;
+    if (!candidate.prefix || base.radix > 16) continue;
     if (lowered.startsWith(candidate.prefix)) {
       // Only treat it as a prefix when the remaining digits are valid for that base.
       const rest = digits.slice(candidate.prefix.length);
