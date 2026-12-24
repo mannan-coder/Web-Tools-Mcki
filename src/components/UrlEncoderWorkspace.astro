@@ -71,6 +71,8 @@ const sample = 'https://example.com/zh/json-formatter?format=pretty text&x=1';
       </div>
     </div>
   </div>
+
+{!zh && <div class="wk-actions" data-example-panel="ue-input"><label for="ue-input-examples">Practice examples</label><select id="ue-input-examples"><option value="">Choose an example</option>{[["Search query","red shoes & bags"],["Literal plus","A+B"],["Unicode text","café"]].map(([label,value])=><option value={value}>{label}</option>)}</select><button type="button" class="wk-link" data-load-example>Load example</button><span role="status" data-example-status></span></div>}
 </section>
 
 <script>
@@ -124,4 +126,9 @@ const sample = 'https://example.com/zh/json-formatter?format=pretty text&x=1';
   input?.addEventListener('input', refresh);
   void direction;
   window.setTimeout(refresh, 200);
+</script>
+
+<script>
+const panel=document.querySelector<HTMLElement>('[data-example-panel="ue-input"]');
+panel?.querySelector('[data-load-example]')?.addEventListener('click',()=>{const choice=panel.querySelector<HTMLSelectElement>('select');const input=document.querySelector<HTMLTextAreaElement>('#ue-input');const status=panel.querySelector('[data-example-status]');if(!choice?.value||!input)return;if(input.value!==input.dataset.sample&&input.value.trim()&&!window.confirm('Replace the current input with this example?'))return;input.value=choice.value;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();if(status)status.textContent='Example loaded.';});
 </script>
