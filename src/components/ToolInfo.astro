@@ -12,6 +12,7 @@
  */
 import { articles } from '../data/articles';
 import { studioGuides } from '../data/studio-guides';
+import { tools } from '../data/tools';
 import type { Locale, Tool } from '../data/tools';
 
 const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
@@ -704,6 +705,9 @@ const faqByTool: Record<string, string[][]> = {
 };
 const faqs = faqByTool[tool.slug] ?? [];
 const relatedArticles = articles.filter(article => article.tools.includes(tool.slug));
+const workflows: [string,string,string[]][] = [["Prepare a document for submission","Keep originals, arrange the pages and verify the exported document before sending.",["image-cropper","pdf-from-images","pdf-merge","pdf-organize","pdf-info","pdf-extract-text"]],["Diagnose an API response","Inspect a fictional payload, isolate the relevant fields and compare changes before testing the server.",["json-formatter","jsonpath","json-diff","json-schema-generator","http-status"]],["Prepare a web image","Choose the crop, compare formats and inspect the final asset before publishing.",["image-cropper","image-converter","image-compressor","image-inspector"]],["Publish clean documentation","Review text length, structure, links and rendered output before publishing.",["text-counter","whitespace-cleaner","markdown-table","markdown-to-html","slug-generator","text-diff"]],["Prepare a printed QR campaign","Inspect the destination, generate the code and test the exported symbol with a separate scanner.",["url-parser","url-encoder","qr-generator","qr-decoder"]],["Compare borrowing costs","Use the same assumptions across estimates and compare total repayment, not only monthly payments.",["percentage-calculator","loan-calculator","web-calculator"]],["Investigate a date conversion","Check units and calendar boundaries using known test dates.",["timestamp","date-calculator","iso-week","age-calculator"]],["Inspect a test authentication payload","Use fictional data only; decoding and hashing do not establish authorization.",["base64","jwt-decoder","hash-generator","hmac-generator","bcrypt"]],["Prepare brand icons","Check small-size readability and the exported image properties.",["app-icon","favicon-generator","image-inspector","image-converter"]],["Review an imported data file","Preserve identifiers and compare the converted structure before importing.",["csv-json","xml-json","yaml-json","json-formatter","char-encoding"]]];
+const relevantWorkflows = workflows.filter(([, , slugs])=>slugs.includes(tool.slug));
+const nextTools = [...new Set(relatedArticles.flatMap(a=>a.tools))].filter(s=>s!==tool.slug).slice(0,6).map(s=>tools.find(t=>t.slug===s)).filter((t): t is Tool=>Boolean(t));
 ---
 
 <section class="tool-info prose" aria-labelledby="tool-info-title">
@@ -711,6 +715,8 @@ const relatedArticles = articles.filter(article => article.tools.includes(tool.s
   <p>{tool.description[locale]}</p></header>
   <p class="tool-data-note">{tool.slug === 'whois-lookup' ? 'Domain lookup sends the requested domain to an external RDAP service.' : tool.slug === 'holiday-schedule' ? 'This calendar retrieves China holiday data from an external provider.' : ['cutout','pdf-to-images','pdf-extract-text','pdf-info'].includes(tool.slug) ? 'This workspace may download processing resources over the network.' : 'Check the workspace instructions before using confidential input.'} <a href="/en/privacy">Data handling and privacy</a>.</p>
 {guide && <div class="studio-guide" lang="en">{zh && <p lang="zh-CN">以下操作说明暂以英文提供。</p>}<section><h3>How to use it</h3><p data-guide-steps>{guide.steps}</p></section><section><h3>Practical example</h3><p data-guide-example>{guide.example}</p></section>{guide.detail && <section><h3>Interpreting the result</h3><p>{guide.detail}</p></section>}<section><h3>What to watch for</h3><p data-guide-caution>{guide.caution}</p></section></div>}
+{!zh && relevantWorkflows.length>0 && <section class="guide-reading"><h3>Complete your task</h3>{relevantWorkflows.map(([heading,description,slugs])=><div class="task-workflow"><h4>{heading}</h4><p>{description}</p><ol>{slugs.map(slug=><li>{slug===tool.slug?<strong aria-current="step">{name} (current tool)</strong>:<a href={`/en/${slug}`}>{tools.find(t=>t.slug===slug)?.title.en}</a>}</li>)}</ol><p>Save or copy your result before opening another tool. Files and inputs are not automatically transferred.</p></div>)}</section>}
+{!zh && nextTools.length>0 && <section class="guide-reading"><h3>Useful tools for your next step</h3><ul>{nextTools.map(t=><li><a href={`/en/${t.slug}`}>{t.title.en}</a><p>{t.description.en}</p></li>)}</ul></section>}
 {faqs.length > 0 && <section class="guide-reading"><h3>Frequently asked questions</h3>{faqs.map(([question,answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}</section>}
 {relatedArticles.length > 0 && <section class="guide-reading"><h3>Related practical guides</h3><ul>{relatedArticles.map(article => <li><a href={`/learn/${article.slug}/`}>{article.title}</a><p>{article.intro}</p></li>)}</ul></section>}
 </section>
