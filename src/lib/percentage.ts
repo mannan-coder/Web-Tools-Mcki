@@ -17,7 +17,7 @@ export const percentOf = (part: number, whole: number): number | null =>
   whole === 0 ? null : (part / whole) * 100;
 
 /** The amount that `percent` of `whole` represents. */
-export const valueOfPercent = (whole: number, percent: number): number => (whole * percent) / 100;
+export const valueOfPercent = (whole: number, percent: number): number => Math.abs(percent) >= 100 ? whole * (percent / 100) : (whole / 100) * percent;
 
 /** Relative change from `from` to `to`, as a percentage. */
 export const percentChange = (from: number, to: number): number | null =>
@@ -46,7 +46,7 @@ export interface ChangeSummary {
 /** Describes a change in both magnitude and direction. */
 export const summarizeChange = (from: number, to: number): ChangeSummary | null => {
   const ratio = percentChange(from, to);
-  if (ratio === null) return null;
+  if (ratio === null || !Number.isFinite(ratio)) return null;
   const direction: ChangeSummary['direction'] = ratio > 0 ? 'increase' : ratio < 0 ? 'decrease' : 'same';
   const sign = ratio > 0 ? '+' : '';
   return { text: `${sign}${formatPercent(ratio)}`, direction, ratio };
@@ -54,7 +54,9 @@ export const summarizeChange = (from: number, to: number): ChangeSummary | null 
 
 /** Parses a user entry, accepting thousands separators and a leading sign. */
 export const parseEntry = (input: string): number | null => {
-  const trimmed = input.trim().replace(/,/g, '');
+  const raw = input.trim();
+  if (raw.includes(',') && !/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?(e[+-]?\d+)?$/i.test(raw)) return null;
+  const trimmed = raw.replace(/,/g, '');
   if (trimmed === '') return null;
   if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(trimmed)) return null;
   const value = Number(trimmed);
