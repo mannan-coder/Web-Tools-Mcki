@@ -79,6 +79,48 @@ const adsEnabled = false; // No ad requests until certified CMP integration.
     <Footer locale={locale} />
     <script>import "../scripts/studio-library";</script>
     <div class="toast" role="status" aria-live="polite"></div>
+    <script>
+      // Explicit, same-tab text handoff. Never place user content in URLs.
+      const routes: Record<string,string[]> = {
+        'json-formatter':['text-counter','base64','url-encoder'],
+        'whitespace-cleaner':['text-counter','base64','url-encoder'],
+        'base64':['text-counter','url-encoder'],
+        'url-encoder':['text-counter','base64']
+      };
+      const inputs: Record<string,string> = {'text-counter':'#tc-input','base64':'#b64-input','url-encoder':'#ue-input'};
+      const slug=location.pathname.replace(/\/$/,'').split('/').pop()??'';
+      const key='mcki-explicit-text-transfer-v1';
+      const target=document.querySelector<HTMLTextAreaElement>(inputs[slug]??'#mcki-no-input');
+      if(target){
+        try{
+          const raw=sessionStorage.getItem(key);
+          if(raw){
+            const item=JSON.parse(raw);
+            if(item.target===slug){
+              sessionStorage.removeItem(key);
+              if(typeof item.text==='string'&&item.text.length<=100000&&Date.now()-item.time<120000&&Date.now()>=item.time){
+                const box=document.createElement('div');box.className='wk-actions';box.style.flexWrap='wrap';
+                const note=document.createElement('span');note.textContent='Text received from another MCKI tool.';
+                const accept=document.createElement('button');accept.type='button';accept.className='wk-btn';accept.textContent='Use transferred text';
+                const discard=document.createElement('button');discard.type='button';discard.className='wk-link';discard.textContent='Discard';
+                accept.addEventListener('click',()=>{if(target.value.trim()&&target.value!==target.dataset.sample&&!confirm('Replace current input?'))return;target.value=item.text;target.dispatchEvent(new Event('input',{bubbles:true}));box.remove();target.focus();});
+                discard.addEventListener('click',()=>box.remove());box.append(note,accept,discard);target.closest('section')?.prepend(box);
+              }
+            }
+          }
+        }catch{/* Storage may be disabled. */}
+      }
+      const output=document.querySelector<HTMLTextAreaElement>('[data-tool-workspace] textarea.tool-output');
+      if(output&&routes[slug]&&location.pathname.startsWith('/en/')){
+        const panel=document.createElement('div');panel.className='wk-actions';panel.style.flexWrap='wrap';
+        const label=document.createElement('label');label.textContent='Use result in another tool ';
+        const select=document.createElement('select');for(const dest of routes[slug]){const option=document.createElement('option');option.value=dest;option.textContent=dest.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');select.append(option);}label.append(select);
+        const send=document.createElement('button');send.type='button';send.className='wk-btn';send.textContent='Transfer result';
+        const status=document.createElement('span');status.setAttribute('role','status');
+        send.addEventListener('click',()=>{const value=output.value;if(!value.trim()||value.length>100000){status.textContent='Generate a non-empty result under 100,000 characters first.';return;}if(!confirm('Transfer this result in this browser tab? Do not transfer confidential information.'))return;try{sessionStorage.setItem(key,JSON.stringify({target:select.value,text:value,time:Date.now()}));location.assign('/en/'+select.value);}catch{status.textContent='Browser storage is unavailable. Copy the result manually.';}});
+        panel.append(label,send,status);output.closest('[data-tool-workspace]')?.append(panel);
+      }
+    </script>
     {analyticsToken && (
       <script
         is:inline
