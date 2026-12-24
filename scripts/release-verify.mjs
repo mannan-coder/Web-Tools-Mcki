@@ -1,8 +1,19 @@
 import {spawnSync} from 'node:child_process';
+import {mkdirSync,writeFileSync} from 'node:fs';
 const npm=process.platform==='win32'?'npm.cmd':'npm';
-for(const args of [['run','check:runtime'],['run','check:launch'],['ci','--ignore-scripts'],['run','check:all'],['audit','--audit-level=high'],['run','build']]){
- console.log(`Release gate: npm ${args.join(' ')}`);
- const result=spawnSync(npm,args,{stdio:'inherit',shell:process.platform==='win32'});
- if(result.error || result.status!==0){console.error('Release blocked:',result.error?.message ?? result.status);process.exit(1);}
+const gates=[['runtime',['run','check:runtime']],['install',['ci','--ignore-scripts']],['launch',['run','check:launch']],['regression',['run','check:all']],['security',['audit','--audit-level=high']],['production-security',['audit','--omit=dev','--audit-level=high']],['build',['run','build']]];
+const results=[];
+for(const [name,args] of gates){
+ if(name!=='runtime'&&name!=='install'&&results.some(r=>['runtime','install'].includes(r.name)&&!r.ok)){results.push({name,ok:false,skipped:true});continue;}
+ if(name==='install'&&!results[0]?.ok){results.push({name,ok:false,skipped:true});continue;}
+ console.log('Release gate: '+name);
+ const start=Date.now();
+ const result=spawnSync(npm,args,{stdio:'inherit',shell:process.platform==='win32',timeout:900000});
+ results.push({name,ok:!result.error&&result.status===0,status:result.status,error:result.error?.message,seconds:Math.round((Date.now()-start)/1000)});
 }
-console.log('Automated gates passed. Manual browser, malware, Cloudflare and consent checks still required. No deployment performed.');
+const passed=results.every(r=>r.ok);
+mkdirSync('release-report',{recursive:true});
+writeFileSync('release-report/gates.json',JSON.stringify({timestamp:new Date().toISOString(),passed,results,manualChecks:['Browser functional testing','Malware scan','Cloudflare configuration','Consent and privacy verification']},null,2));
+console.table(results);
+console.log(passed?'Automated gates passed; manual checks still required.':'Release blocked. See release-report/gates.json.');
+process.exitCode=passed?0:1;
