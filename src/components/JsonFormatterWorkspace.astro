@@ -86,6 +86,8 @@ const sample = '{"project":"Toolstack","tools":["JSON","Base64"],"active":true,"
       </div>
     </div>
   </div>
+
+{!zh && <div class="wk-actions" data-example-panel="jf-input"><label for="jf-input-examples">Practice examples</label><select id="jf-input-examples"><option value="">Choose an example</option>{[["API order","{\"orderId\":\"0017\",\"quantity\":2,\"active\":true}"],["Nested inventory","{\"items\":[{\"name\":\"Pen\",\"qty\":5},{\"name\":\"Book\",\"qty\":2}]}"],["Invalid JSON practice","{\"name\":\"Demo\",}"]].map(([label,value])=><option value={value}>{label}</option>)}</select><button type="button" class="wk-link" data-load-example>Load example</button><span role="status" data-example-status></span></div>}
 </section>
 
 <script>
@@ -155,4 +157,9 @@ const sample = '{"project":"Toolstack","tools":["JSON","Base64"],"active":true,"
     });
   });
   refresh();
+</script>
+
+<script>
+const panel=document.querySelector<HTMLElement>('[data-example-panel="jf-input"]');
+panel?.querySelector('[data-load-example]')?.addEventListener('click',()=>{const choice=panel.querySelector<HTMLSelectElement>('select');const input=document.querySelector<HTMLTextAreaElement>('#jf-input');const status=panel.querySelector('[data-example-status]');if(!choice?.value||!input)return;if(input.value!==input.dataset.sample&&input.value.trim()&&!window.confirm('Replace the current input with this example?'))return;input.value=choice.value;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();if(status)status.textContent='Example loaded.';});
 </script>
