@@ -274,9 +274,10 @@ export interface AnnualSummary {
 
 export const annualSummary = (input: MonthlyInput): AnnualSummary => {
   const rows = monthlySchedule(input);
-  const months = rows.length === 0 ? MONTHS_PER_YEAR : rows.length;
-  const annualGross = (input.grossMonthly || 0) * months;
-  const annualDeduction = (BASIC_DEDUCTION_MONTHLY + (input.socialMonthly || 0) + (input.additionalMonthly || 0)) * months;
+  const months = rows.length;
+  const last = rows[months - 1];
+  const annualGross = last?.cumulativeGross ?? 0;
+  const annualDeduction = last?.cumulativeDeduction ?? 0;
   const taxable = Math.max(0, annualGross - annualDeduction);
   const tax = taxFor(taxable);
   return {
@@ -285,7 +286,7 @@ export const annualSummary = (input: MonthlyInput): AnnualSummary => {
     taxable,
     bracket: bracketFor(taxable),
     tax,
-    net: annualGross - (input.socialMonthly || 0) * months - tax,
+    net: annualGross - (last?.social ?? 0) * months - tax,
     effectiveRate: annualGross > 0 ? tax / annualGross : 0
   };
 };
