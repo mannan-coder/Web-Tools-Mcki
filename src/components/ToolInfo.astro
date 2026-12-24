@@ -20,8 +20,8 @@ const guide = studioGuides[tool.slug];
 ---
 
 <section class="tool-info prose" aria-labelledby="tool-info-title">
-  <h2 id="tool-info-title">{zh ? `关于${name}` : `About ${name}`}</h2>
-  <p>{tool.description[locale]}</p>
+  <header class="guide-heading"><p class="guide-kicker">Tool guide</p><h2 id="tool-info-title">{zh ? `关于${name}` : `About ${name}`}</h2>
+  <p>{tool.description[locale]}</p></header>
   <p class="tool-data-note">{tool.slug === 'whois-lookup' ? 'Domain lookup sends the requested domain to an external RDAP service.' : tool.slug === 'holiday-schedule' ? 'This calendar retrieves China holiday data from an external provider.' : ['cutout','pdf-to-images','pdf-extract-text','pdf-info'].includes(tool.slug) ? 'This workspace may download processing resources over the network.' : 'Check the workspace instructions before using confidential input.'} <a href="/en/privacy">Data handling and privacy</a>.</p>
-{guide && <div class="studio-guide" lang="en">{zh && <p lang="zh-CN">以下操作说明暂以英文提供。</p>}<h3>How to use it</h3><p data-guide-steps>{guide.steps}</p><h3>Practical example</h3><p data-guide-example>{guide.example}</p>{guide.detail && <><h3>Interpreting the result</h3><p>{guide.detail}</p></>}<h3>What to watch for</h3><p data-guide-caution>{guide.caution}</p></div>}
+{guide && <div class="studio-guide" lang="en">{zh && <p lang="zh-CN">以下操作说明暂以英文提供。</p>}<section><h3>How to use it</h3><p data-guide-steps>{guide.steps}</p></section><section><h3>Practical example</h3><p data-guide-example>{guide.example}</p></section>{guide.detail && <section><h3>Interpreting the result</h3><p>{guide.detail}</p></section>}<section><h3>What to watch for</h3><p data-guide-caution>{guide.caution}</p></section></div>}
 </section>
