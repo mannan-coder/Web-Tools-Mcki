@@ -81,9 +81,9 @@ const searchIndex = tools.map((tool) => ({
   <div data-library-items class="studio-library-items"></div>
   <div hidden data-library-index>{tools.map(tool => <a data-slug={tool.slug} href={`/${locale}/${tool.slug}`}>{tool.title[locale]}</a>)}</div>
 </section>
-<section class="home-section workflow-section" aria-labelledby="workflow-title">
+<section class="home-section workflow-section mcki-guide-section" aria-labelledby="workflow-title">
   <div class="section-heading"><h2 id="workflow-title">Solve a task, not just a file format</h2><a class="text-link" href="/learn/">All practical guides →</a></div>
-  <div class="workflow-grid">{articles.filter(a => ['debug-json','prepare-images','safe-pdf-workflow','csv-data-checklist'].includes(a.slug)).map(a => <article class="task-card"><p class="eyebrow">{a.category}</p><h3><a class="task-card-primary" href={`/learn/${a.slug}/`}>{a.title}</a></h3><p>{a.intro}</p><span class="text-link" aria-hidden="true">Read the workflow →</span></article>)}</div>
+  <div class="workflow-grid">{articles.filter(a => ['debug-json','prepare-images','safe-pdf-workflow','csv-data-checklist'].includes(a.slug)).map(a => <article class="task-card"><span class="mcki-guide-icon" aria-hidden="true"><ToolIcon name={tools.find(tool => tool.slug === a.tools[0])?.icon ?? "grid"}/></span><p class="eyebrow">{a.category}</p><h3><a class="task-card-primary" href={`/learn/${a.slug}/`}>{a.title}</a></h3><p>{a.intro}</p><span class="text-link" aria-hidden="true">Read the workflow →</span></article>)}</div>
 </section>
 
 
@@ -149,6 +149,18 @@ document.querySelector('[data-popular-prev]')?.addEventListener('click',()=>move
 document.querySelector('[data-popular-next]')?.addEventListener('click',()=>move(1));
 </script>
 <style>
+.mcki-guide-section .workflow-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;align-items:stretch}
+.mcki-guide-section .task-card{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;padding:1.5rem 1.1rem;gap:.8rem;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.mcki-guide-section .mcki-guide-icon{display:grid;place-items:center;width:64px;height:64px;color:var(--accent);flex-shrink:0}
+.mcki-guide-section .mcki-guide-icon :global(svg){width:48px!important;height:48px!important;color:inherit}
+.mcki-guide-section .task-card .eyebrow{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;margin:0;color:var(--muted)}
+.mcki-guide-section .task-card h3{font-size:1.15rem;line-height:1.35;margin:0;font-weight:750}
+.mcki-guide-section .task-card p:not(.eyebrow){font-size:.9rem;line-height:1.55;margin:0}
+.mcki-guide-section .task-card .text-link{margin-top:auto;padding-top:.65rem}
+.mcki-guide-section .task-card:hover,.mcki-guide-section .task-card:focus-within{border-color:var(--accent)}
+@media(max-width:900px){.mcki-guide-section .workflow-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.mcki-guide-section .workflow-grid{grid-template-columns:1fr}}
+
 .mcki-discovery .workflow-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;align-items:stretch}
 .mcki-discovery.workflow-section .workflow-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mcki-discovery .task-card{min-width:0;min-height:245px;padding:1.5rem 1.1rem;align-items:center;text-align:center;gap:.85rem;border-radius:18px;background:linear-gradient(145deg,var(--surface,#202020),var(--surface,#202020));border:1px solid var(--line,#383838)}
