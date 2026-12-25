@@ -6,6 +6,7 @@ const browser=await chromium.launch({headless:true});
 const results=[];
 const performance=[];
 const accessibility=[];
+const privacy=[];
 try {
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
   const page=await browser.newPage({viewport});
@@ -31,6 +32,8 @@ try {
       return {missingImageAlt:[...document.images].filter(e=>visible(e)&&!e.hasAttribute('alt')).length,unnamedButtons:[...document.querySelectorAll('button')].filter(e=>visible(e)&&!named(e)).length,unlabelledFields:[...document.querySelectorAll('input:not([type=hidden]):not([type=button]):not([type=submit]),select,textarea')].filter(e=>visible(e)&&!named(e)).length,missingDocumentLanguage:!document.documentElement.lang};
     });
     accessibility.push({path,viewport:viewport.width,...findings});
+    const external=await page.evaluate(()=>[...new Set(performance.getEntriesByType('resource').map(r=>{try{return new URL(r.name).origin}catch{return ''}}).filter(o=>o&&o!=='null'&&o!==location.origin))]);
+    privacy.push({path,viewport:viewport.width,externalOrigins:external,cookieNames:(await page.context().cookies()).map(c=>c.name)});
    }catch(e){errors.push(String(e));}
    finally{page.off('pageerror',onError);}
    results.push({path,viewport:viewport.width,errors});
@@ -127,7 +130,7 @@ try {
   }
   await page.close();
  }
-}finally{await browser.close();mkdirSync('release-report',{recursive:true});writeFileSync('release-report/browser.json',JSON.stringify(results,null,2));writeFileSync('release-report/browser-performance.json',JSON.stringify(performance,null,2));writeFileSync('release-report/browser-accessibility.json',JSON.stringify(accessibility,null,2));}
+}finally{await browser.close();mkdirSync('release-report',{recursive:true});writeFileSync('release-report/browser.json',JSON.stringify(results,null,2));writeFileSync('release-report/browser-performance.json',JSON.stringify(performance,null,2));writeFileSync('release-report/browser-accessibility.json',JSON.stringify(accessibility,null,2));writeFileSync('release-report/browser-privacy.json',JSON.stringify(privacy,null,2));}
 const failed=results.filter(r=>r.errors.length);
 console.log(results.length+' page checks; '+failed.length+' failed');
 for(const failure of failed) console.error(JSON.stringify(failure));
