@@ -501,7 +501,6 @@ textarea { min-height: 15rem; padding: .65rem .7rem; }
 .home-hero{min-height:0;padding-block:clamp(2.5rem,5vw,4.5rem)}
 .home-section.studio-featured{padding-top:clamp(1.25rem,3vw,2rem)}
 @media(max-width:500px){.home-hero{padding-block:2.5rem}.mcki-feature,.mcki-feature:first-child,.mcki-feature:nth-child(4){min-height:150px}}
-@media(prefers-reduced-motion:reduce){.mcki-feature .tool-icon{transition:none}.mcki-feature:hover .tool-icon{transform:none}}
 
 /* Public trust pages and readable directory cards. */
 .tool-card-desc{display:block;overflow:visible;-webkit-line-clamp:unset;line-height:1.55;overflow-wrap:anywhere}
