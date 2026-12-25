@@ -72,7 +72,7 @@ const sign = async (body: string, secret: string): Promise<string> => {
  * 各自解析、各自校验判别字段才不会串味。签名不通过时一律 null。
  */
 const verifiedBody = async (token: string | undefined, secret: string): Promise<string | null> => {
-  if (!token) return null;
+  if (!token || token.length > 4096) return null;
   const index = token.lastIndexOf('.');
   if (index <= 0) return null;
   const body = token.slice(0, index);
@@ -101,7 +101,11 @@ export const signToken = async (payload: TokenPayload, secret: string): Promise<
 export const verifyToken = async (token: string | undefined, secret: string): Promise<TokenPayload | null> => {
   const body = await verifiedBody(token, secret);
   // 只在签名通过之后才解析载荷：先解析等于把未验证的数据当输入
-  return body === null ? null : decodeTokenPayload(body);
+  const payload = body === null ? null : decodeTokenPayload(body);
+  if (!payload) return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (payload.iat <= 0 || payload.iat > now + 60 || now - payload.iat > SESSION_MAX_AGE) return null;
+  return payload;
 };
 
 export const sessionCookie = (token: string): string =>
