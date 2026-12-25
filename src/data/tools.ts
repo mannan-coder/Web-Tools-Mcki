@@ -117,13 +117,14 @@ export const tools: Tool[] = [
   {
     slug: 'json-to-code', category: 'json', icon: 'braces',
     title: { en: 'JSON to Code', zh: 'JSON 转代码' },
-    description: { en: "Generate TypeScript, Go, Python or Java type definitions from a sample JSON payload.", zh: '从 JSON 示例生成 TypeScript、Go、Python 或 Java 类型定义。' },
-    keywords: ['json to typescript', 'json to go', 'json to python', 'json to java', 'json to code', 'generate types from json'],
+    description: { en: "Generate TypeScript, Go, Python, Java or C# type definitions from a sample JSON payload.", zh: '从 JSON 示例生成 TypeScript、Go、Python、Java 或 C# 类型定义。' },
+    keywords: ['json to typescript', 'json to go', 'json to python', 'json to java', 'json to csharp', 'json to c#', 'json to code', 'generate types from json'],
     tabs: [
       { id: 'typescript', label: { en: 'TypeScript', zh: 'TypeScript' }, engine: 'json-to-typescript', action: 0 },
       { id: 'go', label: { en: 'Go', zh: 'Go' }, engine: 'json-to-go', action: 0 },
       { id: 'python', label: { en: 'Python', zh: 'Python' }, engine: 'json-to-python', action: 0 },
-      { id: 'java', label: { en: 'Java', zh: 'Java' }, engine: 'json-to-java', action: 0 }
+      { id: 'java', label: { en: 'Java', zh: 'Java' }, engine: 'json-to-java', action: 0 },
+      { id: 'csharp', label: { en: 'C#', zh: 'C#' }, engine: 'json-to-csharp', action: 0 }
     ]
   },
   {
