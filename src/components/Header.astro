@@ -20,10 +20,10 @@ const navCategories = ['json', 'encoding', 'text', 'developer', 'image', 'calcul
     </a>
     <nav class="desktop-nav" aria-label="Primary navigation">
       <a href={home}>{locale === "en" ? "Home" : "首页"}</a>
-      {navCategories.slice(2,4).map((key) => <a href={`${home}#${key}`}>{categories[key][locale]}</a>)}
+      {navCategories.slice(2,4).map((key) => <a href={`/${locale}/category/${key}/`}>{categories[key][locale]}</a>)}
       {locale === "en" && <a href="/workspaces/">Workspaces</a>}
       <a href="/learn/">{locale === "en" ? "Learn" : "学习 (EN)"}</a>
-      <details class="mcki-more"><summary>{locale === "en" ? "All categories" : "全部分类"}</summary><div>{Object.entries(categories).map(([key,label]) => <a href={`${home}#${key}`}>{label[locale]}</a>)}</div></details>
+      <details class="mcki-more"><summary>{locale === "en" ? "All categories" : "全部分类"}</summary><div>{Object.entries(categories).map(([key,label]) => <a href={`/${locale}/category/${key}/`}>{label[locale]}</a>)}</div></details>
     </nav>
     <div class="header-actions">
       <div class="header-search">
@@ -31,17 +31,17 @@ const navCategories = ['json', 'encoding', 'text', 'developer', 'image', 'calcul
         <input id="tool-search" type="search" placeholder={t.searchHint} autocomplete="off" />
         <div id="tool-search-results" class="search-results" hidden></div>
       </div>
-      <a class="mcki-nav-cta" href={`${home}#all-tools`}>{locale === "en" ? "Explore tools" : "探索工具"}</a>
+      <a class="mcki-nav-cta" href={`/${locale}/tools/`}>{locale === "en" ? "Explore tools" : "探索工具"}</a>
       <button type="button" class="icon-button mcki-theme" aria-label="Switch color theme" aria-pressed="false">◐</button>
 
       <button class="mobile-menu-button icon-button" type="button" aria-label="Menu" aria-expanded="false">☰</button>
     </div>
   </div>
   <nav class="mobile-nav" aria-label="Mobile navigation" hidden>
-    <a href={home}>{t.allTools}</a>
+    <a href={`/${locale}/tools/`}>{t.allTools}</a>
     {locale === "en" && <a href="/workspaces/">Workspaces</a>}
     <a href="/learn/">{locale === "en" ? "Knowledge center" : "学习 (EN)"}</a>
-    {Object.entries(categories).map(([key, label]) => <a href={`${home}#${key}`}>{label[locale]}</a>)}
+    {Object.entries(categories).map(([key, label]) => <a href={`/${locale}/category/${key}/`}>{label[locale]}</a>)}
   </nav>
 </header>
 
