@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {renderArticle,validateArticle,validSlug} from '../server/lib/cms.ts';
+import {validateCustom,defaults} from '../server/lib/site-custom.ts';
+const payload='<script>alert(1)</script>';
+const html=renderArticle({title:payload,description:'"><img src=x onerror=alert(1)>',body:payload},'test','https://example.com');
+assert(!html.includes('<script>'));
+assert(!html.includes('<img'));
+assert(html.includes('&lt;script&gt;'));
+assert.equal(validateArticle({title:'x',description:'y',body:' '}),null);
+assert.equal(validSlug('../admin'),false);
+for(const href of ['javascript:alert(1)','//example.com','/\\example.com','/%2fexample.com'])assert.equal(validateCustom({...defaults,header:[{label:'Test',href}]}),null);
+assert(validateCustom({...defaults,header:[{label:'Guide',href:'/learn/'}]}));
+console.log('CMS security checks passed');
