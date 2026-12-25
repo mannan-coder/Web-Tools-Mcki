@@ -15,7 +15,7 @@ export function validateLaunch(site, config, env) {
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
  const site=JSON.parse(readFileSync(new URL('../site.json',import.meta.url)));
  const config=readFileSync(new URL('../wrangler.toml',import.meta.url),'utf8');
- const errors=validateLaunch(site,config,process.env);
+ const errors=validateLaunch(site,config,{...process.env,...(process.argv.includes('--worker')?{MCKI_DEPLOY_MODE:'worker'}:{})});
  for(const e of errors) console.error(e);
  if(errors.length) process.exitCode=1; else console.log('Configuration checks passed; runtime verification still required.');
 }
