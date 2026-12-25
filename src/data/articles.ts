@@ -24,6 +24,10 @@ export const articles = [
       [
         "Check the failing boundary",
         "If a response contains an array where your client expects an object, formatting will not fix the mismatch. Inspect the HTTP status and content type first: an HTML error page can be mistaken for malformed JSON. Preserve a small fictional fixture and compare it with the documented contract."
+      ],
+      [
+        "Diagnose a failed response systematically",
+        "For a request expected to return JSON, test an empty body, a 204 response and an HTML error document separately. A 204 response should not be parsed as JSON. A successful parse does not establish that the HTTP request succeeded. Record the status, media type and sanitized payload independently before deciding whether the fault belongs to the transport, parser or application contract."
       ]
     ],
     "tools": [
@@ -58,6 +62,10 @@ export const articles = [
       [
         "Check transparent edges",
         "Export a transparent logo to PNG and WebP, then inspect both on light and dark backgrounds. JPEG does not preserve alpha transparency. If JPEG is required, choose the background deliberately rather than accepting an unexpected black or white fill."
+      ],
+      [
+        "Calculate a crop before resizing",
+        "A 3000 × 2000 image cropped to a centered square retains a 2000 × 2000 region, removing 500 pixels from each horizontal edge. Resizing that crop to 800 × 800 preserves proportions. Inspect the subject before accepting a centered crop: a face or product near an edge may require manual positioning."
       ]
     ],
     "tools": [
@@ -92,6 +100,10 @@ export const articles = [
       [
         "Protect document integrity",
         "A digitally signed PDF may lose its valid signature when pages are copied into another document. Keep the signed original and confirm whether the recipient accepts an assembled copy. Review annotations and form fields separately because page copying may not preserve their behavior."
+      ],
+      [
+        "Test document order with a small fixture",
+        "Combine a two-page cover document with pages 2 and 4 from a four-page attachment. Expect four output pages in that order. Verify the actual page content rather than relying on filenames. Keep signed originals separate because reconstructing a PDF can invalidate digital signatures."
       ]
     ],
     "tools": [
@@ -163,6 +175,10 @@ export const articles = [
       [
         "Check the comparison base",
         "An increase from 80 to 100 is 25 percent, while a decrease from 100 to 80 is 20 percent. The denominator is the starting value in each case. When the starting value is zero, ordinary relative percentage change is undefined."
+      ],
+      [
+        "Compare changes using the correct denominator",
+        "A price rising from 80 to 100 increases by 25 percent. Returning from 100 to 80 decreases by 20 percent. The absolute difference is identical but the denominator changes. For a zero starting value, relative percentage change is undefined; report the absolute change instead."
       ]
     ],
     "tools": [
@@ -195,6 +211,10 @@ export const articles = [
       [
         "Preserve identifiers",
         "A CSV cell containing 00123 may be interpreted as a number by spreadsheet software. Import identifier columns as text when leading zeros matter. Test quoted commas and multiline addresses, then compare row counts and column counts with the original export."
+      ],
+      [
+        "Test a quoted field",
+        "Use a header name,city followed by a record containing a quoted name with a comma. The parser should produce two fields, not three. Also test an empty final field and a quoted newline. Compare parsed records rather than counting physical lines. Preserve the original encoding when the receiving application requires it."
       ]
     ],
     "tools": [
@@ -228,6 +248,10 @@ export const articles = [
       [
         "Verify the unit",
         "Unix timestamp 1704067200 represents 1 January 2024 at 00:00 UTC in seconds. Its millisecond equivalent is 1704067200000. Check the unit required by the API before converting, and keep the timezone explicit when displaying the result."
+      ],
+      [
+        "Compare a known instant",
+        "Unix timestamp 0 seconds represents 1970-01-01 00:00:00 UTC. Timestamp 1704067200 seconds represents 2024-01-01 00:00:00 UTC; the equivalent millisecond value is 1704067200000. Test both units explicitly. A local display may show the previous calendar day without changing the instant."
       ]
     ],
     "tools": [
@@ -261,6 +285,10 @@ export const articles = [
       [
         "Test the printed result",
         "Print a sample at the intended size and scan it with more than one device. Keep the quiet zone clear and avoid placing a logo over essential patterns. Confirm the decoded destination rather than relying on a successful scan alone."
+      ],
+      [
+        "Check the final physical dimensions",
+        "A QR symbol with 29 modules across and a four-module quiet zone on each side needs 37 modules of total width. At 0.5 mm per module, the printed width is 18.5 mm. This is a geometry example, not a universal minimum size. Test the actual print material, lighting and scanning distance."
       ]
     ],
     "tools": [
@@ -294,6 +322,10 @@ export const articles = [
       [
         "Distinguish decoding from verification",
         "A JWT payload may contain an expiration claim and a user identifier, but decoding those fields does not establish authenticity. A receiving application must validate the signature, allowed algorithm, issuer, audience and relevant time claims. Use fictional tokens in public tools."
+      ],
+      [
+        "Check claims without trusting them",
+        "A fictional payload with exp equal to 1704067200 represents an expiry at midnight UTC on January 1, 2024. Decoding reveals that value but does not establish authenticity. The receiving application must verify the signature, expected algorithm, issuer, audience and expiry according to its configuration. Never paste a live bearer token into an untrusted service."
       ]
     ],
     "tools": [
@@ -327,6 +359,10 @@ export const articles = [
       [
         "Choose the correct length metric",
         "The emoji 😀 is one Unicode code point, two UTF-16 code units and four UTF-8 bytes. A family emoji can contain several code points while appearing as one grapheme. A database byte limit, JavaScript string length and visible character limit therefore need different checks. Use the metric specified by the destination system."
+      ],
+      [
+        "Test a multi-unit character",
+        "The emoji 😀 occupies one Unicode code point, two UTF-16 code units and four UTF-8 bytes. A family emoji can contain several code points while appearing as one grapheme cluster. Determine which metric the destination uses before enforcing a limit. Do not truncate UTF-8 bytes in the middle of a character."
       ]
     ],
     "tools": [
@@ -399,6 +435,10 @@ export const articles = [
       [
         "Compare a realistic image budget",
         "Suppose a page has six thumbnails of 200 KB each. Together they transfer about 1.2 MB before scripts and fonts. Reducing each to 60 KB saves about 840 KB. Compare visual quality at the actual display dimensions and use responsive image sources rather than serving a large desktop image to every device."
+      ],
+      [
+        "Estimate a page image budget",
+        "Six images of 120 KB each total 720 KB before other resources. Reducing each to 80 KB saves 240 KB. These are illustrative transfer sizes, not benchmark results. Measure the actual network requests with cache disabled and check visual quality at the intended display dimensions."
       ]
     ],
     "tools": [
@@ -514,6 +554,10 @@ export const articles = [
       [
         "Know what cannot round-trip",
         "Comments, anchors, formatting and ordering may not survive conversion. Properties files also lack a universal representation for nested arrays. Agree on a mapping convention before converting a production configuration. Keep the original file and validate the output using the parser that your application actually uses."
+      ],
+      [
+        "Test ambiguous scalar values",
+        "A configuration containing a string identifier 001, a Boolean false and a null value should retain their intended types after conversion. Quote strings when the target syntax would otherwise interpret them as numbers or special values. Comments and formatting may be lost even when the data structure survives."
       ]
     ],
     "tools": [
@@ -664,6 +708,10 @@ export const articles = [
       [
         "Separate calendar dates from durations",
         "A calendar month is not always 30 days. A local day can also differ from 24 hours when clocks change. For billing, deadlines and contracts, use the applicable rules rather than assuming a generic calculator implements them."
+      ],
+      [
+        "Separate inclusive dates from elapsed days",
+        "From March 1 to March 3 there are two calendar-day boundaries, but an inclusive booking covering both endpoints spans three dates. State the counting convention before comparing estimates. For hourly durations across daylight-saving transitions, use explicit instants and the applicable time zone."
       ]
     ],
     "tools": [
@@ -701,6 +749,10 @@ export const articles = [
       [
         "Avoid false conclusions",
         "A lookup failure does not prove that a domain is unregistered or that a server is offline. Check the relevant registry or authoritative service, and distinguish a timeout from a negative result. Do not use approximate network information as evidence of personal identity."
+      ],
+      [
+        "Interpret a documentation address",
+        "The address 192.0.2.1 belongs to a range reserved for documentation. It is suitable for examples but not evidence of a real customer or server location. A DNS result can identify a configured endpoint without identifying the person operating it. Treat missing records, timeouts and access restrictions as distinct outcomes."
       ]
     ],
     "tools": [
@@ -817,6 +869,10 @@ export const articles = [
       [
         "Check the final delivery",
         "Ask the printer about bleed, color profile and accepted formats. Keep text and logos as vectors where possible. Export a proof, inspect edges and transparency, and confirm that cropping does not remove essential content. A browser preview cannot guarantee a particular printed color."
+      ],
+      [
+        "Calculate pixel requirements",
+        "A 6 × 4 inch print at 300 pixels per inch requires 1800 × 1200 pixels. A smaller source can be resampled but does not gain original detail. Confirm bleed and trim requirements with the printer and inspect a proof before ordering a large print run."
       ]
     ],
     "tools": [
