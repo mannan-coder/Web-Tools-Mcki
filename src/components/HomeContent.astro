@@ -192,4 +192,18 @@ document.querySelector('[data-popular-next]')?.addEventListener('click',()=>move
 .workflow-grid .task-card:focus-within{border-color:var(--accent,#d4ff38);outline:2px solid var(--accent,#d4ff38);outline-offset:3px}
 @media(hover:hover){.workflow-grid .task-card:hover{transform:translateY(-3px);border-color:var(--accent,#d4ff38);box-shadow:0 10px 28px #0003}.task-card:hover .task-card-primary{color:var(--accent,#d4ff38)}}
 @media(prefers-reduced-motion:reduce){.workflow-grid .task-card{transition:none}.workflow-grid .task-card:hover{transform:none}}
+
+/* Shared homepage grid rhythm; equal rows and aligned actions. */
+.mcki-explore-unified .mcki-unified-grid,.mcki-discovery .workflow-grid,.mcki-guide-section .workflow-grid{gap:var(--mcki-gap);grid-auto-rows:1fr}
+.mcki-discovery .task-card,.mcki-guide-section .task-card{min-height:0;height:100%;padding:20px 16px;gap:10px;border-radius:12px}
+.mcki-discovery .task-card h3,.mcki-guide-section .task-card h3{font-size:15px;line-height:1.35;text-transform:none;font-weight:650}
+.mcki-discovery .task-card p,.mcki-guide-section .task-card p:not(.eyebrow){font-size:13px;line-height:1.55}
+.mcki-discovery .mcki-task-icon,.mcki-guide-section .mcki-guide-icon{width:48px;height:48px}
+.mcki-discovery .mcki-task-icon :global(svg),.mcki-guide-section .mcki-guide-icon :global(svg){width:36px!important;height:36px!important}
+.mcki-explore-unified .mcki-feature,.popular-track .mcki-feature{min-height:150px;padding:16px;border-radius:12px}
+.mcki-explore-unified .mcki-feature strong,.popular-track .mcki-feature strong{font-size:14px;line-height:1.35}
+.mcki-discovery .task-card-actions{margin-top:auto;justify-content:center;font-size:12px}
+.task-finder>p,.task-finder>label{text-align:center;display:block}.task-finder input{margin-inline:auto;background:var(--surface);color:var(--text);border-color:var(--line)}
+.popular-track{padding-inline:0;gap:var(--mcki-gap)}
+@media(max-width:480px){.mcki-explore-unified .mcki-unified-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mcki-explore-unified .mcki-feature{min-height:130px;padding:12px}.mcki-explore-unified .mcki-feature strong{font-size:12px}.mcki-discovery .task-card,.mcki-guide-section .task-card{padding:16px}.popular-track{grid-auto-columns:75%}}
 </style>
