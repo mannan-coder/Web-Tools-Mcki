@@ -64,3 +64,21 @@ const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
     </section>
   ))}
 </section>
+
+<section class="wk header-analysis" data-header-analysis>
+ <div class="wk-bar"><strong>HTTP Header Analyzer</strong><button type="button" class="wk-btn wk-btn-active" data-analyze>Analyze headers</button></div>
+ <p>Paste sample HTTP headers, not live credentials. Inspect repeated fields, framing and selected security settings locally. This is not a live server security scan.</p>
+ <label>HTTP headers<textarea data-header-input rows="10" spellcheck="false">HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+X-Content-Type-Options: nosniff</textarea></label>
+ <pre data-header-result role="status">Ready.</pre>
+</section>
+<style>
+.header-analysis{margin-top:24px;padding:16px;gap:12px}.header-analysis textarea{width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid #777;padding:12px;font:inherit;resize:vertical}.header-analysis pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<script>
+import {analyzeHttpHeaders} from '../lib/http-header-analysis';
+const panel=document.querySelector<HTMLElement>('[data-header-analysis]');
+if(panel){const input=panel.querySelector<HTMLTextAreaElement>('[data-header-input]')!;const result=panel.querySelector<HTMLElement>('[data-header-result]')!;panel.querySelector('[data-analyze]')?.addEventListener('click',()=>{try{const report=analyzeHttpHeaders(input.value);result.textContent=[report.status,...report.headers.map(h=>h.name+' ('+h.count+'): '+h.values.join(' | ')),'','Review notes:',...report.notes.length?report.notes:['No selected issues detected.']].join('\n');}catch(e){result.textContent=e instanceof Error?e.message:String(e);}});}
+</script>
