@@ -213,8 +213,8 @@ if (root) {
         renderSimple(
           domain,
           'ok',
-          text('Available', '可以注册'),
-          text('No registration record was found for this name.', '没有查到该域名的注册记录。')
+          text('No record found', '未找到记录'),
+          text('No registration record was found. This does not guarantee the domain can be registered.', '没有查到注册记录，但不保证该域名可注册。')
         );
         return;
       }
@@ -225,8 +225,8 @@ if (root) {
           'warn',
           text('No RDAP service', '无 RDAP 服务'),
           text(
-            'This registry does not answer RDAP queries. Some country-code domains still only offer port-43 WHOIS, which a browser cannot reach.',
-            '该注册局不提供 RDAP 查询。部分国家域名至今只支持 43 端口的 WHOIS，浏览器无法访问。'
+            'The RDAP request was unsuccessful. The service may be unavailable, rate-limited or unsupported. Try again later.',
+            'RDAP 请求失败，可能是服务不可用、限流或不支持。请稍后重试。'
           ),
           response.status
         );
@@ -266,6 +266,5 @@ if (root) {
     }
   });
 
-  // Look the default domain up on arrival so the panel is never an empty shell.
-  void query(input?.value ?? '');
+  // External lookup requires explicit submission.
 }
