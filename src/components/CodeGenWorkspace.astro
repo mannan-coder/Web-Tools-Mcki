@@ -92,3 +92,26 @@ const hint = zh
     });
   });
 </script>
+
+<section class="wk sql-export" data-sql-export>
+ <div class="wk-bar"><strong>JSON to SQL Server INSERT</strong><div class="wk-actions"><button type="button" class="wk-btn wk-btn-active" data-sql-run>Generate SQL</button><button type="button" class="wk-link" data-sql-copy>Copy SQL</button></div></div>
+ <p>Generate reviewable INSERT statements for an existing SQL Server table. No database connection or execution. Use parameterized commands in production applications.</p>
+ <label>Target table<input data-sql-table value="dbo.Products" maxlength="257" /></label>
+ <div class="wk-grid"><label class="wk-pane">JSON records<textarea data-sql-input rows="12" spellcheck="false">{JSON.stringify([{id:1,name:"Sample",active:true}],null,2)}</textarea></label><label class="wk-pane">SQL output<textarea data-sql-output rows="12" readonly></textarea></label></div>
+ <div role="status" data-sql-status>Ready.</div>
+</section>
+<style>
+.sql-export{margin-top:24px;padding:16px;gap:12px}.sql-export textarea,.sql-export input{width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid #777;padding:12px;font:inherit}.sql-export textarea{min-height:220px;resize:vertical}
+</style>
+<script>
+import {jsonToSql} from '../lib/json-to-sql';
+const panel=document.querySelector<HTMLElement>('[data-sql-export]');
+if(panel){
+ const input=panel.querySelector<HTMLTextAreaElement>('[data-sql-input]')!;
+ const output=panel.querySelector<HTMLTextAreaElement>('[data-sql-output]')!;
+ const table=panel.querySelector<HTMLInputElement>('[data-sql-table]')!;
+ const status=panel.querySelector<HTMLElement>('[data-sql-status]')!;
+ panel.querySelector('[data-sql-run]')?.addEventListener('click',()=>{try{if(input.value.length>500000)throw Error('Input exceeds 500,000 characters');output.value=jsonToSql(JSON.parse(input.value),table.value.trim());status.textContent='Generated. Review before use.';}catch(e){output.value='';status.textContent=e instanceof Error?e.message:String(e);}});
+ panel.querySelector('[data-sql-copy]')?.addEventListener('click',async()=>{if(!output.value)return;try{await navigator.clipboard.writeText(output.value);status.textContent='Copied.';}catch{status.textContent='Copy unavailable; select the output manually.';}});
+}
+</script>
