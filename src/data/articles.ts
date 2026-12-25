@@ -125,6 +125,10 @@ export const articles = [
       [
         "Compare three different operations",
         "Base64 encodes Hello as SGVsbG8= and anyone can reverse it. A cryptographic hash produces a digest for comparison, while encryption requires an appropriate key to recover plaintext. Do not use encoding or an ordinary fast hash as password protection."
+      ],
+      [
+        "Follow one value through three operations",
+        "The ASCII text hello becomes aGVsbG8= in Base64; anyone can reverse that representation without a secret. A cryptographic digest instead produces a fixed-size value for integrity comparisons and is not a reversible representation. Authenticated encryption requires a key and appropriate nonce handling and can detect unauthorized changes. Do not use Base64 to hide credentials or use a fast general-purpose digest alone for password storage. Choose the operation based on whether you need transport compatibility, integrity or confidentiality."
       ]
     ],
     "tools": [
@@ -358,6 +362,10 @@ export const articles = [
       [
         "Build a small test matrix",
         "For a pattern intended to match exactly four ASCII digits, try ^[0-9]{4}$ with 0123, 123, 12345, and 12a3. Only the first should match in a single-line input. Test trailing newlines separately because end-anchor behavior differs across engines. Record the engine and flags used in production."
+      ],
+      [
+        "Build positive and negative fixtures",
+        "For a rule that accepts exactly three ASCII digits, test 123, 12, 1234, abc and １２３. Only 123 should pass. Test trailing newline behavior separately because end anchors vary across engines. A full-match API can avoid ambiguity where available. If the rule will run on untrusted input, test long nonmatching strings and enforce a reasonable input limit. A browser tester cannot establish identical behavior in every server-side regular expression engine."
       ]
     ],
     "tools": [
@@ -426,6 +434,10 @@ export const articles = [
       [
         "Inspect the query before decoding",
         "In https://example.com/search?q=a%2Bb&tag=x&tag=y, the query contains a literal plus in q and two tag values. A parser that converts repeated keys to a single value loses information. Decode each component once, not the entire URL before splitting it. Never paste signed URLs or credentials into public debugging tools."
+      ],
+      [
+        "Separate encoding from request routing",
+        "Consider https://example.com/search?q=a%26b&lang=en. The encoded ampersand belongs inside the q value, while the unencoded ampersand separates parameters. Decoding the whole URL before parsing can change its meaning. Parse the URL first, then inspect each parameter value. For a failed request, distinguish a redirect from an authentication error or server error, and compare the expected content type with the actual response. Remove tokens and personal identifiers before sharing a diagnostic example."
       ]
     ],
     "tools": [
@@ -462,6 +474,10 @@ export const articles = [
       [
         "Use a reproducible page checklist",
         "For a fictional five-page document, extract pages 2 and 4 and verify that the result contains exactly two pages in that order. Check the visible page labels separately from physical page numbers. Search for a known phrase, inspect orientation and open the exported file in a second viewer before submitting it."
+      ],
+      [
+        "Check a mixed-document export",
+        "For a three-page report followed by a two-page attachment, expect five pages. Verify the transition between pages three and four, inspect the smallest labels at normal zoom and test text selection where the source contained searchable text. A scanned page may remain an image without searchable text. If a recipient requires accessible tagged PDF or valid digital signatures, verify those properties separately; successful opening and a correct page count do not establish either."
       ]
     ],
     "tools": [
@@ -529,6 +545,10 @@ export const articles = [
       [
         "Decide what counts as a duplicate",
         "Consider three lines: Alice, alice, and Alice followed by a space. Exact deduplication treats them as different. Trimming first removes the trailing-space distinction, while lowercasing also merges the first two. Choose the sequence deliberately; case may be meaningful in identifiers, filenames and source code."
+      ],
+      [
+        "A reproducible cleanup example",
+        "Start with four lines: Alpha, beta, Alpha, and Beta. Exact deduplication retains three distinct lines; case-insensitive deduplication retains two if the first spelling is preserved. Decide which behavior the destination requires before processing. For a list of product identifiers, case may be significant. Compare input and output line counts, inspect removed entries and retain the original file. If records contain commas or quoted newlines, use a CSV parser rather than treating each physical line as a complete record."
       ]
     ],
     "tools": [
@@ -563,6 +583,10 @@ export const articles = [
       [
         "Compare bytes with visible text",
         "The character é can be represented by U+00E9 or by e followed by U+0301. These may look identical but have different code point sequences and UTF-8 bytes. Compare them in an encoding inspector. Normalize only when the receiving system expects it; changing bytes can invalidate a signature or checksum."
+      ],
+      [
+        "Trace a character through a system",
+        "The character é can be represented by Unicode U+00E9 and UTF-8 bytes C3 A9. The visually similar sequence U+0065 U+0301 uses three UTF-8 bytes. A byte limit and a visible character limit therefore give different results. Compare both forms before normalizing identifiers or searching text. Normalization can be appropriate for human-readable search, but changing signed payloads, passwords or byte-exact files may invalidate them."
       ]
     ],
     "tools": [
@@ -602,6 +626,10 @@ export const articles = [
       [
         "Check delivery and permissions",
         "WOFF2 is designed for web delivery, but conversion does not grant redistribution rights. Check the font license before publishing. Compare the original and converted font at small and large sizes, and verify that weights and styles are correctly declared in CSS."
+      ],
+      [
+        "Test the actual delivery configuration",
+        "Compare a heading using a local fallback font with the same heading using the intended web font. Test narrow screens, bold weights and characters used by your audience. Check whether the browser downloads a separate file for each weight, and whether the license permits web embedding and redistribution. A subset may reduce transfer size but can omit required glyphs. Retain the license and test the fallback when the font request fails."
       ]
     ],
     "tools": [
@@ -707,6 +735,10 @@ export const articles = [
       [
         "Make a release fixture",
         "Keep a fictional JSON response, a sample environment file without secrets and a representative URL. Record the expected output for each transformation. Run these fixtures before and after dependency upgrades. A successful formatter output is not a substitute for application integration tests or authorization checks."
+      ],
+      [
+        "Acceptance tests that catch real regressions",
+        "For a JSON utility, record a valid input such as {\"id\":\"001\"}, malformed input such as {\"id\":}, and an empty input. The valid case must preserve the string identifier, the malformed case must show an error, and the empty case must not silently report success. Repeat on a narrow viewport and with keyboard navigation. Record the commit, browser and observed output rather than marking a feature passed merely because its page loads. A failed acceptance test should block release until the behavior is corrected or the limitation is documented."
       ]
     ],
     "tools": [
@@ -745,6 +777,10 @@ export const articles = [
       [
         "Verify the source of a checksum",
         "A checksum downloaded from the same compromised source as a file cannot establish authenticity. Obtain the expected digest through a trusted channel or verify a digital signature. Use the exact file bytes, because line endings and encoding can change the digest."
+      ],
+      [
+        "Distinguish identity from file verification",
+        "Two copies of an identical file should produce the same SHA-256 digest even when their filenames differ. Changing one byte will normally produce a different digest. A random UUID can identify each copy independently but cannot establish whether their contents match. Compare a downloaded file against a digest obtained from a trusted publisher channel. A checksum supplied by the same compromised source as the file is not independent evidence of authenticity."
       ]
     ],
     "tools": [
