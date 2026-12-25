@@ -1,6 +1,5 @@
 import {
   CARRIER_DETAIL,
-  DEFAULT_MOBILE,
   MOBILE_DATA_URL,
   describeRegion,
   formatMobile,
@@ -206,6 +205,7 @@ if (root) {
 
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (submit?.disabled) return;
     void query(input?.value ?? '');
   });
 
@@ -223,5 +223,5 @@ if (root) {
     }
   });
 
-  void query(input?.value ?? DEFAULT_MOBILE);
+  // Fetch the database only after an explicit lookup submission.
 }
