@@ -666,3 +666,38 @@ textarea { min-height: 15rem; padding: .65rem .7rem; }
 .content-zone>section,.info-body>section{margin-block:clamp(1rem,2.5vw,2rem)}
 .site-footer{background:linear-gradient(0deg,var(--canvas),color-mix(in srgb,var(--surface) 88%,transparent)),url('/mcki-studio.svg') center/cover no-repeat}
 @media(max-width:700px){.home-section:not(.studio-library),.tool-category,.tool-page-head,.mcki-usage-strip,.mcki-workflow-next,.info-hero,.info-body>section{padding:1rem;border-radius:8px}.tool-directory.home-section{padding-inline:0}.tool-page-title,.info-hero h1{font-size:clamp(1.8rem,7vw,2.6rem)}}
+
+/* Consolidated compact public layout. Keep editors and data tables readable. */
+:root{--rs-read:1240px;--rs-page:1240px;--rs-gutter:clamp(12px,2vw,24px);--mcki-gap:16px;--mcki-panel:clamp(16px,2.5vw,28px)}
+body{font-size:14px;line-height:1.6}
+.home-hero,.home-section,.legal-page,.tool-page-shell,.info-page,.knowledge-shell,.seo-breadcrumbs,.footer-inner,.header-inner,.main-category-nav{width:min(var(--rs-read),calc(100% - 2 * var(--rs-gutter)));max-width:var(--rs-read);margin-inline:auto;box-sizing:border-box}
+.tool-page-shell .tool-page,.tool-page .home-section,.info-page .home-section{width:100%;max-width:none}
+.knowledge-shell{padding:24px 0}
+.home-hero{display:block;text-align:center;padding:clamp(28px,5vw,56px) var(--mcki-panel);min-height:0}
+.home-hero h1{font-size:clamp(30px,4vw,52px);line-height:1.12;letter-spacing:-.045em;margin-inline:auto;max-width:24ch}
+.home-hero .hero-lead,.home-hero .home-search{margin-inline:auto;max-width:680px}
+.home-hero-meta{justify-content:center}
+.home-search-results{text-align:left}
+.home-section:not(.studio-library),.tool-page-head,.mcki-usage-strip,.mcki-workflow-next,.info-hero,.info-body>section{padding:var(--mcki-panel);margin-block:var(--mcki-gap);border-radius:12px}
+.home-section .section-heading,.knowledge-shell>.section-heading,.mcki-usage-heading{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;margin-bottom:16px}
+.home-section .section-heading h2,.tool-category>h3,.mcki-workflow-next>h2,.info-body>section>h2,.knowledge-shell>h2,.home-section>h2{font-size:clamp(19px,2vw,26px);line-height:1.25;letter-spacing:-.025em;text-align:center}
+.tool-page-title,.info-hero h1,.knowledge-shell h1,.info-page .info-hero h1{font-size:clamp(26px,3vw,40px);line-height:1.16;letter-spacing:-.035em;max-width:30ch;margin-inline:auto;text-align:center}
+.tool-page-head,.info-hero{text-align:center}
+.tool-page-intro,.tool-page-intro>p,.info-hero>p{margin-inline:auto}
+.tool-page-intro>p,.info-hero>p{max-width:72ch}
+.tool-page-head.category-hero .tool-page-intro{flex:1}
+.tool-grid,.home-section .tool-grid,.knowledge-grid,.mcki-next-grid{gap:var(--mcki-gap);align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tool-card,.knowledge-grid .knowledge-card,.workspace-directory-card,.mcki-next-grid a{min-width:0;height:100%;padding:16px;border-radius:12px;overflow-wrap:anywhere}
+.tool-card-title,.knowledge-grid .knowledge-card h2,.knowledge-grid .knowledge-card h3,.workspace-directory-card h2,.mcki-next-grid strong{font-size:15px;line-height:1.35;letter-spacing:0}
+.knowledge-grid .knowledge-card p,.workspace-directory-card p,.mcki-next-grid span{font-size:14px;line-height:1.55}
+.related-tools,.studio-tool-actions,.wk-actions{gap:8px;flex-wrap:wrap}
+.mcki-back,.main-category-nav a,.header-actions .icon-button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.header-inner{gap:16px;min-height:64px}
+.desktop-nav{gap:8px;margin-left:auto}.desktop-nav a{font-size:13px;white-space:nowrap}
+.main-category-nav{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:4px 0 8px;border-top:1px solid var(--line)}
+.main-category-nav a{padding:6px 12px;font-size:13px;font-weight:600;border-radius:7px;white-space:nowrap;color:var(--body)}
+.main-category-nav a:hover,.main-category-nav a[aria-current=page]{background:var(--accent-soft);color:var(--accent)}
+.footer-inner{align-items:start}
+@media(max-width:1100px){.header-inner{gap:8px}.main-category-nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity}.main-category-nav a{flex:none;scroll-snap-align:start}}
+@media(max-width:760px){.tool-grid,.home-section .tool-grid,.knowledge-grid,.mcki-next-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-page-head.category-hero{flex-direction:column}.header-inner{min-height:56px}.header-actions{margin-left:auto}.home-hero h1{font-size:clamp(28px,6vw,38px)}}
+@media(max-width:480px){:root{--mcki-gap:12px}.tool-grid,.home-section .tool-grid,.knowledge-grid,.mcki-next-grid{grid-template-columns:minmax(0,1fr)}.header-search{display:none}.home-hero{padding:28px 16px}.home-hero .hero-lead{font-size:14px}.main-category-nav a{font-size:12px;padding-inline:10px}.tool-page-title,.info-hero h1,.knowledge-shell h1{font-size:28px}}
