@@ -52,12 +52,12 @@ const fontsByGroup = fontGroups.map((group) => ({
     <div class="ti-controls">
       <label class="ti-field ti-field--wide">
         <span class="ti-label">{zh ? '文字内容' : 'Text'}</span>
-        <textarea data-input="text" rows="3" spellcheck="false">{SAMPLE_TEXT}</textarea>
+        <textarea aria-label={zh ? '图片文字' : 'Image text'} data-input="text" rows="3" spellcheck="false">{SAMPLE_TEXT}</textarea>
       </label>
 
       <label class="ti-field ti-field--wide">
         <span class="ti-label">{zh ? '字体' : 'Font'}</span>
-        <select data-input="fontId">
+        <select aria-label={zh ? '字体' : 'Font'} data-input="fontId">
           {fontsByGroup.map((group) => (
             <optgroup label={group.label[locale]}>
               {group.fonts.map((font) => (
@@ -72,22 +72,22 @@ const fontsByGroup = fontGroups.map((group) => ({
 
       <label class="ti-field">
         <span class="ti-label">{zh ? '字号' : 'Size'} <output data-out="fontSize">72</output></span>
-        <input type="range" data-input="fontSize" min={LIMITS.fontSize[0]} max="240" step="1" value="72" />
+        <input type="range" aria-label={zh ? '字号' : 'Font size'} data-input="fontSize" min={LIMITS.fontSize[0]} max="240" step="1" value="72" />
       </label>
 
       <label class="ti-field">
         <span class="ti-label">{zh ? '行高' : 'Line height'} <output data-out="lineHeight">1.35</output></span>
-        <input type="range" data-input="lineHeight" min="0.8" max="2.5" step="0.05" value="1.35" />
+        <input type="range" aria-label={zh ? '行高' : 'Line height'} data-input="lineHeight" min="0.8" max="2.5" step="0.05" value="1.35" />
       </label>
 
       <label class="ti-field">
         <span class="ti-label">{zh ? '字间距' : 'Letter spacing'} <output data-out="letterSpacing">0</output></span>
-        <input type="range" data-input="letterSpacing" min="-10" max="60" step="1" value="0" />
+        <input type="range" aria-label={zh ? '字距' : 'Letter spacing'} data-input="letterSpacing" min="-10" max="60" step="1" value="0" />
       </label>
 
       <label class="ti-field">
         <span class="ti-label">{zh ? '内边距' : 'Padding'} <output data-out="padding">64</output></span>
-        <input type="range" data-input="padding" min="0" max="300" step="4" value="64" />
+        <input type="range" aria-label={zh ? '内边距' : 'Padding'} data-input="padding" min="0" max="300" step="4" value="64" />
       </label>
 
       <div class="ti-field">
@@ -101,26 +101,26 @@ const fontsByGroup = fontGroups.map((group) => ({
 
       <label class="ti-field">
         <span class="ti-label">{zh ? '文字颜色' : 'Text colour'}</span>
-        <input type="color" data-input="color" value="#ffffff" />
+        <input type="color" aria-label={zh ? '文字颜色' : 'Text color'} data-input="color" value="#ffffff" />
       </label>
 
       <label class="ti-field">
         <span class="ti-label">{zh ? '描边粗细' : 'Stroke width'} <output data-out="strokeWidth">0</output></span>
-        <input type="range" data-input="strokeWidth" min="0" max="24" step="1" value="0" />
+        <input type="range" aria-label={zh ? '描边宽度' : 'Stroke width'} data-input="strokeWidth" min="0" max="24" step="1" value="0" />
       </label>
 
       <label class="ti-field">
         <span class="ti-label">{zh ? '描边颜色' : 'Stroke colour'}</span>
-        <input type="color" data-input="strokeColor" value="#111111" />
+        <input type="color" aria-label={zh ? '描边颜色' : 'Stroke color'} data-input="strokeColor" value="#111111" />
       </label>
 
       <label class="ti-field">
         <span class="ti-label">{zh ? '加粗（描边模拟）' : 'Bold (stroke-faked)'} <output data-out="bold">0</output></span>
-        <input type="range" data-input="bold" min="0" max="10" step="0.5" value="0" />
+        <input type="range" aria-label={zh ? '粗细' : 'Font weight'} data-input="bold" min="0" max="10" step="0.5" value="0" />
       </label>
 
       <label class="ti-check">
-        <input type="checkbox" data-input="outlineOnly" />
+        <input type="checkbox" aria-label={zh ? '仅描边' : 'Outline only'} data-input="outlineOnly" />
         <span>{zh ? '只描边（空心字）' : 'Outline only (hollow text)'}</span>
       </label>
 
@@ -135,17 +135,17 @@ const fontsByGroup = fontGroups.map((group) => ({
 
       <label class="ti-field" data-when="background:solid,gradient">
         <span class="ti-label">{zh ? '起始色' : 'From'}</span>
-        <input type="color" data-input="backgroundFrom" value="#2563eb" />
+        <input type="color" aria-label={zh ? '背景起始色' : 'Background start color'} data-input="backgroundFrom" value="#2563eb" />
       </label>
 
       <label class="ti-field" data-when="background:gradient">
         <span class="ti-label">{zh ? '结束色' : 'To'}</span>
-        <input type="color" data-input="backgroundTo" value="#7c3aed" />
+        <input type="color" aria-label={zh ? '背景结束色' : 'Background end color'} data-input="backgroundTo" value="#7c3aed" />
       </label>
 
       <label class="ti-field" data-when="background:gradient">
         <span class="ti-label">{zh ? '渐变角度' : 'Angle'} <output data-out="gradientAngle">135</output></span>
-        <input type="range" data-input="gradientAngle" min="0" max="360" step="5" value="135" />
+        <input type="range" aria-label={zh ? '渐变角度' : 'Gradient angle'} data-input="gradientAngle" min="0" max="360" step="5" value="135" />
       </label>
 
       <div class="ti-field ti-field--wide">
@@ -159,7 +159,7 @@ const fontsByGroup = fontGroups.map((group) => ({
 
       <label class="ti-field ti-field--wide" data-when="canvasMode:preset">
         <span class="ti-label">{zh ? '尺寸预设' : 'Preset size'}</span>
-        <select data-input="presetId">
+        <select aria-label={zh ? '画布预设' : 'Canvas preset'} data-input="presetId">
           {canvasPresets.map((preset) => (
             <option value={preset.id} selected={preset.id === DEFAULT_PRESET_ID}>{preset.label[locale]}</option>
           ))}
@@ -168,17 +168,17 @@ const fontsByGroup = fontGroups.map((group) => ({
 
       <label class="ti-field" data-when="canvasMode:custom">
         <span class="ti-label">{zh ? '宽度' : 'Width'}</span>
-        <input type="number" data-input="canvasWidth" min={LIMITS.canvasWidth[0]} max={LIMITS.canvasWidth[1]} step="10" value="1080" />
+        <input type="number" aria-label={zh ? '画布宽度' : 'Canvas width'} data-input="canvasWidth" min={LIMITS.canvasWidth[0]} max={LIMITS.canvasWidth[1]} step="10" value="1080" />
       </label>
 
       <label class="ti-field" data-when="canvasMode:custom">
         <span class="ti-label">{zh ? '高度' : 'Height'}</span>
-        <input type="number" data-input="canvasHeight" min={LIMITS.canvasHeight[0]} max={LIMITS.canvasHeight[1]} step="10" value="1080" />
+        <input type="number" aria-label={zh ? '画布高度' : 'Canvas height'} data-input="canvasHeight" min={LIMITS.canvasHeight[0]} max={LIMITS.canvasHeight[1]} step="10" value="1080" />
       </label>
 
       <label class="ti-field">
         <span class="ti-label">{zh ? '导出格式' : 'Format'}</span>
-        <select data-input="format">
+        <select aria-label={zh ? '输出格式' : 'Output format'} data-input="format">
           <option value="png">PNG</option>
           <option value="jpeg">JPEG</option>
           <option value="webp">WebP</option>
@@ -187,7 +187,7 @@ const fontsByGroup = fontGroups.map((group) => ({
 
       <label class="ti-field">
         <span class="ti-label">{zh ? '导出倍率' : 'Scale'}</span>
-        <select data-input="scale">
+        <select aria-label={zh ? '输出比例' : 'Output scale'} data-input="scale">
           <option value="1">1×</option>
           <option value="2" selected>2×</option>
           <option value="3">3×</option>
@@ -197,12 +197,12 @@ const fontsByGroup = fontGroups.map((group) => ({
 
       <label class="ti-field" data-when="format:jpeg,webp">
         <span class="ti-label">{zh ? '质量' : 'Quality'} <output data-out="quality">0.92</output></span>
-        <input type="range" data-input="quality" min="0.4" max="1" step="0.02" value="0.92" />
+        <input type="range" aria-label={zh ? '输出质量' : 'Output quality'} data-input="quality" min="0.4" max="1" step="0.02" value="0.92" />
       </label>
 
       <label class="ti-field ti-field--wide">
         <span class="ti-label">{zh ? '文件名' : 'File name'}</span>
-        <input type="text" data-input="filename" value="text-image" spellcheck="false" />
+        <input type="text" aria-label={zh ? '文件名' : 'File name'} data-input="filename" value="text-image" spellcheck="false" />
       </label>
     </div>
   </div>
