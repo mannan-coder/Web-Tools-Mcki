@@ -1259,6 +1259,8 @@ export default {
       headers.set('x-content-type-options', 'nosniff');
       headers.set('referrer-policy', 'no-referrer');
       headers.set('x-frame-options', 'DENY');
+      if (path.startsWith('/learn/cms/')) headers.set('content-security-policy', "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+      else if (path.startsWith('/api/')) headers.set('content-security-policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
       headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
       if (path.startsWith('/api/') || path === '/admin' || path.startsWith('/admin/')) headers.set('cache-control', 'no-store');
       return new Response(response.body, { status: response.status, headers });
