@@ -707,3 +707,13 @@ body{font-size:14px;line-height:1.6}
 .home-hero{border-radius:12px;margin-top:12px}
 @media(min-width:1101px){.home-hero{padding-block:clamp(36px,4vw,64px)}.header-inner,.main-category-nav{width:min(var(--rs-page),calc(100% - 2 * var(--rs-gutter)))}}
 @media(max-width:600px){:root{--rs-gutter:12px}.home-hero{margin-top:8px}}
+
+/* Edge-to-edge surfaces, with internal breathing room instead of black outer rails. */
+:root{--rs-read:100%;--rs-page:100%;--rs-gutter:0px}
+.home-hero,.home-section,.tool-page-shell,.info-page,.knowledge-shell,.legal-page{width:100%;max-width:none;margin-inline:0}
+.header-inner,.footer-inner,.seo-breadcrumbs{width:100%;max-width:none;padding-inline:clamp(12px,2vw,28px)}
+.tool-page-shell,.knowledge-shell,.info-page,.legal-page{padding-inline:clamp(12px,2vw,28px);background:var(--surface)}
+.home-hero{margin-top:0;border-radius:0}.home-section:not(.studio-library){border-radius:0;margin-block:0;padding:clamp(16px,3vw,36px);border-inline:0}.tool-page .home-section{border-radius:12px;margin-block:16px;border-inline:1px solid var(--line)}
+#tool-workspace{scroll-margin-top:90px}
+.editorial-reading{max-width:90ch;margin:24px auto;line-height:1.8;font-size:15px}.editorial-reading h2,.editorial-reading h3{text-align:left}.editorial-reading p{margin-block:12px}.editorial-flow{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap;margin:20px 0}.editorial-flow>div{flex:1 1 180px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft)}.editorial-flow>span{align-self:center;color:var(--accent);font-size:24px}.editorial-flow strong{display:block;color:var(--accent)}.editorial-reading pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px}.editorial-blog-grid a{display:flex;flex-direction:column;gap:10px}.editorial-blog-grid svg{width:32px;height:32px;color:var(--accent)}.editorial-blog-grid a:hover{border-color:var(--accent);transform:translateY(-2px)}
+@media(max-width:600px){.editorial-flow{flex-direction:column}.editorial-flow>div{flex:auto}.editorial-flow>span{transform:rotate(90deg)}}
