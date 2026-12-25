@@ -64,9 +64,11 @@ const xml=renderSitemap(origin,[],[]);
 assert.equal((xml.match(/<loc>/g)||[]).length,paths.length,'Sitemap XML count mismatch');
 for(const path of paths)assert(xml.includes('<loc>'+new URL(path,origin).href+'</loc>'),'Missing XML route: '+path);
 for(const t of tools){assert(t.title.en.trim()&&t.description.en.trim(),'Missing English metadata: '+t.slug);}
+for(const article of articles){assert(articleReferences[article.slug]?.length,'Missing editorial references: '+article.slug);}
 for(const [slug,refs] of Object.entries(articleReferences)){
  assert(articles.some(a=>a.slug===slug),'Reference attached to unknown article: '+slug);
  assert(refs.length,'Empty reference list: '+slug);
+ unique(refs.map(([,url])=>url),'Duplicate references: '+slug);
  for(const [label,url] of refs){assert(label.trim(),'Empty reference label');assert.equal(new URL(url).protocol,'https:','Insecure reference URL: '+url);}
 }
 for(const topic of topics){assert(articles.some(a=>topic.categories.includes(a.category)),'Empty topic hub: '+topic.slug);}
