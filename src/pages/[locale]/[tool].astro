@@ -268,11 +268,11 @@ const title =
       <nav class="tool-breadcrumb" aria-label={locale === 'zh' ? '面包屑导航' : 'Breadcrumb'}>
         <a href={home}>{copy[locale].allTools}</a>
         <span aria-hidden="true">›</span>
-        <a href={`${home}#${tool.category}`}>{categories[tool.category][locale]}</a>
+        <a href={`/${locale}/category/${tool.category}/`}>{categories[tool.category][locale]}</a>
         <span aria-hidden="true">›</span>
         <span aria-current="page">{tool.title[locale]}</span>
       </nav>
-      <a class="mcki-back" href={`${home}#${tool.category}`}>← {locale === "zh" ? "返回分类" : "Back to category"}</a>
+      <a class="mcki-back" href={`/${locale}/category/${tool.category}/`}>← {locale === "zh" ? "返回分类" : "Back to category"}</a>
       <div class="tool-page-head">
         <div class="tool-page-intro">
           <p class="studio-tool-kicker">MCKI / {categories[tool.category][locale]}</p>
