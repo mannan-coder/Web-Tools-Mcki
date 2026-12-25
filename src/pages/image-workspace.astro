@@ -10,7 +10,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <section><h2>Privacy and processing limits</h2><p>Files are processed using browser image decoding and canvas. This workspace does not intentionally upload or persist them. Export may remove metadata and change color rendering. Keep originals, especially when metadata or exact color reproduction matters.</p></section></div></section>
 </BaseLayout>
 <script>
-import { zipSync } from "fflate";
+
 const files=document.querySelector<HTMLInputElement>('#batch-files');
 const run=document.querySelector<HTMLButtonElement>('#batch-run');
 const clear=document.querySelector<HTMLButtonElement>('#batch-clear');
@@ -42,7 +42,7 @@ const url=URL.createObjectURL(blob);urls.push(url);const detail=document.createE
 }catch(error){const p=document.createElement('p');p.textContent=error instanceof Error?error.message:'Could not process image.';row.append(p);}finally{bitmap?.close();}
 }}finally{run.disabled=false;files.disabled=false;if(clear)clear.disabled=false;if(zipButton)zipButton.disabled=!archive.length;say(ok+' of '+selected.length+' images processed.');}
 });
-zipButton?.addEventListener('click',async()=>{if(!archive.length||!zipButton)return;if(archive.reduce((n,x)=>n+x.blob.size,0)>100*1024*1024){say('ZIP exceeds 100 MiB; download individually.');return;}zipButton.disabled=true;if(run)run.disabled=true;if(clear)clear.disabled=true;try{const entries:Record<string,Uint8Array>={};for(const item of archive)entries[item.name]=new Uint8Array(await item.blob.arrayBuffer());const bytes=zipSync(entries,{level:0});const url=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/zip'}));const a=document.createElement('a');a.href=url;a.download='mcki-images.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);say('ZIP prepared.');}catch{say('ZIP creation failed; download individually.');}finally{zipButton.disabled=!archive.length;if(run)run.disabled=false;if(clear)clear.disabled=false;}});
+zipButton?.addEventListener('click',async()=>{if(!archive.length||!zipButton)return;if(archive.reduce((n,x)=>n+x.blob.size,0)>100*1024*1024){say('ZIP exceeds 100 MiB; download individually.');return;}zipButton.disabled=true;if(run)run.disabled=true;if(clear)clear.disabled=true;try{const {zip}=await import("fflate");const entries:Record<string,Uint8Array>={};for(const item of archive)entries[item.name]=new Uint8Array(await item.blob.arrayBuffer());const bytes=await new Promise<Uint8Array>((resolve,reject)=>zip(entries,{level:0},(error,data)=>error?reject(error):resolve(data)));const url=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/zip'}));const a=document.createElement('a');a.href=url;a.download='mcki-images.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);say('ZIP prepared.');}catch{say('ZIP creation failed; download individually.');}finally{zipButton.disabled=!archive.length;if(run)run.disabled=false;if(clear)clear.disabled=false;}});
 clear?.addEventListener('click',()=>{reset();if(files)files.value='';say('Results cleared.');});
 window.addEventListener('pagehide',event=>{if(!event.persisted)reset();});
 </script>
