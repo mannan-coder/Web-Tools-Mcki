@@ -20,6 +20,10 @@ export const articles = [
       [
         "Worked example",
         "Compare {\"id\":\"0012\",\"active\":true} with {\"id\":12,\"active\":\"true\"}. Both are syntactically valid JSON, but the identifier and Boolean have changed type. A JSON diff can reveal the changes; a schema check must enforce the intended types."
+      ],
+      [
+        "Check the failing boundary",
+        "If a response contains an array where your client expects an object, formatting will not fix the mismatch. Inspect the HTTP status and content type first: an HTML error page can be mistaken for malformed JSON. Preserve a small fictional fixture and compare it with the documented contract."
       ]
     ],
     "tools": [
@@ -50,6 +54,10 @@ export const articles = [
       [
         "Worked example",
         "For a 1200 × 600 banner, crop a 2400 × 1600 source to a 2:1 ratio before resizing. Compare JPEG and WebP exports at the same dimensions and inspect the smallest text at actual display size. Choose the smaller file only if its quality is acceptable."
+      ],
+      [
+        "Check transparent edges",
+        "Export a transparent logo to PNG and WebP, then inspect both on light and dark backgrounds. JPEG does not preserve alpha transparency. If JPEG is required, choose the background deliberately rather than accepting an unexpected black or white fill."
       ]
     ],
     "tools": [
@@ -80,6 +88,10 @@ export const articles = [
       [
         "Worked example",
         "A one-page cover followed by a four-page report should produce five pages. If you remove the second page of the merged file, expect four pages. Open the exported copy and verify the first and last pages rather than relying on the file name."
+      ],
+      [
+        "Protect document integrity",
+        "A digitally signed PDF may lose its valid signature when pages are copied into another document. Keep the signed original and confirm whether the recipient accepts an assembled copy. Review annotations and form fields separately because page copying may not preserve their behavior."
       ]
     ],
     "tools": [
@@ -109,6 +121,10 @@ export const articles = [
       [
         "Worked example",
         "The text Hello becomes SGVsbG8= in Base64 and 48656c6c6f in hexadecimal. Both can be reversed without a key. A cryptographic digest serves a different purpose: it can be compared against a trusted expected digest but cannot establish who supplied the file by itself."
+      ],
+      [
+        "Compare three different operations",
+        "Base64 encodes Hello as SGVsbG8= and anyone can reverse it. A cryptographic hash produces a digest for comparison, while encryption requires an appropriate key to recover plaintext. Do not use encoding or an ordinary fast hash as password protection."
       ]
     ],
     "tools": [
@@ -139,6 +155,10 @@ export const articles = [
       [
         "Worked example",
         "A price of 200 reduced by 15 percent becomes 170. Increasing 170 by 15 percent gives 195.50, not 200. To return to 200 requires an increase of about 17.65 percent because the baseline has changed."
+      ],
+      [
+        "Check the comparison base",
+        "An increase from 80 to 100 is 25 percent, while a decrease from 100 to 80 is 20 percent. The denominator is the starting value in each case. When the starting value is zero, ordinary relative percentage change is undefined."
       ]
     ],
     "tools": [
@@ -167,6 +187,10 @@ export const articles = [
       [
         "Worked example",
         "A CSV row such as 0012,\"Smith, Alex\",19.50 has three fields, not four. Preserve 0012 as a string when it identifies a record. Check the converted result against the destination schema before importing."
+      ],
+      [
+        "Preserve identifiers",
+        "A CSV cell containing 00123 may be interpreted as a number by spreadsheet software. Import identifier columns as text when leading zeros matter. Test quoted commas and multiline addresses, then compare row counts and column counts with the original export."
       ]
     ],
     "tools": [
@@ -196,6 +220,10 @@ export const articles = [
       [
         "Worked example",
         "2024-01-01 00:00:00 UTC is 2024-01-01 05:00:00 at UTC+05:00. Both represent Unix timestamp 1704067200 seconds. Comparing the timestamp rather than the displayed clock time avoids a false mismatch."
+      ],
+      [
+        "Verify the unit",
+        "Unix timestamp 1704067200 represents 1 January 2024 at 00:00 UTC in seconds. Its millisecond equivalent is 1704067200000. Check the unit required by the API before converting, and keep the timezone explicit when displaying the result."
       ]
     ],
     "tools": [
@@ -225,6 +253,10 @@ export const articles = [
       [
         "Worked example",
         "Generate a QR code for https://example.com and decode the exported image before printing. Compare the exact URL, then test a printed copy at its intended size. A successful scan on a monitor does not prove the printed copy is readable."
+      ],
+      [
+        "Test the printed result",
+        "Print a sample at the intended size and scan it with more than one device. Keep the quiet zone clear and avoid placing a logo over essential patterns. Confirm the decoded destination rather than relying on a successful scan alone."
       ]
     ],
     "tools": [
@@ -254,6 +286,10 @@ export const articles = [
       [
         "Worked example",
         "A fictional payload with aud set to demo-api and exp set to 1700000000 is already expired after 2023-11-14 22:13:20 UTC. Even before that time, the claims alone cannot establish authenticity. The application must validate the signature and expected audience."
+      ],
+      [
+        "Distinguish decoding from verification",
+        "A JWT payload may contain an expiration claim and a user identifier, but decoding those fields does not establish authenticity. A receiving application must validate the signature, allowed algorithm, issuer, audience and relevant time claims. Use fictional tokens in public tools."
       ]
     ],
     "tools": [
@@ -790,6 +826,10 @@ export const articles = [
       [
         "When the file is too sensitive",
         "Do not paste actual customer addresses, payroll records or access tokens into a diagnostic example. Recreate the problematic punctuation and data types using fictional values. Keep the original export and test the import in a non-production environment before replacing existing records."
+      ],
+      [
+        "Create an import acceptance fixture",
+        "Use a three-row file with an empty cell, a quoted comma and an identifier with leading zeros. Record the intended types and values before import. Compare the resulting records, not merely the absence of an error message."
       ]
     ],
     "tools": [
@@ -828,6 +868,10 @@ export const articles = [
       [
         "Avoid accidental disclosure",
         "A black rectangle drawn over a name is not necessarily a secure redaction. Underlying text or annotations may remain accessible. Use a proper redaction workflow for sensitive records and verify the result independently. For confidential applications, use an approved processing environment."
+      ],
+      [
+        "Check the recipient's requirements",
+        "A portal may specify a maximum file size, accepted page dimensions or a requirement for separate signed documents. Confirm these constraints before merging. Open the downloaded package and check every required attachment against the submission checklist."
       ]
     ],
     "tools": [
@@ -867,6 +911,10 @@ export const articles = [
       [
         "Finish with a visual and rights check",
         "Inspect the exported assets at their intended display sizes and keep original photographs separately. Verify permission to publish each image and check metadata for private location information. A smaller file is only a win if it still communicates what the visitor needs to see."
+      ],
+      [
+        "Measure the actual transfer",
+        "Use the browser network panel with cache disabled to compare image transfer sizes on a representative mobile viewport. Distinguish compressed transfer size from decoded pixel memory. Repeat under the same conditions before attributing an improvement to a format change."
       ]
     ],
     "tools": [
@@ -906,6 +954,10 @@ export const articles = [
       [
         "Verify the receiving system",
         "A correct conversion in a browser does not prove that a database driver, server serializer or reporting application uses the same rules. Run an end-to-end test and compare the stored value with the displayed value in the intended zone. Avoid using real personal records for debugging."
+      ],
+      [
+        "Test ambiguous local times",
+        "A local clock time can occur twice during a daylight-saving transition or not occur at all. Include an explicit offset or timezone identifier according to the API contract. Test both transition cases in the actual application rather than assuming a timestamp converter resolves ambiguity."
       ]
     ],
     "tools": [
@@ -944,6 +996,10 @@ export const articles = [
       [
         "Keep a maintenance record",
         "Record the encoded URL, artwork version and print date. Periodically check that the destination still works. A static printed code cannot be edited remotely; only a destination or redirect that you control can be changed after printing."
+      ],
+      [
+        "Verify the destination lifecycle",
+        "Before printing a campaign code, confirm that its destination will remain available for the expected campaign period. Test redirects and mobile rendering. If analytics are used, avoid embedding personal identifiers in the URL and document the relevant privacy requirements."
       ]
     ],
     "tools": [
@@ -979,6 +1035,10 @@ export const articles = [
       [
         "Verify the server",
         "Send the synthetic cases to a test environment. Confirm the HTTP status, validation response and absence of unintended database changes. Keep production tokens and customer information out of examples."
+      ],
+      [
+        "Test missing versus null",
+        "A missing property and a property explicitly set to null are distinct JSON states. Add fixtures for both, along with an empty string and a wrong data type. Check the contract validator and the receiving application because business rules can be stricter than syntax."
       ]
     ],
     "tools": [
@@ -1013,6 +1073,10 @@ export const articles = [
       [
         "Review the complete login flow",
         "Use a reviewed authentication library, rate limiting and secure session handling. Never paste real passwords or signing keys into a public demonstration. Test account recovery and error handling separately from password hashing."
+      ],
+      [
+        "Plan for migration",
+        "When changing password hashing parameters, a service can verify an existing hash and upgrade it after a successful login. Use a maintained password-hashing library and its documented verification function. Never store plaintext passwords or log them during migration."
       ]
     ],
     "tools": [
@@ -1047,6 +1111,10 @@ export const articles = [
       [
         "Keep an asset record",
         "Retain the original artwork, export settings and licensing information. Test the live page in multiple browsers and on a mobile home screen when relevant. A successful export does not prove every platform will display it correctly."
+      ],
+      [
+        "Check small-size legibility",
+        "Inspect the icon at 16, 32 and 48 pixels. Thin strokes and tiny text may disappear even when the large source looks sharp. Test the icon against both light and dark backgrounds and confirm the exported dimensions and transparency."
       ]
     ],
     "tools": [
@@ -1081,6 +1149,10 @@ export const articles = [
       [
         "Use the estimate appropriately",
         "Treat the result as a planning example rather than a quotation or eligibility decision. Verify the currency, rate period and term units. If the loan has irregular payments or a balloon balance, a standard amortization estimate may not apply."
+      ],
+      [
+        "Compare equal assumptions",
+        "Compare offers using the same principal, term and payment frequency. A lower monthly payment can result from a longer term and higher total interest. Include known fees separately and verify whether the quoted rate is nominal or effective before comparing estimates."
       ]
     ],
     "tools": [
@@ -1114,6 +1186,10 @@ export const articles = [
       [
         "Review changes before release",
         "Compare the revised source with the original using a diff. Inspect the rendered document on a narrow screen, especially long code lines and tables. Preserve the original source and verify that examples remain accurate."
+      ],
+      [
+        "Inspect rendered output safely",
+        "Preview headings, links, tables and code fences using the destination renderer. Markdown dialects differ, and embedded HTML may be disabled or sanitized. Check that links point to the intended destination and that code examples contain no secrets."
       ]
     ],
     "tools": [
