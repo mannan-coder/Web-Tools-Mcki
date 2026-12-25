@@ -1,7 +1,7 @@
 export const articles = [
   {
     "slug": "debug-json",
-    "title": "Debug JSON without exposing production data",
+    "title": "Diagnose malformed JSON and unexpected API responses",
     "category": "Development",
     "intro": "A repeatable workflow for diagnosing malformed API payloads.",
     "sections": [
@@ -35,7 +35,7 @@ export const articles = [
   },
   {
     "slug": "prepare-images",
-    "title": "Prepare web images without losing important detail",
+    "title": "Choose image formats, dimensions and compression",
     "category": "Creative",
     "intro": "Choose dimensions, formats and compression based on the actual use of an image.",
     "sections": [
@@ -69,7 +69,7 @@ export const articles = [
   },
   {
     "slug": "safe-pdf-workflow",
-    "title": "Combine and organize PDFs safely",
+    "title": "Merge and organize PDF pages without losing document integrity",
     "category": "Documents",
     "intro": "A practical checklist for assembling a clean document package.",
     "sections": [
@@ -168,7 +168,7 @@ export const articles = [
   },
   {
     "slug": "csv-data-checklist",
-    "title": "Check CSV data before importing it",
+    "title": "Prepare CSV exports without losing identifiers or columns",
     "category": "Development",
     "intro": "Prevent silent data changes when moving spreadsheet records into an application.",
     "sections": [
@@ -201,7 +201,7 @@ export const articles = [
   },
   {
     "slug": "timestamp-timezones",
-    "title": "Avoid timestamp and timezone mistakes",
+    "title": "Convert Unix timestamps between seconds, milliseconds and UTC",
     "category": "Development",
     "intro": "Distinguish Unix timestamps, local clock times and timezone offsets when debugging dates.",
     "sections": [
@@ -234,7 +234,7 @@ export const articles = [
   },
   {
     "slug": "qr-code-print-check",
-    "title": "Test QR codes before printing them",
+    "title": "Check QR code readability before printing",
     "category": "Creative",
     "intro": "A practical workflow for checking QR codes on labels, flyers and printed materials.",
     "sections": [
@@ -368,7 +368,7 @@ export const articles = [
   },
   {
     "slug": "web-image-delivery",
-    "title": "Choose image formats for a website",
+    "title": "Deliver responsive images with smaller downloads",
     "category": "Creative",
     "intro": "A decision workflow for photographs, transparent graphics and icons.",
     "sections": [
@@ -439,7 +439,7 @@ export const articles = [
   },
   {
     "slug": "pdf-export-verification",
-    "title": "Verify a PDF after editing or exporting",
+    "title": "Verify exported PDF page order, text and orientation",
     "category": "Documents",
     "intro": "Check page count, orientation, searchable text and visual quality before distributing a document.",
     "sections": [
@@ -799,7 +799,7 @@ export const articles = [
   },
   {
     "slug": "csv-import-troubleshooting",
-    "title": "Why a CSV import breaks even when the spreadsheet looks fine",
+    "title": "Troubleshoot CSV import errors and incorrect field values",
     "category": "Development",
     "intro": "Diagnose shifted columns, missing leading zeros and unexpected characters before importing customer or inventory records.",
     "sections": [
@@ -841,7 +841,7 @@ export const articles = [
   },
   {
     "slug": "pdf-application-package",
-    "title": "Build a PDF application package that is easy to review",
+    "title": "Prepare a PDF application package for online submission",
     "category": "Documents",
     "intro": "A practical workflow for arranging certificates, supporting pages and scanned documents without losing important information.",
     "sections": [
@@ -884,7 +884,7 @@ export const articles = [
   },
   {
     "slug": "website-image-budget",
-    "title": "Plan an image budget for a small business website",
+    "title": "Measure and reduce a website image performance budget",
     "category": "Creative",
     "intro": "Work through a realistic homepage image delivery decision using dimensions, compression and visual inspection.",
     "sections": [
@@ -927,7 +927,7 @@ export const articles = [
   },
   {
     "slug": "date-time-api-checklist",
-    "title": "Prevent date and time bugs in API integrations",
+    "title": "Test timezone and daylight-saving behavior in date APIs",
     "category": "Development",
     "intro": "A worked guide to timestamps, time zones, date-only fields and calendar boundaries.",
     "sections": [
@@ -969,7 +969,7 @@ export const articles = [
   },
   {
     "slug": "qr-code-campaign-checklist",
-    "title": "Create and test a QR code before printing a campaign",
+    "title": "Plan QR campaign destinations and pre-launch checks",
     "category": "Creative",
     "intro": "A practical pre-print checklist for menus, posters and product information cards.",
     "sections": [
@@ -1012,7 +1012,7 @@ export const articles = [
   },
   {
     "slug": "json-contract-testing",
-    "title": "Test an API payload before it reaches your database",
+    "title": "Test JSON API contracts with schema and type fixtures",
     "category": "Development",
     "intro": "Build positive and negative API test cases that distinguish valid JSON from valid business data.",
     "sections": [
