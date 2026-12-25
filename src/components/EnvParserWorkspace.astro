@@ -95,3 +95,18 @@ const sample = 'APP_NAME=Toolstack\nPORT=3000\nDEBUG=true\nDATABASE_URL="postgre
   input?.addEventListener('input', refresh);
   refresh();
 </script>
+
+<section class="wk version-compare" data-version-compare>
+ <div class="wk-bar"><strong>Semantic Version Comparator</strong><button type="button" class="wk-btn wk-btn-active" data-version-run>Compare versions</button></div>
+ <p>Compare release precedence using SemVer 2.0.0. Prerelease identifiers affect precedence; build metadata does not. This does not determine actual API compatibility.</p>
+ <div class="wk-grid"><label>Version A<input data-version-a value="1.2.0-beta.2" maxlength="1024" /></label><label>Version B<input data-version-b value="1.2.0-beta.10" maxlength="1024" /></label></div>
+ <div role="status" data-version-result>Ready.</div>
+</section>
+<style>
+.version-compare{margin-top:24px;padding:16px;gap:12px}.version-compare input{display:block;width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid #777;padding:12px;font:inherit}
+</style>
+<script>
+import {compareSemver} from '../lib/semver-compare';
+const panel=document.querySelector<HTMLElement>('[data-version-compare]');
+if(panel){const a=panel.querySelector<HTMLInputElement>('[data-version-a]')!,b=panel.querySelector<HTMLInputElement>('[data-version-b]')!,result=panel.querySelector<HTMLElement>('[data-version-result]')!;panel.querySelector('[data-version-run]')?.addEventListener('click',()=>{try{const c=compareSemver(a.value.trim(),b.value.trim());result.textContent=c===0?'Equal precedence':c<0?'Version B has higher precedence':'Version A has higher precedence';}catch(e){result.textContent=e instanceof Error?e.message:String(e);}});}
+</script>
