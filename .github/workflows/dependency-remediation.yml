@@ -5,7 +5,7 @@ on:
     branches: [development]
     paths: ['.github/workflows/dependency-remediation.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   assess:
     runs-on: ubuntu-24.04
@@ -33,6 +33,18 @@ jobs:
           npm run audit:seo
           npm audit --audit-level=high
           npm audit --omit=dev --audit-level=high
+      - name: Promote verified candidate to development
+        if: success() && github.ref == 'refs/heads/development'
+        run: |
+          git fetch origin development
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/development)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Apply verified dependency security remediation"
+            git push origin HEAD:development
+          fi
       - name: Preserve candidate for review
         if: always()
         run: |
