@@ -15,8 +15,8 @@ const zh = locale === 'zh';
   <div class="whois-notice">
     <span aria-hidden="true">⌁</span>
     {zh
-      ? '这个工具需要联网：查询会发送到 rdap.org（ICANN 的 RDAP 公共网关），它只能看到你查询的域名。站内其它工具仍然只在浏览器本地运行。'
-      : 'This one needs the network: the query goes to rdap.org (ICANN’s public RDAP gateway), which sees only the domain you look up. Every other tool here still runs locally.'}
+      ? '点击查询后，域名将发送至 rdap.org 及相关注册局。服务商也可能接收 IP 地址及网络元数据。请勿输入机密域名。'
+      : 'When you select Look up, the domain is sent to rdap.org and the relevant registry. These services may also receive your IP address and network metadata. Avoid confidential domain names.'}
   </div>
 
   <form class="whois-form" data-whois-form novalidate>
