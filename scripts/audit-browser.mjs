@@ -116,4 +116,5 @@ try {
 }finally{await browser.close();mkdirSync('release-report',{recursive:true});writeFileSync('release-report/browser.json',JSON.stringify(results,null,2));}
 const failed=results.filter(r=>r.errors.length);
 console.log(results.length+' page checks; '+failed.length+' failed');
+for(const failure of failed) console.error(JSON.stringify(failure));
 process.exitCode=failed.length?1:0;
