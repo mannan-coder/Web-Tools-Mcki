@@ -8,7 +8,7 @@ export function getStaticPaths(){return articles.map(article=>({params:{article:
 const {article}=Astro.props;
 const references=articleReferences[article.slug]??[];
 const topic=topics.find(t=>t.categories.includes(article.category));
-const headings = article.sections.map(([heading]: [string,string], index: number)=>({heading,id:`section-${index+1}`}));
+const headings = article.sections.map(([heading], index)=>({heading,id:`section-${index+1}`}));
 const related = articles.filter(a=>a.slug!==article.slug).map(a=>({article:a,score:a.tools.filter(t=>article.tools.includes(t)).length*3+Number(a.category===article.category)})).filter(a=>a.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
 const canonical = new URL(`/learn/${article.slug}/`,Astro.site ?? 'https://mcki.site').href;
 const structured = JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:article.title,description:article.intro,inLanguage:'en',mainEntityOfPage:canonical,publisher:{'@id':new URL('/',canonical).href+'#organization'}}).replace(/</g,'\\u003c');
