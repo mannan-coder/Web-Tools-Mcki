@@ -294,7 +294,7 @@ const clientContext = (request: Request): ClientContext => {
 const readJson = async (request: Request): Promise<Record<string, unknown>> => {
   try {
     const parsed = await request.json();
-    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : {};
+    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
   } catch {
     return {};
   }
@@ -1265,6 +1265,7 @@ export default {
     };
 
     try {
+      if (path.startsWith('/api/') && ['POST','PUT','PATCH','DELETE'].includes(method) && request.headers.get('sec-fetch-site') === 'cross-site') return respond(fail('origin-not-allowed',403));
       if (path === '/sitemap.xml') {
         if (method !== 'GET' && method !== 'HEAD') return respond(fail('method-not-allowed',405));
         const [disabled,published]=await Promise.all([
@@ -1516,6 +1517,7 @@ export default {
       /* ---- 前台接口（只在主站 host 上存在） ------------------------------- */
 
       if (path === '/api/health') {
+        if (method !== 'GET' && method !== 'HEAD') return respond(fail('method-not-allowed',405));
         /*
          * 这是一个**未鉴权**的公开端点，所以它只回答「活着没」+「D1 通不通」，
          * 不回任何内部信息：
