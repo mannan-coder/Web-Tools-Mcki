@@ -103,6 +103,7 @@ import FontSqueezeWorkspace from '../../components/FontSqueezeWorkspace.astro';
 import FontConverterWorkspace from '../../components/FontConverterWorkspace.astro';
 import ToolIcon from '../../components/ToolIcon.astro';
 import AdSlot from '../../components/AdSlot.astro';
+import { studioGuides } from '../../data/studio-guides';
 import ToolInfo from '../../components/ToolInfo.astro';
 import { categories, getTool, tools, type Locale } from '../../data/tools';
 import { brands, copy, homePath, supportedLocales } from '../../lib/i18n';
@@ -118,6 +119,8 @@ const counterpart = tool.counterpart ? getTool(tool.counterpart) : undefined;
 const home = homePath(locale);
 // 「同类工具」取代了原来左侧那条常驻侧栏：分类导航不该占走 15rem 的编辑区宽度。
 const relatedArticles = articles.filter(article => article.tools.includes(tool.slug));
+const guide = studioGuides[tool.slug];
+const workflowTools = [...new Set(relatedArticles.flatMap(article => article.tools))].filter(slug => slug !== tool.slug).map(slug => getTool(slug)).filter((item): item is NonNullable<typeof item> => Boolean(item)).slice(0,4);
 const related = tools.filter((item) => item.category === tool.category && item.slug !== tool.slug).slice(0, 8);
 
 /** Tools that ship their own workspace; everything else uses the generic shell. */
@@ -269,6 +272,7 @@ const title =
         <span aria-hidden="true">›</span>
         <span aria-current="page">{tool.title[locale]}</span>
       </nav>
+      <a class="mcki-back" href={`${home}#${tool.category}`}>← {locale === "zh" ? "返回分类" : "Back to category"}</a>
       <div class="tool-page-head">
         <div class="tool-page-intro">
           <p class="studio-tool-kicker">MCKI / {categories[tool.category][locale]}</p>
@@ -288,13 +292,15 @@ const title =
         <button type="button" data-share-tool>{locale === "zh" ? "复制链接" : "Copy link"}</button>
         <span data-studio-status role="status"></span>
       </div>
-      <div class="tool-workspace-fill studio-workspace">
+      {locale === 'en' && guide && <section class="mcki-usage-strip" aria-labelledby="quick-use-title"><div class="mcki-usage-heading"><h2 id="quick-use-title">Quick start</h2><a class="mcki-back" href="#tool-workspace">Start using tool ↓</a></div><div class="mcki-usage-grid"><article><span class="mcki-step-icon" aria-hidden="true">01</span><h3>Use the tool</h3><p>{guide.steps}</p></article><article><span class="mcki-step-icon" aria-hidden="true">02</span><h3>Try an example</h3><p>{guide.example}</p></article><article><span class="mcki-step-icon" aria-hidden="true">03</span><h3>Check the result</h3><p>{guide.caution}</p></article></div></section>}
+      <div id="tool-workspace" class="tool-workspace-fill studio-workspace">
         <Workspace locale={locale} tool={tool} />
       </div>
       {/* 工具在首屏、说明在下方：这一刀同时解决了「文案挡在前面」和「SEO 需要正文」。 */}
       <div class="content-zone">
         <AdSlot locale={locale} slot="top" />
         <ToolInfo locale={locale} tool={tool} />
+        {locale === 'en' && workflowTools.length > 0 && <section class="mcki-workflow-next" aria-labelledby="workflow-next-title"><h2 id="workflow-next-title">Continue your workflow</h2><p>These utilities appear alongside this tool in our practical guides. Choose the next step that fits your task.</p><div class="mcki-next-grid">{workflowTools.map(item => <a href={`/${locale}/${item.slug}`}><ToolIcon name={item.icon}/><strong>{item.title[locale]}</strong><span>{item.description[locale]}</span></a>)}</div></section>}
         {related.length > 0 && (
           <section aria-labelledby="related-title">
             <h2 id="related-title">{locale === 'zh' ? '同类工具' : 'More in this category'}</h2>
