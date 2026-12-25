@@ -73,6 +73,7 @@ if (root) {
   };
 
   const render = async () => {
+    const token = ++renderToken;
     const code = input?.value.trim() ?? '';
     if (code === '') {
       currentSvg = '';
@@ -83,7 +84,8 @@ if (root) {
       return;
     }
 
-    const token = ++renderToken;
+    currentSvg = '';
+    syncButtons();
     try {
       const instance = await loadEngine();
       // Mermaid needs a unique id per render; reuse would collide with a stale node.
@@ -98,6 +100,7 @@ if (root) {
     } catch (cause) {
       if (token !== renderToken) return;
       currentSvg = '';
+      if (preview) preview.textContent = '';
       syncButtons();
       const message = cause instanceof Error ? cause.message : String(cause);
       // Mermaid reports `Parse error on line N`; surface it plainly.
@@ -110,10 +113,13 @@ if (root) {
   };
 
   const schedule = () => {
+    ++renderToken;
+    currentSvg = '';
+    syncButtons();
     window.clearTimeout(timer);
     // Typing pauses are short; 300ms keeps the preview feeling live without
     // re-rendering on every keystroke.
-    timer = window.setTimeout(() => void render(), 300);
+    if (engine) timer = window.setTimeout(() => void render(), 300);
   };
 
   const downloadSvg = () => {
@@ -164,6 +170,7 @@ if (root) {
     const end = input.selectionEnd;
     input.value = `${input.value.slice(0, start)}  ${input.value.slice(end)}`;
     input.selectionStart = input.selectionEnd = start + 2;
+    schedule();
   });
 
   for (const button of templateButtons) {
@@ -201,7 +208,7 @@ if (root) {
 
   const initial = templateButtons.find((button) => button.getAttribute('aria-pressed') === 'true');
   if (syntaxLabel && initial) syntaxLabel.textContent = initial.dataset.syntax ?? DEFAULT_TEMPLATE;
-  void render();
+  root.querySelector('[data-render]')?.addEventListener('click', () => { window.clearTimeout(timer); void render(); });
 }
 
 export {};
