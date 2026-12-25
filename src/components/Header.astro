@@ -23,6 +23,7 @@ const navCategories = ['json', 'encoding', 'text', 'calculator', 'developer', 'i
       
       {locale === "en" && <a href="/workspaces/">Workspaces</a>}
       {locale === "en" && <a href="/templates/">Templates</a>}
+      <details class="mcki-more"><summary>{locale==="en"?"Tools":"工具"}</summary><div>{navCategories.map(key=><a href={`/${locale}/category/${key}/`}>{categories[key][locale]}</a>)}</div></details>
       <a href="/learn/">{locale === "en" ? "Learn" : "学习 (EN)"}</a>
     </nav>
     <div class="header-actions">
@@ -37,7 +38,6 @@ const navCategories = ['json', 'encoding', 'text', 'calculator', 'developer', 'i
       <button class="mobile-menu-button icon-button" type="button" aria-label="Menu" aria-expanded="false">☰</button>
     </div>
   </div>
-  <nav class="main-category-nav" aria-label="Main tool categories">{navCategories.map(key => <a href={`/${locale}/category/${key}/`} aria-current={Astro.url.pathname.replace(/\/$/,'')===`/${locale}/category/${key}`?'page':undefined}>{categories[key][locale]}</a>)}</nav>
   <nav class="mobile-nav" aria-label="Mobile navigation" hidden>
     <a href={`/${locale}/tools/`}>{t.allTools}</a>
     {locale === "en" && <a href="/workspaces/">Workspaces</a>}
