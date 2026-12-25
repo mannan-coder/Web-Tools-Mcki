@@ -96,3 +96,38 @@ const sample = samples[mode];
 <script>
   import '../scripts/diff';
 </script>
+
+{mode === 'json' && <section class="wk contract-panel" data-contract-panel>
+ <div class="wk-bar"><strong>API Response Contract Comparator</strong><div class="wk-actions"><button type="button" class="wk-btn wk-btn-active" data-contract-run>Compare structure</button></div></div>
+ <p>Compare the two JSON samples above for observed field and type changes. This is sample-based analysis, not an OpenAPI compatibility guarantee.</p>
+ <div role="status" data-contract-status>Ready.</div>
+ <div data-contract-results></div>
+</section>}
+<style>
+.contract-panel{margin-top:24px;padding:16px;gap:12px}.contract-panel [data-contract-results]{overflow:auto}.contract-panel table{width:100%;border-collapse:collapse}.contract-panel th,.contract-panel td{text-align:left;padding:10px;border-bottom:1px solid #777;overflow-wrap:anywhere}
+</style>
+<script>
+import {compareContracts} from '../lib/api-contract-compare';
+const panel=document.querySelector<HTMLElement>('[data-contract-panel]');
+if(panel){
+ const status=panel.querySelector<HTMLElement>('[data-contract-status]')!;
+ const results=panel.querySelector<HTMLElement>('[data-contract-results]')!;
+ panel.querySelector('[data-contract-run]')?.addEventListener('click',()=>{
+ results.replaceChildren();
+ try{
+ const inputs=document.querySelectorAll<HTMLTextAreaElement>('[data-diff] textarea');
+ if(inputs.length!==2)throw Error('Comparison inputs unavailable');
+ const left=inputs[0].value,right=inputs[1].value;
+ if(left.length+right.length>500000)throw Error('Input exceeds 500,000 characters');
+ const changes=compareContracts(JSON.parse(left),JSON.parse(right));
+ status.textContent=changes.length?changes.length+' observed structural changes. Review against the actual API contract.':'No observed structural changes in these samples.';
+ if(!changes.length)return;
+ const table=document.createElement('table');const head=table.createTHead().insertRow();
+ for(const label of ['Path','Change','Details']){const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th);}
+ const body=table.createTBody();
+ for(const change of changes){const row=body.insertRow();for(const value of [change.path,change.kind,change.detail])row.insertCell().textContent=value;}
+ results.append(table);
+ }catch(e){status.textContent=e instanceof Error?e.message:String(e);}
+ });
+}
+</script>
