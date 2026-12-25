@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { articles } from '../../data/articles';
+import { tools } from '../../data/tools';
+import { workflows } from '../../data/task-workflows';
+export function getStaticPaths(){return workflows.map(w=>({params:{workflow:w.slug},props:{w}}));}
+const {w}=Astro.props;
+const guide=articles.find(a=>a.slug===w.guide);
+---
+<BaseLayout locale="en" singleLanguage={true} title={w.title+' | MCKI'} description={w.checks.join('. ')+'.'} pathname={'/workflows/'+w.slug+'/'}>
+<div class="tool-page-shell"><article class="tool-page"><nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/#task-finder-title">Tasks</a> › {w.title}</nav><a class="mcki-back" href="/#task-finder-title">← Back to tasks</a><header class="tool-page-head"><div class="tool-page-intro"><p class="studio-tool-kicker">MCKI / PRACTICAL WORKFLOW</p><h1 class="tool-page-title">{w.title}</h1><p>{guide?.intro}</p></div></header>
+<section class="home-section"><h2>Follow the workflow</h2><p>Open each tool in a separate tab to keep this checklist available. Results are not automatically transferred between steps.</p><div class="steps">{w.steps.map(([slug,description],i)=><article><p class="studio-tool-kicker">STEP {i+1}</p><h3>{tools.find(t=>t.slug===slug)?.title.en}</h3><p>{description}</p><a href={'/en/'+slug} target="_blank" rel="noopener">Open tool ↗</a></article>)}</div></section>
+<section class="home-section"><h2>Review checklist</h2><p id="workflow-progress" role="status">0 of {w.checks.length} checked</p><progress id="workflow-meter" max={w.checks.length} value="0"></progress><div class="checks">{w.checks.map(check=><label><input type="checkbox" data-workflow-check/> {check}</label>)}</div><button type="button" id="workflow-reset">Reset checklist</button><p>Checklist progress is temporary and does not certify the output.</p></section>
+<section class="home-section"><h2>Practical guidance</h2><p>{guide?.intro}</p><a href={'/learn/'+w.guide+'/'}>Read the complete guide →</a></section></article></div></BaseLayout>
+<script>
+const checks=Array.from(document.querySelectorAll<HTMLInputElement>('[data-workflow-check]'));const meter=document.querySelector<HTMLProgressElement>('#workflow-meter');const status=document.getElementById('workflow-progress');function update(){const n=checks.filter(c=>c.checked).length;if(meter)meter.value=n;if(status)status.textContent=n+' of '+checks.length+' checked';}checks.forEach(c=>c.addEventListener('change',update));document.getElementById('workflow-reset')?.addEventListener('click',()=>{checks.forEach(c=>c.checked=false);update();});update();
+</script>
+<style>.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem}.steps article{padding:1.5rem;border:1px solid var(--line);border-radius:16px;background:var(--surface);display:flex;flex-direction:column;gap:.75rem}.steps article a{margin-top:auto;color:var(--accent)}.checks{display:grid;gap:1rem;margin:1rem 0}.checks label{display:flex;gap:.75rem;align-items:center}.checks input{width:20px;height:20px;accent-color:#a7ce20}progress{width:100%;accent-color:#a7ce20}#workflow-reset{padding:.75rem 1rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}</style>
