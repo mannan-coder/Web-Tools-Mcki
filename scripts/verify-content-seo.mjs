@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import {tools} from '../src/data/tools.ts';
 import {studioGuides} from '../src/data/studio-guides.ts';
+import {topics} from '../src/data/topics.ts';
+import {articleReferences} from '../src/data/article-references.ts';
 import {articles} from '../src/data/articles.ts';
-import {sitemapPaths} from '../server/lib/dynamic-sitemap.ts';
+import {sitemapPaths,renderSitemap} from '../server/lib/dynamic-sitemap.ts';
 import {readFileSync} from 'node:fs';
 const normalize=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
 const unique=(values,label)=>assert.equal(new Set(values.map(normalize)).size,values.length,label);
@@ -18,7 +20,7 @@ for(const a of articles){assert(paths.includes(`/learn/${a.slug}/`)); for(const 
 assert(!paths.some(p=>/^\/zh(?:\/|$)/.test(p)));assert(!paths.includes('/en/'));assert(!paths.includes('/admin/'));
 const layout=readFileSync(new URL('../src/layouts/BaseLayout.astro',import.meta.url),'utf8');
 assert(layout.includes('const adsEnabled = false'));assert(layout.includes('const analyticsToken: string | undefined = undefined'));
-console.log(`${tools.length} tools, ${articles.length} articles, ${paths.length} sitemap paths: checks passed`);
+
 
 unique(tools.map(t=>t.slug),'Duplicate tool slugs');
 unique(articles.map(a=>a.slug),'Duplicate article slugs');
@@ -52,3 +54,20 @@ assert(layout.includes("'@type':'WebSite'"));
 const topicPage=readFileSync(new URL('../src/pages/learn/topic/[topic].astro',import.meta.url),'utf8');
 assert(topicPage.includes("'@type':'CollectionPage'"));
 console.log('Structured data source checks passed');
+
+const expectedPaths=['/','/learn/','/editorial-standards/','/workspaces/','/text-workspace/','/image-workspace/','/pdf-workspace/',...topics.map(t=>'/learn/topic/'+t.slug+'/')];
+for(const path of expectedPaths)assert(paths.includes(path),'Missing sitemap route: '+path);
+unique(paths.map(p=>p.replace(/\/$/, '')||'/'),'Duplicate normalized sitemap routes');
+for(const path of paths){assert(path.startsWith('/')&&!path.startsWith('//')&&!/[?#]/.test(path),'Invalid sitemap path: '+path);}
+const origin='https://mcki.site';
+const xml=renderSitemap(origin,[],[]);
+assert.equal((xml.match(/<loc>/g)||[]).length,paths.length,'Sitemap XML count mismatch');
+for(const path of paths)assert(xml.includes('<loc>'+new URL(path,origin).href+'</loc>'),'Missing XML route: '+path);
+for(const t of tools){assert(t.title.en.trim()&&t.description.en.trim(),'Missing English metadata: '+t.slug);}
+for(const [slug,refs] of Object.entries(articleReferences)){
+ assert(articles.some(a=>a.slug===slug),'Reference attached to unknown article: '+slug);
+ assert(refs.length,'Empty reference list: '+slug);
+ for(const [label,url] of refs){assert(label.trim(),'Empty reference label');assert.equal(new URL(url).protocol,'https:','Insecure reference URL: '+url);}
+}
+for(const topic of topics){assert(articles.some(a=>topic.categories.includes(a.category)),'Empty topic hub: '+topic.slug);}
+console.log(tools.length+' tools, '+articles.length+' articles, '+paths.length+' sitemap routes: checks passed');
