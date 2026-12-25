@@ -44,6 +44,35 @@ try {
    if(!(await page.locator('#workspace-status').innerText()).includes('Could not process'))errors.push('Invalid JSON feedback missing');
   }catch(e){errors.push(String(e));}
   results.push({path:'/text-workspace/ functional checks',viewport:viewport.width,errors});
+  const cases=[
+   {slug:'json-formatter',input:'#jf-input',output:'#jf-output',action:'.jf [data-action="1"]',value:'{ "a": 1 }',expected:'{"a":1}'},
+   {slug:'url-encoder',input:'#ue-input',output:'#ue-output',action:'.ue .wk-segment [data-action="0"]',value:'a b',expected:'a%20b'},
+   {slug:'url-encoder',input:'#ue-input',output:'#ue-output',action:'.ue .wk-segment [data-action="1"]',value:'a%20b',expected:'a b'},
+   {slug:'base64',input:'#b64-input',output:'#b64-output',action:'.b64 [data-mode="encode"]',value:'hello',expected:'aGVsbG8='},
+   {slug:'base64',input:'#b64-input',output:'#b64-output',action:'.b64 [data-mode="decode"]',value:'aGVsbG8=',expected:'hello'},
+   {slug:'whitespace-cleaner',input:'#wc-input',output:'#wc-output',action:'.wc [data-action="0"]',value:'  hello  ',expected:'hello'}
+  ];
+  for(const t of cases){
+   const errors=[];
+   try{
+    await page.goto(base+'/en/'+t.slug+'/',{waitUntil:'networkidle'});
+    await page.locator(t.input).fill(t.value);
+    await page.locator(t.action).click();
+    await page.waitForFunction(({selector,expected})=>document.querySelector(selector)?.value===expected,{selector:t.output,expected:t.expected},{timeout:5000});
+   }catch(e){errors.push(String(e));}
+   results.push({path:'/en/'+t.slug+'/ functional',viewport:viewport.width,errors});
+  }
+  {
+   const errors=[];
+   try{
+    await page.goto(base+'/en/text-counter/',{waitUntil:'networkidle'});
+    await page.locator('#tc-input').fill('Hello world');
+    for(const [key,expected] of [['chars','11'],['words','2'],['bytes','11']]){
+     await page.waitForFunction(({key,expected})=>document.querySelector('[data-tc="'+key+'"]')?.textContent===expected,{key,expected},{timeout:5000});
+    }
+   }catch(e){errors.push(String(e));}
+   results.push({path:'/en/text-counter/ functional',viewport:viewport.width,errors});
+  }
   await page.close();
  }
 }finally{await browser.close();mkdirSync('release-report',{recursive:true});writeFileSync('release-report/browser.json',JSON.stringify(results,null,2));}
