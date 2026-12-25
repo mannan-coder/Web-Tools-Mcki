@@ -447,7 +447,7 @@ const accept = mode === 'from-images' ? 'image/*' : 'application/pdf';
           <button class="button-secondary" type="button" data-clear>{zh ? '重新选择' : 'Choose another'}</button>
           <span class="pdf-summary" data-summary></span>
         </div>
-        <textarea class="pdf-output" data-output rows="16" spellcheck="false" placeholder={zh ? '提取结果会出现在这里' : 'The extracted text lands here'}></textarea>
+        <textarea aria-label={zh ? "提取的文本" : "Extracted PDF text"} class="pdf-output" data-output rows="16" spellcheck="false" placeholder={zh ? '提取结果会出现在这里' : 'The extracted text lands here'}></textarea>
       </>
     )}
 
