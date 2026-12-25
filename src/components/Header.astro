@@ -9,7 +9,7 @@ const t = copy[locale];
 const brand = brands[locale];
 const home = homePath(locale);
 // 页头导航只放 6 个高频分类；图像 / PDF 留给首页目录，避免页头挤成一排小字。
-const navCategories = ['json', 'encoding', 'text', 'developer', 'image', 'calculator'] as const;
+const navCategories = ['json', 'encoding', 'text', 'calculator', 'developer', 'image', 'pdf'] as const;
 ---
 
 <header class="site-header">
@@ -20,11 +20,10 @@ const navCategories = ['json', 'encoding', 'text', 'developer', 'image', 'calcul
     </a>
     <nav class="desktop-nav" aria-label="Primary navigation">
       <a href={home}>{locale === "en" ? "Home" : "首页"}</a>
-      {navCategories.slice(2,4).map((key) => <a href={`/${locale}/category/${key}/`}>{categories[key][locale]}</a>)}
+      
       {locale === "en" && <a href="/workspaces/">Workspaces</a>}
       {locale === "en" && <a href="/templates/">Templates</a>}
       <a href="/learn/">{locale === "en" ? "Learn" : "学习 (EN)"}</a>
-      <details class="mcki-more"><summary>{locale === "en" ? "All categories" : "全部分类"}</summary><div>{Object.entries(categories).map(([key,label]) => <a href={`/${locale}/category/${key}/`}>{label[locale]}</a>)}</div></details>
     </nav>
     <div class="header-actions">
       <div class="header-search">
@@ -38,6 +37,7 @@ const navCategories = ['json', 'encoding', 'text', 'developer', 'image', 'calcul
       <button class="mobile-menu-button icon-button" type="button" aria-label="Menu" aria-expanded="false">☰</button>
     </div>
   </div>
+  <nav class="main-category-nav" aria-label="Main tool categories">{navCategories.map(key => <a href={`/${locale}/category/${key}/`} aria-current={Astro.url.pathname.replace(/\/$/,'')===`/${locale}/category/${key}`?'page':undefined}>{categories[key][locale]}</a>)}</nav>
   <nav class="mobile-nav" aria-label="Mobile navigation" hidden>
     <a href={`/${locale}/tools/`}>{t.allTools}</a>
     {locale === "en" && <a href="/workspaces/">Workspaces</a>}
