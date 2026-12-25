@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {generateCSharp} from '../src/lib/codegen.ts';
 import {validateSchemaSubset} from '../src/lib/schema-subset.ts';
 import {flattenJson,unflattenJson} from '../src/lib/json-path-records.ts';
 import {jsonToSql} from '../src/lib/json-to-sql.ts';
@@ -32,4 +33,10 @@ assert.equal(validateEnv('PORT=1\nPORT=2\nKEY=','SECRET').issues.length,3);
 assert.equal(buildCron('linux','weekdays',0,9,1,15),'0 9 * * MON-FRI');
 assert.equal(buildCron('quartz','weekdays',0,9,1,15),'0 0 9 ? * MON-FRI');
 assert.throws(()=>buildCron('linux','daily',60,9,1,15));
+const model=generateCSharp({id:1,name:'Sample',items:[{active:true},{id:2}]},'Root');
+assert.match(model,/public class Root\b/);
+assert.match(model,/public long Id\b/);
+assert.match(model,/public string Name\b/);
+assert.match(model,/public bool\? Active\b/);
+assert.match(model,/public List<RootItemsItem> Items\b/);
 console.log('Developer enhancement checks passed');
