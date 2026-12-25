@@ -51,7 +51,7 @@ const unwrap = <T>(module: unknown): T => (module as { default: T }).default;
 let corePromise: Promise<Highlighter> | null = null;
 
 const getCore = (): Promise<Highlighter> => {
-  corePromise ??= import('highlight.js/lib/core').then((module) => unwrap<Highlighter>(module));
+  corePromise ??= import('highlight.js/lib/core').then((module) => unwrap<Highlighter>(module)).catch((error) => { corePromise = null; throw error; });
   return corePromise;
 };
 
