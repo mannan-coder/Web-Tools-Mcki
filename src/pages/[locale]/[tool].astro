@@ -249,6 +249,9 @@ if (!Workspace) {
   throw new Error(`工具页缺少工作区组件：${tool.slug}。请在 dedicatedWorkspaces 里注册。`);
 }
 
+const toolUrl = new URL(`/${locale}/${tool.slug}`, Astro.site ?? 'http://localhost:4321').href;
+const homeUrl = new URL('/',toolUrl).href;
+const toolSchema = JSON.stringify({'@context':'https://schema.org','@type':'WebApplication','@id':toolUrl+'#application',name:tool.title[locale],description:tool.description[locale],url:toolUrl,applicationCategory:'UtilitiesApplication',operatingSystem:'Web browser',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'},publisher:{'@id':homeUrl+'#organization'}}).replace(/</g,'\\u003c');
 const title =
   locale === 'zh'
     ? `${tool.title.zh}｜${brands[locale].brand}`
@@ -256,6 +259,7 @@ const title =
 ---
 
 <BaseLayout locale={locale} title={title} description={tool.description[locale]} pathname={`/${locale}/${tool.slug}`}>
+  <script type="application/ld+json" set:html={toolSchema} />
   <div class="tool-page-shell">
     <article class="tool-page">
       <nav class="tool-breadcrumb" aria-label={locale === 'zh' ? '面包屑导航' : 'Breadcrumb'}>
