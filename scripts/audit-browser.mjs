@@ -4,6 +4,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 const base='http://127.0.0.1:8082';
 const browser=await chromium.launch({headless:true});
 const results=[];
+const performance=[];
 try {
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
   const page=await browser.newPage({viewport});
@@ -17,6 +18,12 @@ try {
     if(!response?.ok())errors.push('HTTP '+response?.status());
     if(await page.locator('h1').count()!==1)errors.push('Expected one H1');
     if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2))errors.push('Horizontal overflow');
+    const metrics=await page.evaluate(()=>{
+      const n=performance.getEntriesByType('navigation')[0];
+      const resources=performance.getEntriesByType('resource');
+      return {domContentLoadedMs:Math.round(n?.domContentLoadedEventEnd||0),resourceCount:resources.length,transferredBytes:resources.reduce((sum,r)=>sum+r.transferSize,0),scriptBytes:resources.filter(r=>r.initiatorType==='script'||/\.js(?:$|\?)/.test(r.name)).reduce((sum,r)=>sum+r.transferSize,0)};
+    });
+    performance.push({path,viewport:viewport.width,...metrics});
    }catch(e){errors.push(String(e));}
    finally{page.off('pageerror',onError);}
    results.push({path,viewport:viewport.width,errors});
@@ -113,7 +120,7 @@ try {
   }
   await page.close();
  }
-}finally{await browser.close();mkdirSync('release-report',{recursive:true});writeFileSync('release-report/browser.json',JSON.stringify(results,null,2));}
+}finally{await browser.close();mkdirSync('release-report',{recursive:true});writeFileSync('release-report/browser.json',JSON.stringify(results,null,2));writeFileSync('release-report/browser-performance.json',JSON.stringify(performance,null,2));}
 const failed=results.filter(r=>r.errors.length);
 console.log(results.length+' page checks; '+failed.length+' failed');
 for(const failure of failed) console.error(JSON.stringify(failure));
