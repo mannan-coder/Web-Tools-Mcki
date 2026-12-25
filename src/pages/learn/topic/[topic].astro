@@ -6,7 +6,10 @@ import { tools } from '../../../data/tools';
 export function getStaticPaths(){return topics.map(topic=>({params:{topic:topic.slug},props:{topic}}));}
 const {topic}=Astro.props;
 const guides=articles.filter(a=>topic.categories.includes(a.category));
+const url=new URL(`/learn/topic/${topic.slug}/`,Astro.site ?? 'http://localhost:4321').href;
+const collectionSchema=JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage','@id':url+'#webpage',url,name:topic.name,description:topic.description,mainEntity:{'@type':'ItemList',itemListElement:guides.map((a,i)=>({'@type':'ListItem',position:i+1,name:a.title,url:new URL(`/learn/${a.slug}/`,url).href}))}}).replace(/</g,'\\u003c');
 ---
 <BaseLayout locale="en" title={topic.name+' guides | MCKI'} description={topic.description} pathname={`/learn/topic/${topic.slug}/`} singleLanguage={true} breadcrumbs={[{name:"Home",path:"/"},{name:"Knowledge center",path:"/learn/"},{name:topic.name,path:`/learn/topic/${topic.slug}/`}]}>
+<script type="application/ld+json" set:html={collectionSchema} />
 <section class="knowledge-shell"><header class="info-hero"><a href="/learn/">Knowledge center</a><h1>{topic.name}</h1><p>{topic.description}</p></header><section class="info-body"><h2>Start with these tools</h2><ul>{topic.tools.map(slug=><li><a href={`/en/${slug}`}>{tools.find(t=>t.slug===slug)?.title.en}</a></li>)}</ul><h2>Practical guides</h2></section><div class="knowledge-grid">{guides.map(a=><a class="knowledge-card" href={`/learn/${a.slug}/`}><h2>{a.title}</h2><p>{a.intro}</p><strong>Read guide →</strong></a>)}</div><p><a href="/editorial-standards/">Editorial standards and corrections</a></p></section>
 </BaseLayout>
