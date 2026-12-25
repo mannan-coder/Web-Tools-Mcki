@@ -742,6 +742,7 @@ if (workspace) {
   }
   // 打开页面即执行一次，让每个工具都直接显示结果。需要用户先选择文件的工具
   // （二维码解码、图片转 Base64）无法自动执行，保持手动触发。
-  const needsFileInput = ['qr-decoder', 'image-to-base64'].includes(slug);
-  if (!needsFileInput) void run(fixedAction === '' ? 0 : Number(fixedAction));
+  // Expensive formatting engines load only when the user requests processing.
+  const needsExplicitAction = ['qr-decoder', 'image-to-base64', 'code-beautifier', 'code-minifier'].includes(slug);
+  if (!needsExplicitAction) void run(fixedAction === '' ? 0 : Number(fixedAction));
 }
