@@ -136,3 +136,39 @@ const sample = `{
   input?.addEventListener('input', () => window.setTimeout(refresh, 200));
   window.setTimeout(refresh, 180);
 </script>
+
+<section class="wk schema-check" data-schema-check aria-label="JSON schema subset validator">
+  <div class="wk-bar"><div class="wk-actions"><strong>Validate JSON against a schema</strong><button type="button" class="wk-btn wk-btn-active" data-validate>Validate</button><button type="button" class="wk-link" data-use-generated>Use generated schema</button></div></div>
+  <p>Local structural validation for type, properties, required, items, additionalProperties, enum and const. Unsupported schema keywords are reported, not silently ignored. This is not a complete Draft 2020-12 validator.</p>
+  <div class="wk-grid">
+    <label class="wk-pane">JSON data<textarea data-instance rows="12" spellcheck="false">{JSON.stringify({name:"MCKI",active:true},null,2)}</textarea></label>
+    <label class="wk-pane">JSON schema<textarea data-schema rows="12" spellcheck="false">{JSON.stringify({type:"object",required:["name"],properties:{name:{type:"string"},active:{type:"boolean"}}},null,2)}</textarea></label>
+  </div>
+  <pre data-validation-result role="status" aria-live="polite">Ready to validate.</pre>
+</section>
+<style>
+.schema-check{margin-top:24px;padding:16px;gap:12px}
+.schema-check textarea{width:100%;min-height:220px;resize:vertical;background:transparent;color:inherit;font:inherit;border:1px solid #777;padding:12px;box-sizing:border-box}
+.schema-check pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px}
+</style>
+<script>
+import { validateSchemaSubset } from '../lib/schema-subset';
+const panel=document.querySelector<HTMLElement>('[data-schema-check]');
+if(panel){
+ const data=panel.querySelector<HTMLTextAreaElement>('[data-instance]')!;
+ const schema=panel.querySelector<HTMLTextAreaElement>('[data-schema]')!;
+ const result=panel.querySelector<HTMLElement>('[data-validation-result]')!;
+ panel.querySelector('[data-use-generated]')?.addEventListener('click',()=>{
+ const generated=document.querySelector<HTMLTextAreaElement>('#js-output')?.value;
+ if(generated){schema.value=generated;result.textContent='Generated schema loaded. Select Validate.';}
+ else result.textContent='Generate a schema first.';
+ });
+ panel.querySelector('[data-validate]')?.addEventListener('click',()=>{
+ try{
+ if(data.value.length+schema.value.length>500000)throw new Error('Input exceeds 500,000 characters.');
+ const errors=validateSchemaSubset(JSON.parse(data.value),JSON.parse(schema.value));
+ result.textContent=errors.length? 'Validation failed:\n'+errors.join('\n'):'Valid against the supported schema constraints.';
+ }catch(e){result.textContent='Cannot validate: '+(e instanceof Error?e.message:String(e));}
+ });
+}
+</script>
