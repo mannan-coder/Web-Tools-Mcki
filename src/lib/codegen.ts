@@ -1,5 +1,5 @@
 /**
- * Generates typed models from a JSON sample for four target languages.
+ * Generates typed models from a JSON sample for five target languages.
  *
  * The sample is walked once into a small type tree; each language then renders
  * that tree. Objects reachable from the root become named declarations, and a
@@ -7,7 +7,7 @@
  * duplicated.
  */
 
-export type TargetLanguage = 'typescript' | 'go' | 'python' | 'java';
+export type TargetLanguage = 'typescript' | 'go' | 'python' | 'java' | 'csharp';
 export type CodegenLocale = 'en' | 'zh';
 
 export interface Bi {
@@ -61,6 +61,7 @@ const collect = (root: NodeType, rootName: string, language: TargetLanguage) => 
     typescript: { string: 'string', integer: 'number', number: 'number', boolean: 'boolean', null: 'null', any: 'unknown' },
     go: { string: 'string', integer: 'int64', number: 'float64', boolean: 'bool', null: 'any', any: 'any' },
     python: { string: 'str', integer: 'int', number: 'float', boolean: 'bool', null: 'None', any: 'Any' },
+    csharp: { string: 'string', integer: 'long', number: 'double', boolean: 'bool', null: 'JsonElement', any: 'JsonElement' },
     java: { string: 'String', integer: 'long', number: 'double', boolean: 'Boolean', null: 'Object', any: 'Object' }
   };
 
@@ -97,6 +98,7 @@ export interface GenerateOptions {
 
 export const generateModel = (sample: unknown, options: GenerateOptions): string => {
   const { rootName, language } = options;
+  if (language === 'csharp') return generateCSharp(sample, rootName);
   const tree = inferType(sample);
   const { declarations, rootType } = collect(tree, rootName, language);
 
@@ -190,4 +192,60 @@ const renderPyType = (type: NodeType): string => {
 };
 
 export const languageLabel = (language: TargetLanguage): string =>
-  language === 'typescript' ? 'TypeScript' : language === 'go' ? 'Go' : language === 'python' ? 'Python' : 'Java';
+  language === 'typescript' ? 'TypeScript' : language === 'go' ? 'Go' : language === 'python' ? 'Python' : language === 'csharp' ? 'C#' : 'Java';
+
+/** Conservative sample-based C# models for System.Text.Json, not a schema validator. */
+export function generateCSharp(sample: unknown, rootName: string): string {
+  const names = new Set<string>(['JsonElement','JsonPropertyName','List','String','Object']);
+  const declarations: string[] = [];
+  let visited = 0;
+  const identifier = (value: string) => {
+    const name = pascal(value) || 'Item';
+    return /^[0-9]/.test(name) ? 'Item' + name : name;
+  };
+  const unique = (hint: string, used: Set<string>) => {
+    const base = identifier(hint);
+    let name = base, index = 2;
+    while (used.has(name)) name = base + index++;
+    used.add(name);
+    return name;
+  };
+  const literal = (key: string) => '"' + Array.from(key, ch => {
+    const n = ch.codePointAt(0)!;
+    if (n > 0xffff) return '\\U' + n.toString(16).padStart(8,'0');
+    return '\\u' + n.toString(16).padStart(4,'0');
+  }).join('') + '"';
+  const infer = (values: unknown[], hint: string, depth: number): string => {
+    if (++visited > 10000 || depth > 50) throw new Error('Sample is too complex.');
+    const nonNull = values.filter(v => v !== null && v !== undefined);
+    if (!nonNull.length) return 'JsonElement';
+    const nullable = nonNull.length !== values.length;
+    const kind = (v: unknown) => Array.isArray(v) ? 'array' : typeof v;
+    const k = kind(nonNull[0]);
+    if (!nonNull.every(v => kind(v) === k)) return 'JsonElement';
+    let type: string;
+    if (k === 'array') {
+      const items = (nonNull as unknown[][]).flat();
+      type = 'List<' + infer(items, hint + 'Item', depth + 1) + '>';
+    } else if (k === 'object') {
+      const objects = nonNull as Record<string, unknown>[];
+      const name = unique(hint, names);
+      const fields = new Set<string>([name]);
+      const keys = new Set(objects.flatMap(o => Object.keys(o)));
+      const lines: string[] = [];
+      for (const key of keys) {
+        const field = unique(key, fields);
+        const fieldType = infer(objects.map(o => Object.hasOwn(o,key) ? o[key] : undefined), name + field, depth + 1);
+        lines.push('    [JsonPropertyName(' + literal(key) + ')]', '    public ' + fieldType + ' ' + field + ' { get; set; } = default!;');
+      }
+      declarations.push('public class ' + name + '\n{\n' + lines.join('\n') + '\n}');
+      type = name;
+    } else if (k === 'string') type = 'string';
+    else if (k === 'boolean') type = 'bool';
+    else if (k === 'number') type = nonNull.every(v => Number.isSafeInteger(v)) ? 'long' : 'double';
+    else return 'JsonElement';
+    return type + (nullable ? '?' : '');
+  };
+  const root = infer([sample], rootName, 0);
+  return ['#nullable enable','using System.Collections.Generic;','using System.Text.Json;','using System.Text.Json.Serialization;','', '// Deserialize with JsonSerializer.Deserialize<' + root + '>(json).','// Review inferred types and required fields against the API contract.','',...declarations.reverse()].join('\n');
+}
