@@ -1,7 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import {mkdirSync,writeFileSync} from 'node:fs';
 const npm=process.platform==='win32'?'npm.cmd':'npm';
-const gates=[['runtime',['run','check:runtime']],['install',['ci','--ignore-scripts']],['launch',['run','check:launch']],['regression',['run','check:all']],['security',['audit','--audit-level=high']],['production-security',['audit','--omit=dev','--audit-level=high']],['build',['run','build']],['rendered-seo',['run','audit:seo']],['asset-report',['run','audit:assets']]];
+const gates=[['runtime',['run','check:runtime']],['install',['ci','--ignore-scripts']],['launch',['run','check:launch']],['regression',['run','check:all']],['secret-scan',['run','audit:secrets']],['security',['audit','--audit-level=high']],['production-security',['audit','--omit=dev','--audit-level=high']],['build',['run','build']],['rendered-seo',['run','audit:seo']],['asset-report',['run','audit:assets']]];
 const results=[];
 for(const [name,args] of gates){
  if(name!=='runtime'&&name!=='install'&&results.some(r=>['runtime','install'].includes(r.name)&&!r.ok)){results.push({name,ok:false,skipped:true});continue;}
