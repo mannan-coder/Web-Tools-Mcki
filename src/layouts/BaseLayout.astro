@@ -13,9 +13,10 @@ interface Props {
   noindex?: boolean;
   singleLanguage?: boolean;
   ogType?: "website" | "article";
+  breadcrumbs?: {name:string;path:string}[];
 }
 
-const { locale, title, description, pathname, noindex = false, singleLanguage = false, ogType = "website" } = Astro.props;
+const { locale, title, description, pathname, noindex = false, singleLanguage = false, ogType = "website", breadcrumbs = [] } = Astro.props;
 /*
  * 站点根地址一律取自 `Astro.site`，它在 astro.config.mjs 里由 `process.env.SITE_URL`
  * 决定，sitemap 用的也是同一个值。
@@ -27,6 +28,14 @@ const { locale, title, description, pathname, noindex = false, singleLanguage = 
  */
 const origin = Astro.site?.toString() ?? 'http://localhost:4321';
 const canonical = new URL(pathname, origin).toString();
+const homeUrl = new URL('/', origin).href;
+const graph: Record<string,unknown>[] = [
+ {'@type':'Organization','@id':homeUrl+'#organization',name:'MCKI',url:homeUrl},
+ {'@type':'WebSite','@id':homeUrl+'#website',name:'MCKI',url:homeUrl,publisher:{'@id':homeUrl+'#organization'}},
+ {'@type':'WebPage','@id':canonical+'#webpage',url:canonical,name:title,description,isPartOf:{'@id':homeUrl+'#website'}}
+];
+if(breadcrumbs.length) graph.push({'@type':'BreadcrumbList',itemListElement:breadcrumbs.map((b,index)=>({'@type':'ListItem',position:index+1,name:b.name,item:new URL(b.path,origin).href}))});
+const siteStructured=JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c');
 // 静态站点只提供**浅色**一套观感（2026-10 改版）：没有 data-theme、没有本地存储的主题键，
 // 也就没有「首屏闪一下深色」的脚本要在 head 里同步执行。
 const htmlLang = locale === 'zh' ? 'zh-CN' : 'en';
@@ -55,6 +64,7 @@ const adsEnabled = false; // No ad requests until certified CMP integration.
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#111111" />
     <title>{title}</title>
+    {!noindex && <script type="application/ld+json" set:html={siteStructured} />}
     {!noindex && <meta property="og:type" content={ogType} />}
     {!noindex && <meta property="og:title" content={title} />}
     {!noindex && <meta property="og:description" content={description} />}
@@ -75,7 +85,7 @@ const adsEnabled = false; // No ad requests until certified CMP integration.
   <body>
     <a class="skip-to-content" href="#main-content">Skip to main content</a>
     <Header locale={locale} />
-    <main id="main-content" tabindex="-1"><slot /></main>
+    <main id="main-content" tabindex="-1">{breadcrumbs.length>0 && <nav class="seo-breadcrumbs" aria-label="Breadcrumb"><ol>{breadcrumbs.map((b,i)=><li>{i===breadcrumbs.length-1 ? <span aria-current="page">{b.name}</span> : <a href={b.path}>{b.name}</a>}</li>)}</ol></nav>}<slot /></main>
     <Footer locale={locale} />
     <script>import "../scripts/studio-library";</script>
     <div class="toast" role="status" aria-live="polite"></div>
