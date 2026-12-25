@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ToolCard from '../../../components/ToolCard.astro';
+import ToolIcon from '../../../components/ToolIcon.astro';
+import { categoryEntries, toolsInCategory } from '../../../lib/tool-order';
+import { supportedLocales, homePath } from '../../../lib/i18n';
+import { articles } from '../../../data/articles';
+import type { Locale, ToolCategory } from '../../../data/tools';
+export function getStaticPaths() {
+ return supportedLocales.flatMap(locale => categoryEntries().map(([category]) => ({params:{locale,category}})));
+}
+const locale = Astro.params.locale as Locale;
+const category = Astro.params.category as ToolCategory;
+const entries = categoryEntries();
+const label = entries.find(([key])=>key===category)![1][locale];
+const items = toolsInCategory(category);
+const home = homePath(locale);
+const zh = locale === 'zh';
+const descriptions: Record<string,string> = {json:'Format, compare and convert structured data for API development and data exchange.',encoding:'Convert text representations and inspect encoded values for compatible data exchange.',text:'Clean, compare and organize text for writing, documentation and data preparation.',calculator:'Explore numerical estimates, dates, units and everyday calculations.',developer:'Inspect, generate and transform development assets for debugging and software workflows.',image:'Prepare, inspect and convert images for websites, documents and digital projects.',pdf:'Assemble, organize and inspect PDF documents for sharing and submissions.'};
+const description = zh ? label : descriptions[category] ?? label;
+const guides = articles.filter(a=>a.tools.some(slug=>items.some(t=>t.slug===slug))).slice(0,6);
+---
+<BaseLayout locale={locale} title={label+' | MCKI'} description={description} pathname={`/${locale}/category/${category}/`}>
+<div class="tool-page-shell"><article class="tool-page">
+<nav class="tool-breadcrumb" aria-label="Breadcrumb"><a href={home}>Home</a><span aria-hidden="true">›</span><a href={home+'#explore-title'}>Categories</a><span aria-hidden="true">›</span><span aria-current="page">{label}</span></nav>
+<a class="mcki-back" href={home+'#explore-title'}>← {zh?'返回分类':'Back to categories'}</a>
+<header class="tool-page-head"><div class="tool-page-intro"><p class="studio-tool-kicker">MCKI / {items.length} TOOLS</p><h1 class="tool-page-title">{label}</h1><p>{description}</p></div><ToolIcon name={items[0].icon}/></header>
+<nav class="related-tools category-switch" aria-label="Tool categories">{entries.map(([key,name])=><a href={`/${locale}/category/${key}/`} aria-current={key===category?'page':undefined}>{name[locale]}</a>)}</nav>
+<section class="home-section"><div class="section-heading"><h2>{label} · {items.length}</h2></div><div class="tool-grid">{items.map(tool=><ToolCard tool={tool} locale={locale} heading="h3"/>)}</div></section>
+{!zh && guides.length>0 && <section class="home-section"><h2>Practical guides</h2><div class="mcki-next-grid">{guides.map(a=><a href={`/learn/${a.slug}/`}><strong>{a.title}</strong><span>{a.intro}</span></a>)}</div></section>}
+<a class="mcki-back" href={home+'#explore-title'}>← {zh?'返回分类':'Back to all categories'}</a>
+</article></div>
+</BaseLayout>
+<style>.category-switch{margin-block:1rem}.category-switch a[aria-current="page"]{border-color:var(--accent);color:var(--accent)}.tool-page-head>svg{width:64px;height:64px;color:var(--accent);flex-shrink:0}</style>
