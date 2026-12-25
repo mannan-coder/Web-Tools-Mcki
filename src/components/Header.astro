@@ -22,6 +22,7 @@ const navCategories = ['json', 'encoding', 'text', 'developer', 'image', 'calcul
       <a href={home}>{locale === "en" ? "Home" : "首页"}</a>
       {navCategories.slice(2,4).map((key) => <a href={`/${locale}/category/${key}/`}>{categories[key][locale]}</a>)}
       {locale === "en" && <a href="/workspaces/">Workspaces</a>}
+      {locale === "en" && <a href="/templates/">Templates</a>}
       <a href="/learn/">{locale === "en" ? "Learn" : "学习 (EN)"}</a>
       <details class="mcki-more"><summary>{locale === "en" ? "All categories" : "全部分类"}</summary><div>{Object.entries(categories).map(([key,label]) => <a href={`/${locale}/category/${key}/`}>{label[locale]}</a>)}</div></details>
     </nav>
@@ -40,6 +41,7 @@ const navCategories = ['json', 'encoding', 'text', 'developer', 'image', 'calcul
   <nav class="mobile-nav" aria-label="Mobile navigation" hidden>
     <a href={`/${locale}/tools/`}>{t.allTools}</a>
     {locale === "en" && <a href="/workspaces/">Workspaces</a>}
+      {locale === "en" && <a href="/templates/">Templates</a>}
     <a href="/learn/">{locale === "en" ? "Knowledge center" : "学习 (EN)"}</a>
     {Object.entries(categories).map(([key, label]) => <a href={`/${locale}/category/${key}/`}>{label[locale]}</a>)}
   </nav>
