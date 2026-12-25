@@ -164,7 +164,7 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
   <div class="rs-split">
     <div class="rs-pane rs-editor-panel">
       <p class="rs-pane-label">{zh ? 'Markdown 内容' : 'Markdown'}</p>
-      <textarea data-markdown spellcheck="false">{SAMPLE_RESUME}</textarea>
+      <textarea aria-label="Markdown resume content" data-markdown spellcheck="false">{SAMPLE_RESUME}</textarea>
     </div>
 
     <div class="rs-pane rs-preview-panel">
