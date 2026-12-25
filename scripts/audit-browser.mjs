@@ -61,6 +61,28 @@ try {
    if(!(await page.locator('#workspace-status').innerText()).includes('Could not process'))errors.push('Invalid JSON feedback missing');
   }catch(e){errors.push(String(e));}
   results.push({path:'/text-workspace/ functional checks',viewport:viewport.width,errors});
+  {
+   const errors=[];
+   try {
+    await page.goto(base+'/en/mobile-lookup/',{waitUntil:'networkidle'});
+    if(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/phone\.dat/.test(r.name))))errors.push('Mobile database loaded before submission');
+    await page.locator('[data-mobile-submit]').click();
+    await page.locator('[data-mobile-result]').waitFor({state:'visible',timeout:20000});
+    await page.goto(base+'/en/mermaid-editor/',{waitUntil:'networkidle'});
+    if(await page.locator('[data-preview] svg').count())errors.push('Mermaid rendered before interaction');
+    await page.locator('[data-render]').click();
+    await page.locator('[data-preview] svg').waitFor({state:'visible',timeout:20000});
+    await page.locator('[data-mermaid] [data-input]').fill('');
+    await page.waitForFunction(()=>!document.querySelector('[data-preview] svg'));
+    if(await page.locator('[data-export-svg]').isEnabled())errors.push('Empty diagram remains exportable');
+    await page.goto(base+'/en/code-beautifier/',{waitUntil:'networkidle'});
+    if(await page.locator('.tool-output').inputValue())errors.push('Formatter ran before interaction');
+    await page.locator('.tool-input').fill('const x={a:1};');
+    await page.locator('[data-action="0"]').click();
+    await page.waitForFunction(()=>document.querySelector('.tool-output')?.value.includes('const x = { a: 1 };'));
+   }catch(e){errors.push(String(e));}
+   results.push({path:'On-demand heavy tools functional checks',viewport:viewport.width,errors});
+  }
   const cases=[
    {slug:'json-formatter',input:'#jf-input',output:'#jf-output',action:'.jf [data-action="1"]',value:'{ "a": 1 }',expected:'{"a":1}'},
    {slug:'url-encoder',input:'#ue-input',output:'#ue-output',action:'.ue .wk-segment [data-action="0"]',value:'a b',expected:'a%20b'},
