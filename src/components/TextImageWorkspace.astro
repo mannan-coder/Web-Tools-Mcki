@@ -208,12 +208,12 @@ const fontsByGroup = fontGroups.map((group) => ({
   </div>
 
   <details class="ti-about">
-    <summary>{zh ? '关于字体：原来那 9 种怎么处理的' : 'About the fonts: what happened to the original nine'}</summary>
+    <summary>{zh ? '关于字体：原来那 9 种怎么处理的' : 'Font sources, licensing and privacy'}</summary>
     <div class="ti-about-body">
       <p>
         {zh
-          ? '原项目把 6 个 TTF 放在仓库里，其中几个是商业字体，不能随站点分发。这个版本一个字体文件都不带，全部按需从 jsDelivr 上的 @fontsource 包拉取，浏览器只会下载你用到的那些字对应的分片。'
-          : 'The original project shipped six TTF files, several of them commercial. This version bundles no font at all: each one is fetched on demand from the @fontsource packages on jsDelivr, and the browser downloads only the slices covering the characters you typed.'}
+          ? '原项目把 6 个 TTF 放在仓库里，其中几个是商业字体，不能随站点分发。网络字体通过 jsDelivr 获取。CDN 可接收 IP 地址及字体分片请求，可能反映所用字符范围；完整文本不会作为请求内容发送。离线使用请选择系统字体。'
+          : 'The original project shipped six TTF files, several of them commercial. Web fonts are fetched from Fontsource packages on jsDelivr. The CDN can receive your IP address and font subset requests, which may reveal character ranges used. Your complete text is not submitted as a request payload. Choose a system font for offline rendering.'}
       </p>
       <table class="ti-map">
         <thead>
