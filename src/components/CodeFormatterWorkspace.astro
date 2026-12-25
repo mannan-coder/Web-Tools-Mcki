@@ -70,7 +70,7 @@ const sample = samples[tool.slug] ?? '';
         <div class="code-editor-gutter" aria-hidden="true"></div>
         <div class="code-editor-surface">
           <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
-          <textarea class="tool-input ed-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+          <textarea aria-label="Input text" class="tool-input ed-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
         </div>
       </div>
       <div class="wk-pane-foot"><span data-stat="bytes">0</span> {zh ? '字节' : 'bytes'}</div>
