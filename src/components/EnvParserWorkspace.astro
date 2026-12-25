@@ -110,3 +110,23 @@ import {compareSemver} from '../lib/semver-compare';
 const panel=document.querySelector<HTMLElement>('[data-version-compare]');
 if(panel){const a=panel.querySelector<HTMLInputElement>('[data-version-a]')!,b=panel.querySelector<HTMLInputElement>('[data-version-b]')!,result=panel.querySelector<HTMLElement>('[data-version-result]')!;panel.querySelector('[data-version-run]')?.addEventListener('click',()=>{try{const c=compareSemver(a.value.trim(),b.value.trim());result.textContent=c===0?'Equal precedence':c<0?'Version B has higher precedence':'Version A has higher precedence';}catch(e){result.textContent=e instanceof Error?e.message:String(e);}});}
 </script>
+
+<section class="wk version-compare" data-env-validation>
+ <div class="wk-bar"><strong>Environment File Validator</strong><button type="button" class="wk-btn wk-btn-active" data-env-check>Validate configuration</button></div>
+ <p>Inspect the .env input above for duplicate keys, invalid assignments, empty values and missing required keys. Supports single-line assignments only. Use sample values instead of real secrets.</p>
+ <label>Required variable names (optional, comma separated)<input data-env-required placeholder="APP_NAME, PORT, DATABASE_URL" /></label>
+ <pre data-env-report role="status" style="white-space:pre-wrap;overflow-wrap:anywhere">Ready.</pre>
+</section>
+<script>
+import {validateEnv} from '../lib/env-validation';
+const panel=document.querySelector<HTMLElement>('[data-env-validation]');
+if(panel){
+ const required=panel.querySelector<HTMLInputElement>('[data-env-required]')!;
+ const report=panel.querySelector<HTMLElement>('[data-env-report]')!;
+ panel.querySelector('[data-env-check]')?.addEventListener('click',()=>{try{
+ const input=document.querySelector<HTMLTextAreaElement>('#ev-input');if(!input)throw Error('Input unavailable');
+ const result=validateEnv(input.value,required.value);
+ report.textContent=result.count+' unique variables. '+result.issues.length+' review findings.\n'+result.issues.map(i=>(i.line?'Line '+i.line+': ':'')+i.message).join('\n');
+ }catch(e){report.textContent=e instanceof Error?e.message:String(e);}});
+}
+</script>
