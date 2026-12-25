@@ -32,7 +32,7 @@ const modelIds = Object.keys(tokenModels);
         <button class="text-button" type="button" data-sample>{zh ? '填入示例' : 'Sample'}</button>
         <button class="text-button" type="button" data-clear>{zh ? '清空' : 'Clear'}</button>
       </div>
-      <textarea class="token-input" data-input spellcheck="false" placeholder={zh ? '把要发给模型的提示词粘贴到这里…' : 'Paste the prompt you plan to send…'}></textarea>
+      <textarea aria-label={zh ? "待统计文本" : "Text to count tokens"} class="token-input" data-input spellcheck="false" placeholder={zh ? '把要发给模型的提示词粘贴到这里…' : 'Paste the prompt you plan to send…'}></textarea>
       <div class="token-stats" data-stats></div>
     </div>
 
