@@ -371,7 +371,7 @@ export const tools: Tool[] = [
     slug: 'web-calculator', category: 'calculator', icon: 'calculator',
     title: { en: 'Web Calculator', zh: '网页计算器' },
     description: {
-      en: 'A four-function calculator with parentheses, percentages, memory keys, a running history and full keyboard support.',
+      en: "Perform everyday arithmetic with parentheses, percentages, memory controls and calculation history.",
       zh: '四则运算计算器，支持括号、百分号、记忆键、计算历史与键盘输入，边输入边出结果。'
     },
     keywords: ['calculator', 'web calculator', 'online calculator', 'arithmetic', '网页计算器', '在线计算器', '计算器', '四则运算']
@@ -379,20 +379,20 @@ export const tools: Tool[] = [
   {
     slug: 'date-calculator', category: 'calculator', icon: 'calendar-days',
     title: { en: 'Date Difference Calculator', zh: '日期差计算器' },
-    description: { en: 'Count the days, weeks and months between two dates.', zh: '计算两个日期之间相差的天数、周数与月数。' },
+    description: { en: "Calculate the interval between two calendar dates in days, weeks and months for planning and deadlines.", zh: '计算两个日期之间相差的天数、周数与月数。' },
     keywords: ['date difference', 'days between dates', 'date calculator']
   },
   {
     slug: 'age-calculator', category: 'calculator', icon: 'cake',
     title: { en: 'Age Calculator', zh: '年龄计算器' },
-    description: { en: 'Work out an exact age, plus total days, star sign and a birthday countdown.', zh: '精确计算周岁，并给出总天数、星座与生日倒计时。' },
+    description: { en: "Calculate age from a birth date and reference date, including total days and the next birthday countdown.", zh: '精确计算周岁，并给出总天数、星座与生日倒计时。' },
     keywords: ['age calculator', 'how old am i', 'birthday countdown', 'age in days', '年龄计算器', '周岁计算']
   },
   {
     slug: 'holiday-schedule', category: 'calculator', icon: 'party-popper',
     title: { en: 'China Public Holiday Schedule', zh: '放假安排' },
     description: {
-      en: 'China’s statutory holidays by year, with make-up work days, a full-year calendar and a countdown to the next break.',
+      en: "Browse China public holiday schedules and make-up workdays by year; confirm dates against official announcements.",
       zh: '按年查看中国法定节假日与调休上班日，附全年日历与下一个假期的倒计时。'
     },
     keywords: ['holiday schedule', 'china public holidays', 'make-up work day', '放假安排', '法定节假日', '调休', '节假日日历', '下一个假期']
@@ -424,14 +424,14 @@ export const tools: Tool[] = [
   {
     slug: 'roman-numeral', category: 'calculator', icon: 'landmark',
     title: { en: 'Roman Numeral Converter', zh: '罗马数字转换器' },
-    description: { en: 'Convert integers to Roman numerals and back.', zh: '在整数和罗马数字之间转换。' },
+    description: { en: "Convert integers to Roman numeral notation or interpret Roman numerals as ordinary numbers.", zh: '在整数和罗马数字之间转换。' },
     keywords: ['roman numeral converter', 'roman numbers', 'integer roman']
   },
   {
     slug: 'unit-converter', category: 'calculator', icon: 'ruler',
     title: { en: 'Unit Converter', zh: '单位转换器' },
     description: {
-      en: 'Length, weight, area, volume, temperature, speed, data storage and time — eight unit families in one page.',
+      en: "Convert length, weight, area, volume, temperature, speed, data storage and time units.",
       zh: '长度、重量、面积、体积、温度、速度、数据存储与时间，共 8 类单位在同一页面换算。'
     },
     keywords: [
@@ -462,20 +462,20 @@ export const tools: Tool[] = [
   {
     slug: 'hash-generator', category: 'calculator', icon: 'hash',
     title: { en: 'Hash Generator', zh: '哈希生成器' },
-    description: { en: 'Create MD5, SHA-1, SHA-256, and SHA-512 hashes locally.', zh: '本地生成 MD5、SHA-1、SHA-256 和 SHA-512 哈希。' },
+    description: { en: "Generate MD5, SHA-1, SHA-256 or SHA-512 digests for comparison; do not use fast hashes to store passwords.", zh: '本地生成 MD5、SHA-1、SHA-256 和 SHA-512 哈希。' },
     keywords: ['md5', 'sha256', 'sha512', 'hash generator']
   },
   {
     slug: 'password-strength', category: 'calculator', icon: 'shield-check',
     title: { en: 'Password Strength Checker', zh: '密码强度检测器' },
-    description: { en: 'Check password strength locally without sending it away.', zh: '在本地检查密码强度，不会上传密码。' },
+    description: { en: "Estimate password strength and inspect weaknesses; a strength estimate does not guarantee account security.", zh: '在本地检查密码强度，不会上传密码。' },
     keywords: ['password strength', 'password checker', 'password security']
   },
   {
     slug: 'coordinate-converter', category: 'calculator', icon: 'map-pin',
     title: { en: 'Map Coordinate Converter', zh: '地图坐标系转换' },
     description: {
-      en: 'Convert between WGS84, GCJ-02 (Mars coordinates) and BD-09, with the offset distance shown for each.',
+      en: "Convert geographic coordinates between supported notation formats for mapping and location data.",
       zh: '在 WGS84、GCJ-02（火星坐标）与 BD-09 之间互转，并显示各自相对输入的偏移距离。'
     },
     keywords: ['coordinate converter', 'wgs84 to gcj02', 'gcj02 to wgs84', 'bd09 converter', '火星坐标', '坐标系转换', '经纬度转换', '百度坐标']
@@ -483,49 +483,49 @@ export const tools: Tool[] = [
   {
     slug: 'number-base', category: 'calculator', icon: 'arrow-right-left',
     title: { en: 'Number Base Converter', zh: '进制转换器' },
-    description: { en: 'Convert numbers between binary, octal, decimal, hex, Base32/36/58/62.', zh: '在二进制、八进制、十进制、十六进制以及 32/36/58/62 进制之间转换。' },
+    description: { en: "Convert numbers between binary, octal, decimal, hexadecimal and other supported number bases.", zh: '在二进制、八进制、十进制、十六进制以及 32/36/58/62 进制之间转换。' },
     keywords: ['base converter', 'binary decimal hex', 'number base', 'base58', 'base62', '进制转换']
   },
   {
     slug: 'color-converter', category: 'calculator', icon: 'palette',
     title: { en: 'Color Converter', zh: '颜色转换器' },
-    description: { en: 'Convert any colour between HEX, RGB, HSL, HSV, CMYK and platform constants.', zh: '在 HEX、RGB、HSL、HSV、CMYK 与各平台常量之间转换任意颜色。' },
+    description: { en: "Translate color values between HEX, RGB, HSL, HSV and CMYK for design and development.", zh: '在 HEX、RGB、HSL、HSV、CMYK 与各平台常量之间转换任意颜色。' },
     keywords: ['color converter', 'hex to rgb', 'rgb to hex', 'hsl converter', 'color name', '颜色转换']
   },
   {
     slug: 'code-beautifier', category: 'developer', icon: 'sparkles',
     title: { en: 'Code Beautifier', zh: '代码美化工具' },
-    description: { en: 'Format JavaScript, CSS, HTML, JSON, and Markdown locally.', zh: '在本地格式化 JavaScript、CSS、HTML、JSON 和 Markdown。' },
+    description: { en: "Format JavaScript, CSS, HTML, JSON or Markdown to make source code easier to read and review.", zh: '在本地格式化 JavaScript、CSS、HTML、JSON 和 Markdown。' },
     keywords: ['code beautifier', 'code formatter', 'javascript formatter', 'css formatter']
   },
   {
     slug: 'code-minifier', category: 'developer', icon: 'shrink',
     title: { en: 'Code Minifier', zh: '代码压缩工具' },
-    description: { en: 'Minify JavaScript or CSS locally in your browser.', zh: '在浏览器中本地压缩 JavaScript 或 CSS。' },
+    description: { en: "Minify JavaScript or CSS to reduce source size before testing the resulting code.", zh: '在浏览器中本地压缩 JavaScript 或 CSS。' },
     keywords: ['code minifier', 'javascript minifier', 'css minifier']
   },
   {
     slug: 'sql-formatter', category: 'developer', icon: 'database',
     title: { en: 'SQL Formatter', zh: 'SQL 格式化工具' },
-    description: { en: 'Format common SQL clauses for easier reading.', zh: '格式化常见 SQL 子句，方便阅读。' },
+    description: { en: "Format common SQL clauses for readability without executing queries or connecting to a database.", zh: '格式化常见 SQL 子句，方便阅读。' },
     keywords: ['sql formatter', 'sql beautifier', 'format sql']
   },
   {
     slug: 'http-status', category: 'developer', icon: 'globe',
     title: { en: 'HTTP Status Codes', zh: 'HTTP 状态码大全' },
-    description: { en: 'Browse every HTTP status code with meanings and common causes.', zh: '按分类浏览全部 HTTP 状态码，含含义与常见原因。' },
+    description: { en: "Look up HTTP response status codes and common meanings when troubleshooting websites and APIs.", zh: '按分类浏览全部 HTTP 状态码，含含义与常见原因。' },
     keywords: ['http status codes', 'http status code list', '404 500 502', 'http response codes', '状态码大全']
   },
   {
     slug: 'mime-type', category: 'developer', icon: 'file-type',
     title: { en: 'MIME Type Lookup', zh: 'MIME 类型查询' },
-    description: { en: 'Look up a MIME type by extension, and browse the full grouped reference.', zh: '按扩展名查询 MIME 类型，并浏览完整分类对照表。' },
+    description: { en: "Find media types by file extension to help configure HTTP Content-Type headers.", zh: '按扩展名查询 MIME 类型，并浏览完整分类对照表。' },
     keywords: ['mime type', 'content type', 'file extension mime', 'mime types list', 'MIME 类型对照表']
   },
   {
     slug: 'ipv4-converter', category: 'developer', icon: 'ethernet-port',
     title: { en: 'IPv4 Address Converter', zh: 'IPv4 地址转换器' },
-    description: { en: 'Convert an IPv4 address to decimal, binary, and hexadecimal.', zh: '将 IPv4 地址转换为十进制、二进制和十六进制。' },
+    description: { en: "Convert IPv4 addresses into decimal, binary or hexadecimal representations for networking exercises.", zh: '将 IPv4 地址转换为十进制、二进制和十六进制。' },
     keywords: ['ipv4 converter', 'ip address converter', 'ipv4 binary']
   },
   {
@@ -552,37 +552,37 @@ export const tools: Tool[] = [
   {
     slug: 'chmod-calculator', category: 'developer', icon: 'lock',
     title: { en: 'Chmod Permission Converter', zh: 'Chmod 权限转换器' },
-    description: { en: 'Explain octal Unix file permissions such as 755.', zh: '解析 755 等八进制 Unix 文件权限。' },
+    description: { en: "Interpret octal Unix permissions and understand owner, group and other access bits.", zh: '解析 755 等八进制 Unix 文件权限。' },
     keywords: ['chmod calculator', 'chmod 755', 'unix permissions']
   },
   {
     slug: 'crontab', category: 'developer', icon: 'calendar-clock',
     title: { en: 'Crontab Expression Tool', zh: 'Crontab 表达式工具' },
-    description: { en: 'Explain Linux, Spring and Quartz cron expressions and show the next run times.', zh: '解析 Linux、Spring、Quartz 的 Crontab 表达式，并计算接下来的执行时间。' },
+    description: { en: "Interpret Linux, Spring or Quartz cron expressions and preview upcoming scheduled run times.", zh: '解析 Linux、Spring、Quartz 的 Crontab 表达式，并计算接下来的执行时间。' },
     keywords: ['crontab', 'cron expression', 'cron parser', 'cron 表达式', '执行时间计算']
   },
   {
     slug: 'gitignore-generator', category: 'developer', icon: 'git-branch',
     title: { en: '.gitignore Generator', zh: '.gitignore 生成器' },
-    description: { en: 'Pick your stack from grouped dropdowns and get a merged .gitignore, then download it as a file.', zh: '从分组下拉框挑选技术栈，自动合并生成 .gitignore 并可下载文件。' },
+    description: { en: "Combine ignore templates for selected development stacks and download a .gitignore file.", zh: '从分组下拉框挑选技术栈，自动合并生成 .gitignore 并可下载文件。' },
     keywords: ['gitignore generator', 'git ignore file', 'gitignore template', 'node gitignore', 'python gitignore', 'gitignore 生成器']
   },
   {
     slug: 'env-parser', category: 'developer', icon: 'settings-2',
     title: { en: '.env Parser & Formatter', zh: '.env 解析与格式化' },
-    description: { en: 'Parse, sort and convert .env files to JSON or shell exports.', zh: '解析、排序 .env 文件，并导出为 JSON 或 shell export。' },
+    description: { en: "Parse and sort sample environment variables or convert them to JSON and shell exports. Avoid real secrets.", zh: '解析、排序 .env 文件，并导出为 JSON 或 shell export。' },
     keywords: ['env parser', 'dotenv', 'env to json']
   },
   {
     slug: 'regex-tester', category: 'developer', icon: 'regex',
     title: { en: 'Regular Expression Tester', zh: '正则表达式测试器' },
-    description: { en: 'Test a regular expression and view all matches locally.', zh: '在本地测试正则表达式并查看全部匹配结果。' },
+    description: { en: "Test regular expressions against sample text and inspect matches before using patterns in code.", zh: '在本地测试正则表达式并查看全部匹配结果。' },
     keywords: ['regex tester', 'regular expression', 'regexp tester']
   },
   {
     slug: 'mermaid-editor', category: 'developer', icon: 'git-branch',
     title: { en: 'Mermaid Editor', zh: 'Mermaid 编辑器' },
-    description: { en: 'Write Mermaid diagrams with a live preview, then export SVG or PNG.', zh: '边写边预览 Mermaid 图表，可导出 SVG 或 PNG。' },
+    description: { en: "Write Mermaid diagram syntax, preview the diagram and export it as SVG or PNG.", zh: '边写边预览 Mermaid 图表，可导出 SVG 或 PNG。' },
     keywords: ['mermaid editor', 'mermaid live editor', 'flowchart generator', 'sequence diagram online', 'mermaid 在线编辑']
   },
   {
@@ -594,43 +594,43 @@ export const tools: Tool[] = [
   {
     slug: 'uuid-generator', category: 'developer', icon: 'fingerprint',
     title: { en: 'UUID Generator', zh: 'UUID 生成器' },
-    description: { en: 'Generate locally random UUID v4 identifiers.', zh: '在本地生成随机 UUID v4 标识符。' },
+    description: { en: "Generate random version 4 UUIDs for identifiers and sample application records.", zh: '在本地生成随机 UUID v4 标识符。' },
     keywords: ['uuid generator', 'guid generator', 'uuid v4']
   },
   {
     slug: 'ulid-generator', category: 'developer', icon: 'ticket',
     title: { en: 'ULID Generator', zh: 'ULID 生成器' },
-    description: { en: 'Generate sortable, random ULID identifiers locally.', zh: '在本地生成可排序的随机 ULID 标识符。' },
+    description: { en: "Generate sortable ULIDs for identifiers that include a time component.", zh: '在本地生成可排序的随机 ULID 标识符。' },
     keywords: ['ulid generator', 'sortable id', 'ulid']
   },
   {
     slug: 'mac-address-generator', category: 'developer', icon: 'network',
     title: { en: 'MAC Address Generator', zh: 'MAC 地址生成器' },
-    description: { en: 'Generate a random locally administered MAC address.', zh: '生成随机的本地管理 MAC 地址。' },
+    description: { en: "Generate locally administered MAC address examples for network testing and documentation.", zh: '生成随机的本地管理 MAC 地址。' },
     keywords: ['mac address generator', 'random mac', 'mac generator']
   },
   {
     slug: 'aes-encrypt', category: 'developer', icon: 'lock',
     title: { en: 'AES Encrypt & Decrypt', zh: 'AES 加解密' },
-    description: { en: 'Encrypt and decrypt text with AES-GCM using a passphrase.', zh: '使用口令通过 AES-GCM 加解密文本。' },
+    description: { en: "Encrypt or decrypt text using passphrase-based AES-GCM; retain the passphrase needed for recovery.", zh: '使用口令通过 AES-GCM 加解密文本。' },
     keywords: ['aes encrypt', 'aes decrypt', 'aes gcm']
   },
   {
     slug: 'bcrypt', category: 'developer', icon: 'shield-check',
     title: { en: 'bcrypt Hash & Verify', zh: 'bcrypt 哈希与校验' },
-    description: { en: 'Hash a password with bcrypt and verify it afterwards.', zh: '使用 bcrypt 生成口令哈希并校验。' },
+    description: { en: "Generate bcrypt password hashes and check whether a sample password matches an existing hash.", zh: '使用 bcrypt 生成口令哈希并校验。' },
     keywords: ['bcrypt', 'password hash', 'bcrypt verify']
   },
   {
     slug: 'hmac-generator', category: 'developer', icon: 'shield',
     title: { en: 'HMAC-SHA256 Generator', zh: 'HMAC-SHA256 生成器' },
-    description: { en: 'Generate an HMAC-SHA256 signature locally from a secret and message.', zh: '使用密钥和消息在本地生成 HMAC-SHA256 签名。' },
+    description: { en: "Generate an HMAC-SHA256 authentication code from a sample message and secret key.", zh: '使用密钥和消息在本地生成 HMAC-SHA256 签名。' },
     keywords: ['hmac generator', 'hmac sha256', 'signature generator']
   },
   {
     slug: 'iso-week', category: 'developer', icon: 'calendar-days',
     title: { en: 'ISO Week Number', zh: 'ISO 周数查询' },
-    description: { en: 'Find the ISO 8601 week number and weekday of any date.', zh: '查询任意日期对应的 ISO 8601 周数与星期。' },
+    description: { en: "Find the ISO week number and weekday for a calendar date, including year-boundary dates.", zh: '查询任意日期对应的 ISO 8601 周数与星期。' },
     keywords: ['iso week', 'week number', 'week of year']
   },
   {
@@ -660,7 +660,7 @@ export const tools: Tool[] = [
   {
     slug: 'barcode-generator', category: 'image', icon: 'barcode',
     title: { en: 'Barcode Generator', zh: '条码生成器' },
-    description: { en: 'Generate Code128, EAN and UPC barcodes as SVG.', zh: '生成 Code128、EAN、UPC 条码并导出 SVG。' },
+    description: { en: "Create Code128, EAN or UPC barcode graphics and export them as SVG for testing layouts.", zh: '生成 Code128、EAN、UPC 条码并导出 SVG。' },
     keywords: ['barcode generator', 'code128', 'ean barcode']
   },
   {
@@ -672,20 +672,20 @@ export const tools: Tool[] = [
   {
     slug: 'image-to-base64', category: 'image', icon: 'image',
     title: { en: 'Image to Base64 Converter', zh: '图片转 Base64 工具' },
-    description: { en: 'Convert an image into a Base64 data URI or a raw Base64 string.', zh: '把图片转换为 Base64 Data URI 或纯 Base64 字符串。' },
+    description: { en: "Convert image bytes into a Base64 string or data URI for embedding in compatible documents and code.", zh: '把图片转换为 Base64 Data URI 或纯 Base64 字符串。' },
     keywords: ['image to base64', 'base64 image', 'image converter']
   },
   {
     slug: 'svg-to-datauri', category: 'image', icon: 'image',
     title: { en: 'SVG to Data URI', zh: 'SVG 转 Data URI' },
-    description: { en: 'Turn inline SVG into a CSS-ready data URI.', zh: '把 SVG 转换为可直接嵌入 CSS 的 Data URI。' },
+    description: { en: "Convert SVG markup into a data URI suitable for embedding in CSS.", zh: '把 SVG 转换为可直接嵌入 CSS 的 Data URI。' },
     keywords: ['svg to data uri', 'svg background', 'inline svg']
   },
   {
     slug: 'svg-converter', category: 'image', icon: 'image-down',
     title: { en: 'SVG to PNG, JPG and ICO Converter', zh: 'SVG 转 PNG / JPG / ICO' },
     description: {
-      en: 'Rasterise an SVG into PNG, JPG, or one ICO that packs several sizes — all in the browser.',
+      en: "Rasterize SVG artwork into PNG, JPEG or multi-size ICO files for compatible applications.",
       zh: '把 SVG 转成 PNG、JPG，或打包多尺寸的 ICO 图标，全程在浏览器本地完成。'
     },
     keywords: ['svg to png', 'svg to jpg', 'svg to ico', 'svg converter', 'svg 转 png', 'svg 转 jpg', 'svg 转 ico', 'svg 转图片']
@@ -705,37 +705,37 @@ export const tools: Tool[] = [
   {
     slug: 'image-slicer', category: 'image', icon: 'layout-grid',
     title: { en: 'Image Slicer', zh: '九宫格切图' },
-    description: { en: 'Split an image into an even grid of tiles for grid posts and banners.', zh: '把一张图片等分成九宫格或任意行列，用于拼图发帖与长条切图。' },
+    description: { en: "Divide an image into a grid of tiles for banners, layouts and social media posts.", zh: '把一张图片等分成九宫格或任意行列，用于拼图发帖与长条切图。' },
     keywords: ['image slicer', 'grid post', 'instagram grid', '九宫格切图']
   },
   {
     slug: 'image-inspector', category: 'image', icon: 'info',
     title: { en: 'Image Metadata Viewer', zh: '图片信息查看' },
-    description: { en: 'Read EXIF, PNG text chunks and AI generation parameters without uploading.', zh: '读取图片的 EXIF、PNG 文本块与 AI 生成参数，全部在本地解析。' },
+    description: { en: "Inspect available EXIF metadata, PNG text chunks and embedded generation parameters in image files.", zh: '读取图片的 EXIF、PNG 文本块与 AI 生成参数，全部在本地解析。' },
     keywords: ['exif viewer', 'image metadata', 'sd prompt extractor', 'png text chunks']
   },
   {
     slug: 'image-watermark', category: 'image', icon: 'droplet',
     title: { en: 'Image Watermark', zh: '图片加水印' },
-    description: { en: 'Add a text or image watermark with position, opacity and rotation.', zh: '为图片添加文字或图片水印，可设置位置、透明度与旋转。' },
+    description: { en: "Overlay text or image watermarks with adjustable position, opacity and rotation.", zh: '为图片添加文字或图片水印，可设置位置、透明度与旋转。' },
     keywords: ['watermark image', 'add watermark', 'text watermark']
   },
   {
     slug: 'watermark-remover', category: 'image', icon: 'eraser',
     title: { en: 'Watermark Remover', zh: '图片去水印' },
-    description: { en: 'Brush over a watermark and fill it in from the surrounding pixels, entirely in the browser.', zh: '涂抹水印区域，用周围像素自动填补修复，全程在浏览器本地完成。' },
+    description: { en: "Retouch selected image regions using surrounding pixels on images you own or have permission to edit.", zh: '涂抹水印区域，用周围像素自动填补修复，全程在浏览器本地完成。' },
     keywords: ['remove watermark', 'watermark remover', 'inpaint online', '去水印', '图片去水印']
   },
   {
     slug: 'app-icon', category: 'image', icon: 'smartphone',
     title: { en: 'App Icon Generator', zh: 'App Icon 制作' },
-    description: { en: 'Generate the full iOS, Android and PWA icon set plus a manifest from one image.', zh: '从一张图片生成 iOS、Android、PWA 全套图标与 manifest 文件。' },
+    description: { en: "Generate icon assets for iOS, Android and progressive web apps from a source image.", zh: '从一张图片生成 iOS、Android、PWA 全套图标与 manifest 文件。' },
     keywords: ['app icon generator', 'ios icon', 'android mipmap', 'pwa icons']
   },
   {
     slug: 'favicon-generator', category: 'image', icon: 'star',
     title: { en: 'Favicon Generator', zh: 'Favicon 在线制作' },
-    description: { en: 'Generate favicon.ico, a PNG size set and the HTML tags from one image.', zh: '从一张图片生成 favicon.ico、多尺寸 PNG 与 HTML 标签。' },
+    description: { en: "Create ICO and PNG website icons with corresponding HTML markup from a source image.", zh: '从一张图片生成 favicon.ico、多尺寸 PNG 与 HTML 标签。' },
     keywords: ['favicon generator', 'ico generator', 'site icon']
   },
   {
@@ -754,7 +754,7 @@ export const tools: Tool[] = [
     slug: 'text-to-image', category: 'image', icon: 'type',
     title: { en: 'Text to Image', zh: '字图生成器' },
     description: {
-      en: 'Render text into a PNG, JPEG or WebP image with seven CJK webfonts, gradients, outlines and preset canvas sizes.',
+      en: "Render text as PNG, JPEG or WebP with configurable typography, backgrounds and canvas dimensions.",
       zh: '把文字渲染成 PNG / JPEG / WebP 图片，可选 7 种在线中文字体、渐变背景、空心描边与画布尺寸预设。'
     },
     keywords: ['text to image', 'font to image', 'font2image', '字图', '文字转图片', '文字生成图片', '字体图片']
@@ -763,7 +763,7 @@ export const tools: Tool[] = [
     slug: 'gif-maker', category: 'image', icon: 'film',
     title: { en: 'GIF Maker', zh: 'GIF 制作' },
     description: {
-      en: 'Turn several images into an animated GIF with per-frame timing, canvas size, fit mode and palette control.',
+      en: "Combine images into an animated GIF with adjustable frame timing, canvas size and palette settings.",
       zh: '把多张图片合成动图 GIF，可控制每帧时长、画布尺寸、适应方式与调色板。'
     },
     keywords: ['gif maker', 'images to gif', 'animated gif', 'gif 制作', '图片转 gif', '动图制作', 'gif 合成']
@@ -772,7 +772,7 @@ export const tools: Tool[] = [
     slug: 'cutout', category: 'image', icon: 'scissors',
     title: { en: 'Portrait Cutout', zh: '一键抠图' },
     description: {
-      en: 'Remove the background from a portrait photo in the browser, with adjustable edge threshold, feather and background colour.',
+      en: "Remove portrait backgrounds and adjust edge feathering, threshold and replacement background color.",
       zh: '在浏览器里一键抠出人像并去掉背景，可调边缘阈值、羽化与背景色。'
     },
     keywords: ['background remover', 'portrait cutout', 'remove background', '一键抠图', '人像抠图', '去背景', '透明背景']
@@ -781,7 +781,7 @@ export const tools: Tool[] = [
     slug: 'pdf-merge', category: 'pdf', icon: 'combine',
     title: { en: 'Merge PDF', zh: '合并 PDF' },
     description: {
-      en: 'Combine several PDF files into one, in the order you arrange them, entirely in the browser.',
+      en: "Combine PDF documents in a chosen order and download a single assembled file.",
       zh: '把多个 PDF 按你排定的顺序合并成一个文件，全程在浏览器内完成。'
     },
     keywords: ['merge pdf', 'combine pdf', 'join pdf', 'pdf 合并', '合并 pdf', 'pdf 拼接']
@@ -790,7 +790,7 @@ export const tools: Tool[] = [
     slug: 'pdf-split', category: 'pdf', icon: 'scissors',
     title: { en: 'Split PDF', zh: '拆分 PDF' },
     description: {
-      en: 'Split a PDF by page ranges, every N pages, or one file per page — and extract just the pages you need.',
+      en: "Split a PDF by page ranges or intervals, or extract selected pages into separate files.",
       zh: '按页码范围、每 N 页或每页一个文件拆分 PDF，也可以只提取需要的页面。'
     },
     keywords: ['split pdf', 'extract pdf pages', 'pdf splitter', 'pdf 拆分', '拆分 pdf', '提取页面', 'pdf 分页']
@@ -799,7 +799,7 @@ export const tools: Tool[] = [
     slug: 'pdf-organize', category: 'pdf', icon: 'layout-grid',
     title: { en: 'Organize PDF Pages', zh: '整理 PDF 页面' },
     description: {
-      en: 'Reorder, rotate, duplicate or delete pages with a visual page grid, then save the result.',
+      en: "Reorder, rotate, duplicate or delete PDF pages using a visual page grid before saving a new file.",
       zh: '用可视化缩略图网格重新排序、旋转、复制或删除页面，再保存为新文件。'
     },
     keywords: ['organize pdf', 'reorder pdf pages', 'delete pdf pages', 'rotate pdf', 'pdf 整理', 'pdf 页面排序', '删除页面', '旋转页面']
@@ -808,7 +808,7 @@ export const tools: Tool[] = [
     slug: 'pdf-page-number', category: 'pdf', icon: 'file-digit',
     title: { en: 'Add Page Numbers to PDF', zh: 'PDF 添加页码' },
     description: {
-      en: 'Stamp page numbers in nine positions with a choice of formats, starting number, size and margin.',
+      en: "Add PDF page numbers with configurable placement, numbering format, starting value and margins.",
       zh: '在九个位置之一插入页码，可选编号格式、起始页码、字号与边距。'
     },
     keywords: ['add page numbers to pdf', 'pdf page number', 'number pdf pages', 'pdf 页码', '添加页码', 'pdf 编号']
@@ -817,7 +817,7 @@ export const tools: Tool[] = [
     slug: 'pdf-watermark', category: 'pdf', icon: 'stamp',
     title: { en: 'Add Watermark to PDF', zh: 'PDF 添加水印' },
     description: {
-      en: 'Stamp a text or image watermark with adjustable opacity, rotation, size, colour and tiling.',
+      en: "Overlay text or image watermarks on PDF pages with adjustable opacity, rotation and placement.",
       zh: '给 PDF 加文字或图片水印，可调透明度、旋转角度、字号、颜色与平铺方式。'
     },
     keywords: ['pdf watermark', 'add watermark to pdf', 'stamp pdf', 'pdf 水印', '添加水印', 'pdf 盖章']
@@ -826,7 +826,7 @@ export const tools: Tool[] = [
     slug: 'pdf-from-images', category: 'pdf', icon: 'image-plus',
     title: { en: 'Images to PDF', zh: '图片转 PDF' },
     description: {
-      en: 'Turn JPG and PNG images into one PDF, with page size, orientation, margin and fit controls.',
+      en: "Combine JPEG and PNG images into a PDF with page size, orientation, margin and fit settings.",
       zh: '把 JPG、PNG 图片合成一个 PDF，可设置纸张尺寸、方向、边距与适应方式。'
     },
     keywords: ['jpg to pdf', 'images to pdf', 'png to pdf', '图片转 pdf', '图片合并 pdf', 'jpg 转 pdf']
@@ -835,7 +835,7 @@ export const tools: Tool[] = [
     slug: 'pdf-to-images', category: 'pdf', icon: 'image-down',
     title: { en: 'PDF to Images', zh: 'PDF 转图片' },
     description: {
-      en: 'Render every PDF page to PNG or JPEG at a chosen resolution and download them one by one.',
+      en: "Render PDF pages as PNG or JPEG images at a selected resolution for individual download.",
       zh: '把 PDF 每一页渲染成 PNG 或 JPEG，可指定分辨率并逐张下载。'
     },
     keywords: ['pdf to jpg', 'pdf to png', 'pdf to image', 'pdf 转图片', 'pdf 转 jpg', 'pdf 转 png', 'pdf 截图']
@@ -853,7 +853,7 @@ export const tools: Tool[] = [
     slug: 'pdf-info', category: 'pdf', icon: 'file-search',
     title: { en: 'PDF Inspector', zh: 'PDF 信息查看' },
     description: {
-      en: 'Inspect a PDF: page count, per-page sizes and orientation, metadata, and whether it is encrypted.',
+      en: "Inspect PDF page count, page dimensions, orientation and available metadata; encrypted files may be unsupported.",
       zh: '查看 PDF 的页数、每页尺寸与方向、元数据，以及文件是否加密。'
     },
     keywords: ['pdf info', 'pdf metadata', 'pdf page size', 'pdf 信息', 'pdf 元数据', 'pdf 页数', 'pdf 尺寸']
