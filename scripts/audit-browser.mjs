@@ -21,6 +21,29 @@ try {
    finally{page.off('pageerror',onError);}
    results.push({path,viewport:viewport.width,errors});
   }
+  const errors=[];
+  try {
+   await page.goto(base+'/text-workspace/',{waitUntil:'networkidle'});
+   const input=page.locator('#workspace-text');
+   const apply=page.locator('#workspace-apply');
+   const op=page.locator('#workspace-operation');
+   const check=async(value,operation,expected)=>{
+    await input.fill(value);
+    await op.selectOption(operation);
+    await apply.click();
+    if(await input.inputValue()!==expected)errors.push('Incorrect '+operation+' output');
+   };
+   await check('  Alpha  \n Beta ','trim','Alpha\nBeta');
+   await check('a\na\nb','unique','a\nb');
+   await check('{"a":1}','json','{\n  "a": 1\n}');
+   await page.locator('#workspace-undo').click();
+   if(await input.inputValue()!=='{"a":1}')errors.push('Undo failed');
+   await check('a b','url','a%20b');
+   await check('hello','base64','aGVsbG8=');
+   await check('{bad','json','{bad');
+   if(!(await page.locator('#workspace-status').innerText()).includes('Could not process'))errors.push('Invalid JSON feedback missing');
+  }catch(e){errors.push(String(e));}
+  results.push({path:'/text-workspace/ functional checks',viewport:viewport.width,errors});
   await page.close();
  }
 }finally{await browser.close();mkdirSync('release-report',{recursive:true});writeFileSync('release-report/browser.json',JSON.stringify(results,null,2));}
