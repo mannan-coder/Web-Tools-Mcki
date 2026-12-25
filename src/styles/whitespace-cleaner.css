@@ -20,3 +20,15 @@
   .wc-grid { grid-template-columns: 1fr; height: auto; }
   .wc-input { min-height: 13rem; white-space: pre-wrap; }
 }
+
+/* Keep long native mode labels from imposing their intrinsic width on mobile. */
+.wc .wk-bar, .wc .wk-actions, .wc .wk-field { min-width: 0; max-width: 100%; }
+.wc select { min-width: 0; max-width: 100%; box-sizing: border-box; }
+@media (max-width: 600px) {
+  .wc .wk-bar, .wc .wk-actions { flex-wrap: wrap; }
+  .wc .wk-field { display: flex; flex-wrap: wrap; flex: 1 1 100%; width: 100%; }
+  .wc .cleaner-mode { width: 100%; flex: 1 1 100%; }
+  .wc [data-example-panel] select { width: 100%; }
+  .wc .wk-grid { grid-template-columns: minmax(0, 1fr); }
+  .wc .wk-pane { min-width: 0; }
+}
