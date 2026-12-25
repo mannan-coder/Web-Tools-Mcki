@@ -283,6 +283,10 @@ export const articles = [
       [
         "Clean text carefully",
         "Remove unwanted spaces only when they are not meaningful. Indentation in code and line breaks in addresses may need to remain intact. Compare the cleaned copy with the original before replacing it."
+      ],
+      [
+        "Choose the correct length metric",
+        "The emoji 😀 is one Unicode code point, two UTF-16 code units and four UTF-8 bytes. A family emoji can contain several code points while appearing as one grapheme. A database byte limit, JavaScript string length and visible character limit therefore need different checks. Use the metric specified by the destination system."
       ]
     ],
     "tools": [
@@ -314,6 +318,10 @@ export const articles = [
       [
         "Test the production engine",
         "A browser tester is useful for JavaScript patterns, but other regex engines differ. Avoid patterns with excessive backtracking on untrusted input and enforce input size and execution limits where possible."
+      ],
+      [
+        "Build a small test matrix",
+        "For a pattern intended to match exactly four ASCII digits, try ^[0-9]{4}$ with 0123, 123, 12345, and 12a3. Only the first should match in a single-line input. Test trailing newlines separately because end-anchor behavior differs across engines. Record the engine and flags used in production."
       ]
     ],
     "tools": [
@@ -343,6 +351,10 @@ export const articles = [
       [
         "Verify the delivered asset",
         "Inspect file dimensions, size and transparency. Test the actual page on a narrow screen and retain the original separately. A 200 KB image is not necessarily faster than a smaller image if its decoding cost or delivery path differs."
+      ],
+      [
+        "Compare a realistic image budget",
+        "Suppose a page has six thumbnails of 200 KB each. Together they transfer about 1.2 MB before scripts and fonts. Reducing each to 60 KB saves about 840 KB. Compare visual quality at the actual display dimensions and use responsive image sources rather than serving a large desktop image to every device."
       ]
     ],
     "tools": [
@@ -374,6 +386,10 @@ export const articles = [
       [
         "Protect request data",
         "Remove credentials and private query values from diagnostic examples. URL encoding changes representation, not confidentiality. Never publish a live authorization header."
+      ],
+      [
+        "Inspect the query before decoding",
+        "In https://example.com/search?q=a%2Bb&tag=x&tag=y, the query contains a literal plus in q and two tag values. A parser that converts repeated keys to a single value loses information. Decode each component once, not the entire URL before splitting it. Never paste signed URLs or credentials into public debugging tools."
       ]
     ],
     "tools": [
@@ -406,6 +422,10 @@ export const articles = [
       [
         "Check sensitive information",
         "A visible rectangle or watermark does not necessarily remove underlying text. Use a dedicated redaction workflow for confidential material and verify the result. Editing may invalidate digital signatures."
+      ],
+      [
+        "Use a reproducible page checklist",
+        "For a fictional five-page document, extract pages 2 and 4 and verify that the result contains exactly two pages in that order. Check the visible page labels separately from physical page numbers. Search for a known phrase, inspect orientation and open the exported file in a second viewer before submitting it."
       ]
     ],
     "tools": [
@@ -469,6 +489,10 @@ export const articles = [
       [
         "Verify the destination",
         "Test a heading such as Quarterly Report in the slug generator, check for collisions, and keep existing published URLs stable. Open résumé exports in a separate viewer to inspect page breaks."
+      ],
+      [
+        "Decide what counts as a duplicate",
+        "Consider three lines: Alice, alice, and Alice followed by a space. Exact deduplication treats them as different. Trimming first removes the trailing-space distinction, while lowercasing also merges the first two. Choose the sequence deliberately; case may be meaningful in identifiers, filenames and source code."
       ]
     ],
     "tools": [
@@ -499,6 +523,10 @@ export const articles = [
       [
         "Check round trips",
         "Decode the output and compare with the original sample. Pronunciation conversion may require linguistic context; repeating-key XOR is not appropriate for protecting confidential data."
+      ],
+      [
+        "Compare bytes with visible text",
+        "The character é can be represented by U+00E9 or by e followed by U+0301. These may look identical but have different code point sequences and UTF-8 bytes. Compare them in an encoding inspector. Normalize only when the receiving system expects it; changing bytes can invalidate a signature or checksum."
       ]
     ],
     "tools": [
@@ -639,6 +667,10 @@ export const articles = [
       [
         "Document and measure",
         "Render architecture diagrams using the target Mermaid version. Token counts depend on the tokenizer; use the model-specific count when estimating input limits."
+      ],
+      [
+        "Make a release fixture",
+        "Keep a fictional JSON response, a sample environment file without secrets and a representative URL. Record the expected output for each transformation. Run these fixtures before and after dependency upgrades. A successful formatter output is not a substitute for application integration tests or authorization checks."
       ]
     ],
     "tools": [
