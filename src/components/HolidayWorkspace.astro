@@ -17,8 +17,8 @@ const initialYear = availableYears.includes(currentYear) ? currentYear : availab
   <div class="holiday-notice">
     <span aria-hidden="true">⌁</span>
     {zh
-      ? '放假安排来自 holiday-cn 项目（每日自动抓取国务院公告），需要联网读取；你的查询不会带上任何个人信息。站内其它工具仍然只在浏览器本地运行。'
-      : 'Holiday data comes from the holiday-cn project, which scrapes the State Council’s announcements daily. That one request needs the network; nothing about you is sent. Every other tool here still runs locally.'}
+      ? '放假安排来自 holiday-cn 项目，通过 jsDelivr 获取所选年份的数据。请求不包含表单中的个人信息，但 CDN 可接收 IP 地址等网络信息。'
+      : 'Holiday data comes from holiday-cn via jsDelivr. The request contains the selected year, not personal form input. The CDN can receive your IP address and ordinary network metadata. Verify important dates against official announcements.'}
   </div>
 
   <div class="holiday-bar">
