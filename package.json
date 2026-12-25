@@ -83,7 +83,8 @@
     "deploy:worker": "wrangler deploy --config ./wrangler.toml",
     "verify:productivity": "node --experimental-strip-types scripts/verify-productivity.mjs",
     "verify:csv": "node --experimental-strip-types scripts/verify-csv.mjs",
-    "audit:seo": "node --experimental-strip-types scripts/audit-built-seo.mjs"
+    "audit:seo": "node --experimental-strip-types scripts/audit-built-seo.mjs",
+    "audit:assets": "node scripts/audit-assets.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.0",
