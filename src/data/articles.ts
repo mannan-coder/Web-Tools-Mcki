@@ -1,39 +1,1094 @@
 export const articles = [
- {slug:'debug-json',title:'Debug JSON without exposing production data',category:'Development',intro:'A repeatable workflow for diagnosing malformed API payloads.',sections:[['Start with a minimal sample','Replace customer names, tokens and identifiers with fictional values. Preserve the nesting and data types that reproduce the error. Format the sample and fix syntax before investigating application behavior.'],['Separate syntax from structure','Valid JSON can still violate an API contract. Compare required properties, null values and array shapes with the documented schema. Use JSONPath to isolate the relevant branch instead of copying an entire response.'],['Verify the fix','Compare the corrected payload with the original synthetic sample. Run the API test in a controlled environment; a formatter cannot verify business rules or authorization.'],["Worked example", "Compare {\"id\":\"0012\",\"active\":true} with {\"id\":12,\"active\":\"true\"}. Both are syntactically valid JSON, but the identifier and Boolean have changed type. A JSON diff can reveal the changes; a schema check must enforce the intended types."]],tools:['json-formatter','jsonpath','json-diff','json-schema-generator']},
- {slug:'prepare-images',title:'Prepare web images without losing important detail',category:'Creative',intro:'Choose dimensions, formats and compression based on the actual use of an image.',sections:[['Resize for the destination','A thumbnail and a full-width banner need different dimensions. Start from the original image and crop to the intended aspect ratio before compressing. Avoid stretching a portrait into a landscape.'],['Compare formats','JPEG often works well for photographs; PNG is useful for transparency and sharp graphics. WebP can be a useful web delivery format. Compare actual output sizes rather than assuming one format always wins.'],['Inspect the exported file','Zoom in on text and edges, check transparency and compare file sizes. Keep the original separately. Inspect metadata before publishing photographs that may contain private location information.'],["Worked example", "For a 1200 × 600 banner, crop a 2400 × 1600 source to a 2:1 ratio before resizing. Compare JPEG and WebP exports at the same dimensions and inspect the smallest text at actual display size. Choose the smaller file only if its quality is acceptable."]],tools:['image-cropper','image-compressor','image-converter','image-inspector']},
- {slug:'safe-pdf-workflow',title:'Combine and organize PDFs safely',category:'Documents',intro:'A practical checklist for assembling a clean document package.',sections:[['Prepare the source files','Keep untouched copies and check that you have permission to process each document. Avoid uploading confidential records to services you have not assessed.'],['Arrange and review','Put the cover first, then supporting documents in the intended order. Check orientation and page counts. Remove unnecessary pages only from a working copy.'],['Validate the result','Open the exported file in a separate viewer. Confirm text and page order, and check any digital signatures: editing a signed PDF may invalidate them. A visual signature is not a cryptographic signature.'],["Worked example", "A one-page cover followed by a four-page report should produce five pages. If you remove the second page of the merged file, expect four pages. Open the exported copy and verify the first and last pages rather than relying on the file name."]],tools:['pdf-merge','pdf-split','signature']},
- {slug:'encoding-vs-encryption',title:'Encoding, hashing and encryption are not the same',category:'Security',intro:'Understand which transformation fits your development task.',sections:[['Encoding changes representation','Base64 and hexadecimal represent bytes as text. Anyone with the encoded value can reverse the transformation. Use encoding for transport compatibility, not secrecy.'],['Hashing creates a digest','A hash can help compare data or detect accidental changes. Ordinary fast hashes are not suitable for password storage; use a dedicated password hashing algorithm with appropriate settings.'],['Encryption protects confidentiality','Encryption requires appropriate key management and authenticated modes. Never use real credentials in demonstration tools. Test with fictional values and use reviewed libraries in production.'],["Worked example", "The text Hello becomes SGVsbG8= in Base64 and 48656c6c6f in hexadecimal. Both can be reversed without a key. A cryptographic digest serves a different purpose: it can be compared against a trusted expected digest but cannot establish who supplied the file by itself."]],tools:['base64','hex-text','bcrypt','aes-encrypt']},
- {slug:'understand-percentages',title:'Calculate percentages without common mistakes',category:'Calculators',intro:'Distinguish a percentage of a value from a change between values.',sections:[['Find a share','Multiply the total by the percentage divided by 100. For example, 15 percent of 200 is 30. Keep units consistent throughout the calculation.'],['Measure relative change','Subtract the original value from the new value, divide by the original value and multiply by 100. Moving from 80 to 100 is a 25 percent increase. A zero baseline needs special treatment.'],['Distinguish percentage points','A rate moving from 10 percent to 12 percent increases by two percentage points, or 20 percent relative to the original rate. State which measure you use when reporting results.'],["Worked example", "A price of 200 reduced by 15 percent becomes 170. Increasing 170 by 15 percent gives 195.50, not 200. To return to 200 requires an increase of about 17.65 percent because the baseline has changed."]],tools:['percentage-calculator','web-calculator']},
- {slug:'csv-data-checklist',title:'Check CSV data before importing it',category:'Development',intro:'Prevent silent data changes when moving spreadsheet records into an application.',sections:[['Create a small test file','Use a header such as id,name,amount and two fictional records. Include an identifier such as 0012 and a name containing a comma. Quote fields containing commas, quotes or line breaks; double embedded quotation marks. Check whether the destination expects UTF-8 and a comma or another delimiter.'],['Inspect the conversion','Convert the sample to JSON and check that each record has the expected properties. An identifier is not necessarily a number: converting 0012 to 12 can break matching. Decide how empty fields, decimal separators and missing values should be represented before importing the full file.'],['Test the destination','Import into a staging table or disposable test project. Compare record counts, check duplicate identifiers and reconcile totals. A successful conversion does not prove that the destination accepted every record. If exporting to spreadsheets, treat formula-like values from untrusted sources as a separate security risk.'],["Worked example", "A CSV row such as 0012,\"Smith, Alex\",19.50 has three fields, not four. Preserve 0012 as a string when it identifies a record. Check the converted result against the destination schema before importing."]],tools:['csv-json','json-formatter','text-diff']},
- {slug:'timestamp-timezones',title:'Avoid timestamp and timezone mistakes',category:'Development',intro:'Distinguish Unix timestamps, local clock times and timezone offsets when debugging dates.',sections:[['Identify the unit','Unix timestamps count elapsed time from the Unix epoch. For example, 1700000000 seconds represents 2023-11-14 22:13:20 UTC; the same instant in milliseconds is 1700000000000. Check the API contract instead of assuming every ten-digit or thirteen-digit value is valid.'],['Keep the offset explicit','A local time without an offset is ambiguous across regions. Store an instant in UTC when appropriate and retain the intended timezone for recurring local appointments. A fixed offset alone does not describe future daylight-saving transitions.'],['Verify boundary cases','Test dates around midnight, month boundaries and daylight-saving transitions. Compare the converted result against the original API value. For scheduled tasks, verify the scheduler timezone and cron dialect separately; a timestamp converter cannot predict every scheduler behavior.'],["Worked example", "2024-01-01 00:00:00 UTC is 2024-01-01 05:00:00 at UTC+05:00. Both represent Unix timestamp 1704067200 seconds. Comparing the timestamp rather than the displayed clock time avoids a false mismatch."]],tools:['timestamp','date-calculator','crontab']},
- {slug:'qr-code-print-check',title:'Test QR codes before printing them',category:'Creative',intro:'A practical workflow for checking QR codes on labels, flyers and printed materials.',sections:[['Choose a stable destination','Use the final HTTPS destination and avoid embedding private tokens or customer information. A static QR code contains the original value; changing the destination later requires a redirect you control or a new printed code.'],['Prepare a readable design','Keep strong contrast and a clear margin around the symbol. Avoid placing artwork over the code unless you have tested the resulting symbol. Export at a resolution suitable for the intended print size, and avoid stretching the image.'],['Test the physical sample','Decode the exported image and compare the exact destination. Print a sample at actual size and test with several phones under typical lighting and viewing distances. A successful digital decode does not guarantee readability on reflective packaging or curved surfaces.'],["Worked example", "Generate a QR code for https://example.com and decode the exported image before printing. Compare the exact URL, then test a printed copy at its intended size. A successful scan on a monitor does not prove the printed copy is readable."]],tools:['qr-generator','qr-decoder','image-converter']},
- {slug:'jwt-inspection',title:'Inspect JWT claims without trusting them',category:'Security',intro:'Understand the difference between decoding a token and verifying its authenticity.',sections:[['Use a fictional token','A typical signed JWT has three dot-separated segments. The header and payload are encoded, not necessarily encrypted. Never paste a live access token into an unfamiliar tool; use a synthetic example with invented claims.'],['Check claim meaning','Inspect issuer, audience and expiration against the application contract. The exp claim normally uses Unix seconds. Decoding these fields only reveals what the token says, not whether the issuer actually signed it.'],['Verify in the application','Use a maintained authentication library with an explicit algorithm policy and trusted keys. Validate issuer, audience and time constraints. Do not accept a token just because its payload looks correct or because a decoder can display it.'],["Worked example", "A fictional payload with aud set to demo-api and exp set to 1700000000 is already expired after 2023-11-14 22:13:20 UTC. Even before that time, the claims alone cannot establish authenticity. The application must validate the signature and expected audience."]],tools:['jwt-decoder','base64','timestamp']}
-,
-{"slug":"text-length-and-unicode","title":"Why word counts and character limits disagree","category":"Text","intro":"Understand the difference between visible characters, code units and encoded bytes before submitting text.","sections":[["Start with a known sample","The phrase Hello world contains eleven ASCII characters including its space. Add a newline and compare the line and character totals. A trailing newline may be counted differently by different editors."],["Test Unicode separately","The letter é can be represented by one code point or by e followed by a combining accent. Both can look identical. UTF-8 byte counts and JavaScript string lengths need not match the number of visible characters."],["Choose the correct limit","A database byte limit, a social platform character limit and a document word limit are different constraints. Check the destination specification and test the actual submission rather than assuming the counter uses the same rules."],["Clean text carefully","Remove unwanted spaces only when they are not meaningful. Indentation in code and line breaks in addresses may need to remain intact. Compare the cleaned copy with the original before replacing it."]],"tools":["text-counter","unicode","whitespace-cleaner","text-diff","word-frequency"]},
-{"slug":"regex-test-cases","title":"Build a regex test set before using a pattern","category":"Development","intro":"Use positive and negative examples to catch common regular expression mistakes.","sections":[["Define what should match","For a fictional inventory code with two uppercase letters and three digits, start with AB123 as a positive example. Include A123, AB1234 and ab123 as negative examples."],["Check boundaries","The pattern ^[A-Z]{2}[0-9]{3}$ expresses the basic shape. Test leading spaces and trailing newlines separately because anchor behavior varies by engine and flags."],["Inspect escaping","A pattern embedded in a programming language string may need additional escaping. Keep the regex syntax separate from the syntax of the surrounding JSON or source code."],["Test the production engine","A browser tester is useful for JavaScript patterns, but other regex engines differ. Avoid patterns with excessive backtracking on untrusted input and enforce input size and execution limits where possible."]],"tools":["regex-tester","json-escape","text-counter"]},
-{"slug":"web-image-delivery","title":"Choose image formats for a website","category":"Creative","intro":"A decision workflow for photographs, transparent graphics and icons.","sections":[["Photographs","Start with the dimensions needed by the page. Compare JPEG and WebP at the same dimensions and inspect gradients and faces for artifacts."],["Transparent graphics","PNG can preserve transparency and sharp edges. Check whether the destination supports transparent WebP before changing formats."],["Icons and vector graphics","SVG can scale cleanly when the source is genuinely vector-based. Converting a raster image into an SVG container does not automatically recreate vector detail. Treat untrusted SVG as potentially active content."],["Verify the delivered asset","Inspect file dimensions, size and transparency. Test the actual page on a narrow screen and retain the original separately. A 200 KB image is not necessarily faster than a smaller image if its decoding cost or delivery path differs."]],"tools":["image-converter","image-inspector","svg-converter","favicon-generator","image-compressor"]},
-{"slug":"http-url-debugging","title":"Diagnose a broken URL or HTTP response","category":"Development","intro":"Separate URL construction problems from server response and content-type issues.","sections":[["Inspect the address","Use https://example.com/search?q=red%20shoes as a fictional sample. Separate the scheme, host, path and query value before changing any part."],["Check the response status","A 404 indicates that the server did not find the requested resource or is unwilling to disclose it. A 401 generally indicates missing or invalid authentication. Neither status alone identifies the underlying application bug."],["Inspect the media type","A JSON client receiving HTML may be seeing a login page, proxy error or fallback route. Inspect the response headers and body in your own development environment."],["Protect request data","Remove credentials and private query values from diagnostic examples. URL encoding changes representation, not confidentiality. Never publish a live authorization header."]],"tools":["url-parser","url-encoder","url-params","http-status","mime-type","basic-auth"]},
-{"slug":"pdf-export-verification","title":"Verify a PDF after editing or exporting","category":"Documents","intro":"Check page count, orientation, searchable text and visual quality before distributing a document.","sections":[["Record the expected result","If a six-page document loses two pages, expect four pages. Write down the intended order before editing."],["Inspect every page","Open the exported file in another viewer. Check rotation, cropping, page numbers and whether any watermark obscures text."],["Distinguish images from text","A scanned page can look readable while containing no searchable text. Text extraction is not the same as optical character recognition."],["Check sensitive information","A visible rectangle or watermark does not necessarily remove underlying text. Use a dedicated redaction workflow for confidential material and verify the result. Editing may invalidate digital signatures."]],"tools":["pdf-organize","pdf-page-number","pdf-watermark","pdf-extract-text","pdf-info","pdf-to-images"]}
-,
-{"slug":"configuration-conversion","title":"Convert configuration files without changing their meaning","category":"Development","intro":"A migration checklist for XML, YAML, TOML and properties files.","sections":[["Preserve types","A quoted postal code such as '00123' must remain a string. Compare Boolean, null and numeric values after conversion; a parser may interpret unquoted values differently."],["Check structure","XML attributes and repeated elements need explicit mapping to JSON. Dotted properties keys may represent nested settings or literal names depending on the application."],["Test the consumer","Convert a fictional configuration, load it in the target application and compare effective settings. Generated code types are a starting point, not a complete validation contract."]],"tools":["xml-json","yaml-json","toml-json","properties-yaml","json-to-code"]},
-{"slug":"text-cleanup-workflow","title":"Clean text for publishing without losing meaning","category":"Writing","intro":"Prepare lists, headings and reusable text for a publishing workflow.","sections":[["Keep a source copy","Preserve original capitalization of names and identifiers. Sort a duplicate list rather than overwriting the original when order matters."],["Prepare structured output","For a table containing a literal pipe, check how the Markdown renderer handles escaping. Review generated HTML before publishing, particularly if input comes from other users."],["Verify the destination","Test a heading such as Quarterly Report in the slug generator, check for collisions, and keep existing published URLs stable. Open résumé exports in a separate viewer to inspect page breaks."]],"tools":["case-converter","text-repeater","text-sorter","line-numberer","slug-generator","markdown-to-html","markdown-table","markdown-resume"]},
-{"slug":"character-representation","title":"Understand characters, bytes and reversible transformations","category":"Development","intro":"Diagnose text encoding problems with small reproducible samples.","sections":[["Start with known bytes","ASCII A is decimal 65, hexadecimal 41 and binary 01000001. Non-ASCII characters can require multiple UTF-8 bytes; do not assume one byte per character."],["Choose the right representation","HTML entities escape characters for particular markup contexts. Morse and phonetic alphabets assist communication, while ROT13 is a reversible substitution. None provides confidentiality."],["Check round trips","Decode the output and compare with the original sample. Pronunciation conversion may require linguistic context; repeating-key XOR is not appropriate for protecting confidential data."]],"tools":["html-entities","binary-text","rot13","morse-code","xor-cipher","nato-alphabet","pinyin-converter","char-encoding","number-base"]},
-{"slug":"font-assets-for-web","title":"Prepare font files and readable web typography","category":"Creative","intro":"Reduce font payloads while preserving necessary glyphs and rights.","sections":[["Review the license","Check whether the font permits conversion, subsetting and web embedding before modifying it. Retain required notices."],["Choose a representative sample","Include digits, punctuation, accented letters and every script used by the intended page. A subset that contains only English letters may fail on names or currency symbols."],["Inspect rendering","Compare original and converted fonts in a test page. Check fallback behavior and line wrapping; inspect exported text images at their intended size."]],"tools":["font-subset","font-converter","text-to-image","color-converter"]},
-{"slug":"calendar-and-estimates","title":"Check calendar dates and everyday numerical estimates","category":"Calculators","intro":"Avoid common assumptions when working with dates, units and financial estimates.","sections":[["Specify the calendar","Use an explicit reference date for age calculations. ISO week years can differ from calendar years near January 1. Confirm regional holidays against official notices."],["Keep units explicit","A kilometre is 1000 metres, but converting mass to volume requires density. Roman numerals are a representation of numbers rather than a measurement system."],["Compare financial assumptions","For a loan compare principal, interest rate, term and fees, not just monthly payments. Tax estimates require the applicable jurisdiction and tax year; confirm actual obligations independently."]],"tools":["age-calculator","holiday-schedule","roman-numeral","unit-converter","tax-calculator","loan-calculator","iso-week"]},
-{"slug":"network-lookup-limits","title":"Interpret network and contact lookup results carefully","category":"Development","intro":"Understand what public identifiers can and cannot establish.","sections":[["Avoid identity assumptions","A postcode can cover multiple addresses and a phone prefix may not identify the current carrier. Email alias rules vary by provider."],["Check representation","IPv4 contains 32 bits. Coordinate order matters: latitude 30 and longitude 70 are not interchangeable. A generated MAC address is a synthetic identifier, not evidence of ownership."],["Treat lookup results as limited evidence","Domain records may omit registrant details. User agents can be modified. Use fictional samples and avoid sending private identifiers to lookup services unnecessarily."]],"tools":["postcode-lookup","mobile-lookup","email-normalizer","coordinate-converter","ipv4-converter","whois-lookup","user-agent-parser","mac-address-generator"]},
-{"slug":"development-release-checklist","title":"Prepare small code changes for a safer release","category":"Development","intro":"A checklist for formatting, configuration and repository hygiene.","sections":[["Separate formatting from correctness","Format a small source file and run its tests. Minification should preserve behavior; retain original source for debugging. SQL formatting does not prevent injection."],["Protect configuration","Use fictional environment variables in examples. Check tracked files separately because gitignore does not remove existing tracked secrets. Review permissions rather than granting broad write access."],["Document and measure","Render architecture diagrams using the target Mermaid version. Token counts depend on the tokenizer; use the model-specific count when estimating input limits."]],"tools":["code-beautifier","code-minifier","sql-formatter","chmod-calculator","gitignore-generator","env-parser","mermaid-editor","token-counter"]},
-{"slug":"identifiers-and-integrity","title":"Choose identifiers and integrity checks for application data","category":"Security","intro":"Distinguish random identifiers, hashes and keyed authentication.","sections":[["Match the purpose","An identifier distinguishes records but does not grant access. Use an appropriate cryptographic random generator for secrets; a time-sortable identifier can expose generation time."],["Check integrity","A hash can compare two byte sequences. HMAC additionally uses a secret key to authenticate a message. Use synthetic test data and reviewed implementations."],["Protect passwords","A strength estimate cannot detect every compromised password. Use unique passwords and appropriate password hashing on the server; never paste production credentials into demonstration tools."]],"tools":["random-string","hash-generator","password-strength","uuid-generator","ulid-generator","hmac-generator"]},
-{"slug":"image-assets-and-print","title":"Prepare image assets for websites and printed materials","category":"Creative","intro":"Check dimensions, transparency and permissions before exporting assets.","sections":[["Set the output requirements","Check platform icon sizes and official photo requirements. For printed barcodes, test a physical sample and obtain legitimate product identifiers where required."],["Inspect edges and colors","A transparent cutout can show halos on a contrasting background. GIF palettes limit colors; compare gradients after export. Check image slices for missing pixels at their boundaries."],["Review rights and delivery","Only remove watermarks from assets you are authorized to modify. Base64 generally increases size; untrusted SVG needs security review. Image-only PDFs are not automatically searchable."]],"tools":["barcode-generator","image-to-base64","svg-to-datauri","image-slicer","image-watermark","watermark-remover","app-icon","id-photo","gif-maker","cutout","pdf-from-images"]}
-,
-{"slug":"csv-import-troubleshooting","title":"Why a CSV import breaks even when the spreadsheet looks fine","category":"Development","intro":"Diagnose shifted columns, missing leading zeros and unexpected characters before importing customer or inventory records.","sections":[["Reproduce the problem with three rows","Imagine importing an inventory sheet where item 0012 becomes 12 and the description Red, large appears in two columns. Create a fictional three-row file containing those cases rather than sharing the real inventory. Include the header and one ordinary row so you can distinguish a general parsing failure from an unusual field."],["Look at the raw text","A spreadsheet hides the separators that a CSV parser actually reads. The row 0012,\"Red, large\",5 contains three fields, not four. Quotes around the description protect its comma. A literal double quote inside a quoted field is normally doubled. Check whether your export uses commas, semicolons or tabs before choosing a parser."],["Preserve identifiers as strings","An inventory identifier is not a quantity. Converting 0012 to a number loses information even though the arithmetic value is unchanged. Decide which columns are identifiers, dates and quantities before importing. In JSON, compare {\"id\":\"0012\",\"qty\":5} with {\"id\":12,\"qty\":5}; only the first preserves the original identifier."],["Investigate encoding and line endings","If names containing accents display incorrectly, determine the source encoding before attempting replacements. A UTF-8 byte order mark may also affect the first header in some importers. Quoted fields can contain line breaks, so splitting a CSV file on every newline is not a reliable parsing strategy."],["Validate before committing","Compare the number of records, required columns and a few known values with the source. Use the CSV-to-JSON tool to inspect a synthetic sample and the JSON formatter to read the result. A successful conversion does not establish that a database import will satisfy uniqueness constraints or business rules."],["When the file is too sensitive","Do not paste actual customer addresses, payroll records or access tokens into a diagnostic example. Recreate the problematic punctuation and data types using fictional values. Keep the original export and test the import in a non-production environment before replacing existing records."]],"tools":["csv-json","json-formatter","text-diff","char-encoding"]},
-{"slug":"pdf-application-package","title":"Build a PDF application package that is easy to review","category":"Documents","intro":"A practical workflow for arranging certificates, supporting pages and scanned documents without losing important information.","sections":[["Start with the recipient's requirements","Before opening a PDF editor, check whether the recipient wants one file or several, a maximum size, a particular page order or searchable text. A university application and a supplier quotation may have very different requirements. Write a short page inventory so you know what the finished package should contain."],["Make a working copy","Suppose the package contains a one-page cover, a two-page form and three one-page certificates. The expected total is six pages. Keep each original separately, especially digitally signed documents. Editing a signed file can invalidate its signature, so ask whether a signed original must be submitted separately."],["Inspect scans before combining","A photograph of a document may have perspective distortion, shadows or clipped edges. Check the smallest printed text at normal viewing size. Rotate the page if necessary and preserve all required stamps and margins. Converting an image into a PDF does not automatically create searchable text."],["Arrange pages for the reader","Put the cover and form first if that matches the instructions, then supporting evidence in the order referenced by the form. Use the page organization tool to inspect the sequence. If the recipient requires printed page numbers, check that they do not obscure existing text or signatures."],["Check the exported file","Open the output in a different PDF viewer and compare its page count with your inventory. Search for a known phrase from a text-based page. If the phrase cannot be found on a scan, OCR may be needed. Inspect the first and last page and every transition between source documents."],["Avoid accidental disclosure","A black rectangle drawn over a name is not necessarily a secure redaction. Underlying text or annotations may remain accessible. Use a proper redaction workflow for sensitive records and verify the result independently. For confidential applications, use an approved processing environment."]],"tools":["pdf-merge","pdf-organize","pdf-info","pdf-extract-text","pdf-from-images"]},
-{"slug":"website-image-budget","title":"Plan an image budget for a small business website","category":"Creative","intro":"Work through a realistic homepage image delivery decision using dimensions, compression and visual inspection.","sections":[["List the images that actually appear","A small business homepage might have one hero photograph, six service thumbnails and a logo. Each has a different job. The hero establishes context, thumbnails help visitors distinguish services and the logo identifies the business. Exporting every image at the same dimensions wastes bandwidth or reduces clarity."],["Calculate dimensions from the layout","If a thumbnail displays at 320 CSS pixels wide, a 640-pixel source is a reasonable candidate for a two-times-density display. A hero spanning 1200 CSS pixels needs a different source. These are starting points, not universal requirements: responsive layouts and device density determine which image is appropriate."],["Compare formats with the same crop","Take a copy of a photograph and export JPEG and WebP versions at identical dimensions. Compare actual file sizes and look at faces, fine textures and gradients. For a transparent logo, test a format that preserves alpha. Do not choose a format solely because its extension sounds modern."],["Set a measurable budget","For an illustrative page, a 250 KB hero plus six 60 KB thumbnails totals 610 KB of image data before the logo and other assets. Reducing each thumbnail to 40 KB saves 120 KB. Measure the actual exported files rather than assuming a compression percentage translates directly into a page-speed improvement."],["Deliver assets appropriately","Responsive image candidates allow a browser to select a suitable size. Reserve image dimensions in the layout to reduce unexpected shifts. Avoid lazy-loading the main above-the-fold image by default; below-the-fold images are better candidates. Measure the real page on a constrained mobile connection."],["Finish with a visual and rights check","Inspect the exported assets at their intended display sizes and keep original photographs separately. Verify permission to publish each image and check metadata for private location information. A smaller file is only a win if it still communicates what the visitor needs to see."]],"tools":["image-cropper","image-compressor","image-converter","image-inspector","favicon-generator"]},
-{"slug":"date-time-api-checklist","title":"Prevent date and time bugs in API integrations","category":"Development","intro":"A worked guide to timestamps, time zones, date-only fields and calendar boundaries.","sections":[["Identify what the field represents","A birthday is usually a calendar date, while an order submission is an instant. A scheduled appointment may need both a local time and a named time zone. Treating all three as interchangeable timestamps can shift a date or change the intended appointment time."],["Check timestamp units first","Unix time 1700000000 in seconds represents 2023-11-14 22:13:20 UTC. The same instant in milliseconds is 1700000000000. If an API expects milliseconds and receives seconds, the resulting date can be decades away from the intended value. Document the unit explicitly."],["Keep offsets and zones distinct","An offset such as +05:00 describes a difference from UTC at a particular instant. A named zone can include historical or seasonal rules. For recurring appointments, preserve the intended local time and zone rather than assuming a fixed offset is always sufficient."],["Test calendar boundaries","January 1, 2021 belongs to ISO week 53 of 2020. Reporting code that groups by calendar year and ISO week number independently can mislabel that record. Include leap days, month ends and dates around New Year in a small regression set."],["Compare API payloads","A fictional payload might contain createdAt: 2023-11-14T22:13:20Z and birthDate: 1990-06-15. The first identifies an instant and the second a date. Check the API contract before converting either field. Use the timestamp tool for a known instant and inspect the JSON representation separately."],["Verify the receiving system","A correct conversion in a browser does not prove that a database driver, server serializer or reporting application uses the same rules. Run an end-to-end test and compare the stored value with the displayed value in the intended zone. Avoid using real personal records for debugging."]],"tools":["timestamp","date-calculator","iso-week","json-formatter"]},
-{"slug":"qr-code-campaign-checklist","title":"Create and test a QR code before printing a campaign","category":"Creative","intro":"A practical pre-print checklist for menus, posters and product information cards.","sections":[["Decide what the scan should do","A restaurant menu, event poster and product card have different destinations. Start with a stable HTTPS page that works on a phone. If the destination might change, use a redirect under your control and maintain it for as long as the printed material is in circulation."],["Inspect the destination before encoding","For a fictional campaign URL https://example.com/menu?source=poster, confirm the domain, path and parameter separately. Encode parameter values when they contain spaces or reserved characters. Do not put private access tokens or customer identifiers into a publicly printed code."],["Generate a simple test asset","Generate the code using the final URL rather than a temporary preview address. Keep strong contrast and a clear quiet zone around the symbol. A decorative logo or background can reduce readability if it obscures important modules. Longer URLs may produce denser symbols."],["Test the physical result","Print a single proof at the intended size. Scan it using more than one phone, at realistic distances and under ordinary lighting. A code that scans from a large desktop preview may fail on a small glossy label. Check that the opened page is the intended destination, not merely that a scanner recognizes the symbol."],["Measure without misleading visitors","If campaign attribution is needed, use a descriptive campaign parameter and respect applicable privacy requirements. A scan is not necessarily a purchase or a unique person. Do not use deceptive redirects or encourage visitors to click advertising as part of the scan workflow."],["Keep a maintenance record","Record the encoded URL, artwork version and print date. Periodically check that the destination still works. A static printed code cannot be edited remotely; only a destination or redirect that you control can be changed after printing."]],"tools":["qr-generator","qr-decoder","url-parser","url-encoder","image-inspector"]}
-,
-{"slug":"json-contract-testing","title":"Test an API payload before it reaches your database","category":"Development","intro":"Build positive and negative API test cases that distinguish valid JSON from valid business data.","sections":[["Start with the contract","Suppose an order API expects a string orderId, an integer quantity and an optional note. Write a fictional valid payload before testing invalid cases. The value \"0017\" must remain a string if leading zeros matter. A formatter alone cannot enforce this requirement."],["Build a negative test set","Try a missing quantity, a null quantity, a decimal quantity and a string containing digits. These cases are all different from malformed JSON. Decide which should be rejected by the documented API contract rather than relying on automatic type conversion."],["Inspect nested records","For an order containing items, use a JSONPath expression such as $.items[*].quantity to inspect quantities without manually reading every property. Compare two payloads with a diff when a client update changes the structure."],["Check the generated schema","A schema inferred from one sample cannot know all optional fields, allowed ranges or business rules. Add explicit constraints from the actual API specification and test the schema against both valid and invalid samples."],["Verify the server","Send the synthetic cases to a test environment. Confirm the HTTP status, validation response and absence of unintended database changes. Keep production tokens and customer information out of examples."]],"tools":["json-formatter","json-diff","json-schema-generator","jsonpath"]},
-{"slug":"password-storage-basics","title":"Understand password hashing before building a login system","category":"Security","intro":"Learn how salted password hashes, verification and server-side cost settings fit into a secure login workflow.","sections":[["Separate storage from transport","A login system needs protected transport and secure password storage. HTTPS does not replace password hashing, and hashing does not replace HTTPS. A reversible encoding such as Base64 is not a password protection mechanism."],["Use a fictional test password","Hash the same invented password twice with bcrypt. Different salts normally produce different stored strings. A verification function uses the stored parameters to check a candidate; generating a fresh hash and comparing strings is not the correct approach."],["Choose settings for the server","Password hashing is deliberately expensive. Benchmark an appropriate cost on the deployment hardware and consider denial-of-service limits. Bcrypt has a byte-length limit; check the library behavior. For new systems consider current guidance on dedicated password hashing algorithms."],["Do not confuse strength with safety","A long password can still be compromised through reuse or phishing. A strength estimator cannot establish that a password has never leaked. Encourage unique passwords and suitable multifactor authentication."],["Review the complete login flow","Use a reviewed authentication library, rate limiting and secure session handling. Never paste real passwords or signing keys into a public demonstration. Test account recovery and error handling separately from password hashing."]],"tools":["bcrypt","password-strength","random-string","hash-generator"]},
-{"slug":"responsive-icon-checklist","title":"Prepare a favicon and app icon that remain readable at small sizes","category":"Creative","intro":"Create a recognizable browser favicon and app icon, then inspect the smallest exports and deployed references.","sections":[["Start with a simple mark","A detailed company logo can look attractive on a large sign and become unreadable in a browser tab. Select a recognizable symbol with clear contrast. Keep a vector or high-resolution original rather than repeatedly resizing a tiny export."],["Inspect the smallest size first","Export a test at 16 and 32 pixels. View it at actual size instead of zooming in. If thin strokes disappear, simplify the mark or adjust spacing in the source artwork. Test it against both light and dark backgrounds."],["Respect platform differences","A browser favicon and a mobile app icon have different requirements. Some platforms mask the outer edges of an icon or require particular background behavior. Check current target specifications before generating a final package."],["Verify the deployed files","Inspect dimensions, format and transparency. Confirm the HTML references the correct icon and that the manifest uses the intended assets. Browser caching may retain an older favicon even after the file changes."],["Keep an asset record","Retain the original artwork, export settings and licensing information. Test the live page in multiple browsers and on a mobile home screen when relevant. A successful export does not prove every platform will display it correctly."]],"tools":["favicon-generator","app-icon","image-converter","image-inspector"]},
-{"slug":"loan-estimate-comparison","title":"Compare loan estimates without focusing only on monthly payments","category":"Calculators","intro":"Compare two fictional fixed-rate repayment schedules and understand how term length affects total borrowing cost.","sections":[["Write down the assumptions","For a fictional loan of 10000 at a fixed annual nominal rate of 6%, compare 24 and 48 monthly payments. Assume no fees and ordinary monthly amortization. Real lenders may use different conventions or charge additional costs."],["Understand the trade-off","Under these assumptions the 24-month payment is about 443.21 and the 48-month payment about 234.85. The longer term lowers the monthly obligation but increases total interest. Use the same principal and rate when comparing terms."],["Check total repayment","Multiply the estimated payment by the number of payments, allowing for rounding and the final installment. The shorter example totals roughly 10637 and the longer roughly 11273. A small monthly difference can accumulate over years."],["Account for missing costs","Origination fees, insurance, taxes, variable rates and early repayment conditions may change the actual cost. A calculator cannot infer these from a nominal interest rate alone. Compare the lender's documented total cost and payment schedule."],["Use the estimate appropriately","Treat the result as a planning example rather than a quotation or eligibility decision. Verify the currency, rate period and term units. If the loan has irregular payments or a balloon balance, a standard amortization estimate may not apply."]],"tools":["loan-calculator","percentage-calculator","web-calculator"]},
-{"slug":"markdown-publishing-review","title":"Review Markdown before publishing documentation","category":"Writing","intro":"Check headings, tables, links and HTML safety before releasing Markdown documentation.","sections":[["Use a small representative document","Create a sample containing a heading, a list, a link, a code block and a table. Include a literal pipe inside a table cell and an ampersand in ordinary text. This exposes rendering differences that a plain paragraph will not reveal."],["Check the target renderer","Markdown dialects differ in table support, heading anchors and raw HTML handling. A preview in one renderer is not proof that another publishing system will produce the same result. Test the actual destination."],["Inspect links and headings","Use descriptive link text and a logical heading hierarchy. If a heading becomes a URL slug, check for collisions and avoid changing established public URLs without redirects. Test internal links after renaming sections."],["Handle untrusted markup","Converting Markdown to HTML is not the same as sanitizing it. If users can submit content, use a suitable sanitizer and review the embedding context. Do not assume a preview is safe merely because the source looks like text."],["Review changes before release","Compare the revised source with the original using a diff. Inspect the rendered document on a narrow screen, especially long code lines and tables. Preserve the original source and verify that examples remain accurate."]],"tools":["markdown-to-html","markdown-table","text-diff","slug-generator"]}
+  {
+    "slug": "debug-json",
+    "title": "Debug JSON without exposing production data",
+    "category": "Development",
+    "intro": "A repeatable workflow for diagnosing malformed API payloads.",
+    "sections": [
+      [
+        "Start with a minimal sample",
+        "Replace customer names, tokens and identifiers with fictional values. Preserve the nesting and data types that reproduce the error. Format the sample and fix syntax before investigating application behavior."
+      ],
+      [
+        "Separate syntax from structure",
+        "Valid JSON can still violate an API contract. Compare required properties, null values and array shapes with the documented schema. Use JSONPath to isolate the relevant branch instead of copying an entire response."
+      ],
+      [
+        "Verify the fix",
+        "Compare the corrected payload with the original synthetic sample. Run the API test in a controlled environment; a formatter cannot verify business rules or authorization."
+      ],
+      [
+        "Worked example",
+        "Compare {\"id\":\"0012\",\"active\":true} with {\"id\":12,\"active\":\"true\"}. Both are syntactically valid JSON, but the identifier and Boolean have changed type. A JSON diff can reveal the changes; a schema check must enforce the intended types."
+      ]
+    ],
+    "tools": [
+      "json-formatter",
+      "jsonpath",
+      "json-diff",
+      "json-schema-generator"
+    ]
+  },
+  {
+    "slug": "prepare-images",
+    "title": "Prepare web images without losing important detail",
+    "category": "Creative",
+    "intro": "Choose dimensions, formats and compression based on the actual use of an image.",
+    "sections": [
+      [
+        "Resize for the destination",
+        "A thumbnail and a full-width banner need different dimensions. Start from the original image and crop to the intended aspect ratio before compressing. Avoid stretching a portrait into a landscape."
+      ],
+      [
+        "Compare formats",
+        "JPEG often works well for photographs; PNG is useful for transparency and sharp graphics. WebP can be a useful web delivery format. Compare actual output sizes rather than assuming one format always wins."
+      ],
+      [
+        "Inspect the exported file",
+        "Zoom in on text and edges, check transparency and compare file sizes. Keep the original separately. Inspect metadata before publishing photographs that may contain private location information."
+      ],
+      [
+        "Worked example",
+        "For a 1200 × 600 banner, crop a 2400 × 1600 source to a 2:1 ratio before resizing. Compare JPEG and WebP exports at the same dimensions and inspect the smallest text at actual display size. Choose the smaller file only if its quality is acceptable."
+      ]
+    ],
+    "tools": [
+      "image-cropper",
+      "image-compressor",
+      "image-converter",
+      "image-inspector"
+    ]
+  },
+  {
+    "slug": "safe-pdf-workflow",
+    "title": "Combine and organize PDFs safely",
+    "category": "Documents",
+    "intro": "A practical checklist for assembling a clean document package.",
+    "sections": [
+      [
+        "Prepare the source files",
+        "Keep untouched copies and check that you have permission to process each document. Avoid uploading confidential records to services you have not assessed."
+      ],
+      [
+        "Arrange and review",
+        "Put the cover first, then supporting documents in the intended order. Check orientation and page counts. Remove unnecessary pages only from a working copy."
+      ],
+      [
+        "Validate the result",
+        "Open the exported file in a separate viewer. Confirm text and page order, and check any digital signatures: editing a signed PDF may invalidate them. A visual signature is not a cryptographic signature."
+      ],
+      [
+        "Worked example",
+        "A one-page cover followed by a four-page report should produce five pages. If you remove the second page of the merged file, expect four pages. Open the exported copy and verify the first and last pages rather than relying on the file name."
+      ]
+    ],
+    "tools": [
+      "pdf-merge",
+      "pdf-split",
+      "signature"
+    ]
+  },
+  {
+    "slug": "encoding-vs-encryption",
+    "title": "Encoding, hashing and encryption are not the same",
+    "category": "Security",
+    "intro": "Understand which transformation fits your development task.",
+    "sections": [
+      [
+        "Encoding changes representation",
+        "Base64 and hexadecimal represent bytes as text. Anyone with the encoded value can reverse the transformation. Use encoding for transport compatibility, not secrecy."
+      ],
+      [
+        "Hashing creates a digest",
+        "A hash can help compare data or detect accidental changes. Ordinary fast hashes are not suitable for password storage; use a dedicated password hashing algorithm with appropriate settings."
+      ],
+      [
+        "Encryption protects confidentiality",
+        "Encryption requires appropriate key management and authenticated modes. Never use real credentials in demonstration tools. Test with fictional values and use reviewed libraries in production."
+      ],
+      [
+        "Worked example",
+        "The text Hello becomes SGVsbG8= in Base64 and 48656c6c6f in hexadecimal. Both can be reversed without a key. A cryptographic digest serves a different purpose: it can be compared against a trusted expected digest but cannot establish who supplied the file by itself."
+      ]
+    ],
+    "tools": [
+      "base64",
+      "hex-text",
+      "bcrypt",
+      "aes-encrypt"
+    ]
+  },
+  {
+    "slug": "understand-percentages",
+    "title": "Calculate percentages without common mistakes",
+    "category": "Calculators",
+    "intro": "Distinguish a percentage of a value from a change between values.",
+    "sections": [
+      [
+        "Find a share",
+        "Multiply the total by the percentage divided by 100. For example, 15 percent of 200 is 30. Keep units consistent throughout the calculation."
+      ],
+      [
+        "Measure relative change",
+        "Subtract the original value from the new value, divide by the original value and multiply by 100. Moving from 80 to 100 is a 25 percent increase. A zero baseline needs special treatment."
+      ],
+      [
+        "Distinguish percentage points",
+        "A rate moving from 10 percent to 12 percent increases by two percentage points, or 20 percent relative to the original rate. State which measure you use when reporting results."
+      ],
+      [
+        "Worked example",
+        "A price of 200 reduced by 15 percent becomes 170. Increasing 170 by 15 percent gives 195.50, not 200. To return to 200 requires an increase of about 17.65 percent because the baseline has changed."
+      ]
+    ],
+    "tools": [
+      "percentage-calculator",
+      "web-calculator"
+    ]
+  },
+  {
+    "slug": "csv-data-checklist",
+    "title": "Check CSV data before importing it",
+    "category": "Development",
+    "intro": "Prevent silent data changes when moving spreadsheet records into an application.",
+    "sections": [
+      [
+        "Create a small test file",
+        "Use a header such as id,name,amount and two fictional records. Include an identifier such as 0012 and a name containing a comma. Quote fields containing commas, quotes or line breaks; double embedded quotation marks. Check whether the destination expects UTF-8 and a comma or another delimiter."
+      ],
+      [
+        "Inspect the conversion",
+        "Convert the sample to JSON and check that each record has the expected properties. An identifier is not necessarily a number: converting 0012 to 12 can break matching. Decide how empty fields, decimal separators and missing values should be represented before importing the full file."
+      ],
+      [
+        "Test the destination",
+        "Import into a staging table or disposable test project. Compare record counts, check duplicate identifiers and reconcile totals. A successful conversion does not prove that the destination accepted every record. If exporting to spreadsheets, treat formula-like values from untrusted sources as a separate security risk."
+      ],
+      [
+        "Worked example",
+        "A CSV row such as 0012,\"Smith, Alex\",19.50 has three fields, not four. Preserve 0012 as a string when it identifies a record. Check the converted result against the destination schema before importing."
+      ]
+    ],
+    "tools": [
+      "csv-json",
+      "json-formatter",
+      "text-diff"
+    ]
+  },
+  {
+    "slug": "timestamp-timezones",
+    "title": "Avoid timestamp and timezone mistakes",
+    "category": "Development",
+    "intro": "Distinguish Unix timestamps, local clock times and timezone offsets when debugging dates.",
+    "sections": [
+      [
+        "Identify the unit",
+        "Unix timestamps count elapsed time from the Unix epoch. For example, 1700000000 seconds represents 2023-11-14 22:13:20 UTC; the same instant in milliseconds is 1700000000000. Check the API contract instead of assuming every ten-digit or thirteen-digit value is valid."
+      ],
+      [
+        "Keep the offset explicit",
+        "A local time without an offset is ambiguous across regions. Store an instant in UTC when appropriate and retain the intended timezone for recurring local appointments. A fixed offset alone does not describe future daylight-saving transitions."
+      ],
+      [
+        "Verify boundary cases",
+        "Test dates around midnight, month boundaries and daylight-saving transitions. Compare the converted result against the original API value. For scheduled tasks, verify the scheduler timezone and cron dialect separately; a timestamp converter cannot predict every scheduler behavior."
+      ],
+      [
+        "Worked example",
+        "2024-01-01 00:00:00 UTC is 2024-01-01 05:00:00 at UTC+05:00. Both represent Unix timestamp 1704067200 seconds. Comparing the timestamp rather than the displayed clock time avoids a false mismatch."
+      ]
+    ],
+    "tools": [
+      "timestamp",
+      "date-calculator",
+      "crontab"
+    ]
+  },
+  {
+    "slug": "qr-code-print-check",
+    "title": "Test QR codes before printing them",
+    "category": "Creative",
+    "intro": "A practical workflow for checking QR codes on labels, flyers and printed materials.",
+    "sections": [
+      [
+        "Choose a stable destination",
+        "Use the final HTTPS destination and avoid embedding private tokens or customer information. A static QR code contains the original value; changing the destination later requires a redirect you control or a new printed code."
+      ],
+      [
+        "Prepare a readable design",
+        "Keep strong contrast and a clear margin around the symbol. Avoid placing artwork over the code unless you have tested the resulting symbol. Export at a resolution suitable for the intended print size, and avoid stretching the image."
+      ],
+      [
+        "Test the physical sample",
+        "Decode the exported image and compare the exact destination. Print a sample at actual size and test with several phones under typical lighting and viewing distances. A successful digital decode does not guarantee readability on reflective packaging or curved surfaces."
+      ],
+      [
+        "Worked example",
+        "Generate a QR code for https://example.com and decode the exported image before printing. Compare the exact URL, then test a printed copy at its intended size. A successful scan on a monitor does not prove the printed copy is readable."
+      ]
+    ],
+    "tools": [
+      "qr-generator",
+      "qr-decoder",
+      "image-converter"
+    ]
+  },
+  {
+    "slug": "jwt-inspection",
+    "title": "Inspect JWT claims without trusting them",
+    "category": "Security",
+    "intro": "Understand the difference between decoding a token and verifying its authenticity.",
+    "sections": [
+      [
+        "Use a fictional token",
+        "A typical signed JWT has three dot-separated segments. The header and payload are encoded, not necessarily encrypted. Never paste a live access token into an unfamiliar tool; use a synthetic example with invented claims."
+      ],
+      [
+        "Check claim meaning",
+        "Inspect issuer, audience and expiration against the application contract. The exp claim normally uses Unix seconds. Decoding these fields only reveals what the token says, not whether the issuer actually signed it."
+      ],
+      [
+        "Verify in the application",
+        "Use a maintained authentication library with an explicit algorithm policy and trusted keys. Validate issuer, audience and time constraints. Do not accept a token just because its payload looks correct or because a decoder can display it."
+      ],
+      [
+        "Worked example",
+        "A fictional payload with aud set to demo-api and exp set to 1700000000 is already expired after 2023-11-14 22:13:20 UTC. Even before that time, the claims alone cannot establish authenticity. The application must validate the signature and expected audience."
+      ]
+    ],
+    "tools": [
+      "jwt-decoder",
+      "base64",
+      "timestamp"
+    ]
+  },
+  {
+    "slug": "text-length-and-unicode",
+    "title": "Why word counts and character limits disagree",
+    "category": "Text",
+    "intro": "Understand the difference between visible characters, code units and encoded bytes before submitting text.",
+    "sections": [
+      [
+        "Start with a known sample",
+        "The phrase Hello world contains eleven ASCII characters including its space. Add a newline and compare the line and character totals. A trailing newline may be counted differently by different editors."
+      ],
+      [
+        "Test Unicode separately",
+        "The letter é can be represented by one code point or by e followed by a combining accent. Both can look identical. UTF-8 byte counts and JavaScript string lengths need not match the number of visible characters."
+      ],
+      [
+        "Choose the correct limit",
+        "A database byte limit, a social platform character limit and a document word limit are different constraints. Check the destination specification and test the actual submission rather than assuming the counter uses the same rules."
+      ],
+      [
+        "Clean text carefully",
+        "Remove unwanted spaces only when they are not meaningful. Indentation in code and line breaks in addresses may need to remain intact. Compare the cleaned copy with the original before replacing it."
+      ]
+    ],
+    "tools": [
+      "text-counter",
+      "unicode",
+      "whitespace-cleaner",
+      "text-diff",
+      "word-frequency"
+    ]
+  },
+  {
+    "slug": "regex-test-cases",
+    "title": "Build a regex test set before using a pattern",
+    "category": "Development",
+    "intro": "Use positive and negative examples to catch common regular expression mistakes.",
+    "sections": [
+      [
+        "Define what should match",
+        "For a fictional inventory code with two uppercase letters and three digits, start with AB123 as a positive example. Include A123, AB1234 and ab123 as negative examples."
+      ],
+      [
+        "Check boundaries",
+        "The pattern ^[A-Z]{2}[0-9]{3}$ expresses the basic shape. Test leading spaces and trailing newlines separately because anchor behavior varies by engine and flags."
+      ],
+      [
+        "Inspect escaping",
+        "A pattern embedded in a programming language string may need additional escaping. Keep the regex syntax separate from the syntax of the surrounding JSON or source code."
+      ],
+      [
+        "Test the production engine",
+        "A browser tester is useful for JavaScript patterns, but other regex engines differ. Avoid patterns with excessive backtracking on untrusted input and enforce input size and execution limits where possible."
+      ]
+    ],
+    "tools": [
+      "regex-tester",
+      "json-escape",
+      "text-counter"
+    ]
+  },
+  {
+    "slug": "web-image-delivery",
+    "title": "Choose image formats for a website",
+    "category": "Creative",
+    "intro": "A decision workflow for photographs, transparent graphics and icons.",
+    "sections": [
+      [
+        "Photographs",
+        "Start with the dimensions needed by the page. Compare JPEG and WebP at the same dimensions and inspect gradients and faces for artifacts."
+      ],
+      [
+        "Transparent graphics",
+        "PNG can preserve transparency and sharp edges. Check whether the destination supports transparent WebP before changing formats."
+      ],
+      [
+        "Icons and vector graphics",
+        "SVG can scale cleanly when the source is genuinely vector-based. Converting a raster image into an SVG container does not automatically recreate vector detail. Treat untrusted SVG as potentially active content."
+      ],
+      [
+        "Verify the delivered asset",
+        "Inspect file dimensions, size and transparency. Test the actual page on a narrow screen and retain the original separately. A 200 KB image is not necessarily faster than a smaller image if its decoding cost or delivery path differs."
+      ]
+    ],
+    "tools": [
+      "image-converter",
+      "image-inspector",
+      "svg-converter",
+      "favicon-generator",
+      "image-compressor"
+    ]
+  },
+  {
+    "slug": "http-url-debugging",
+    "title": "Diagnose a broken URL or HTTP response",
+    "category": "Development",
+    "intro": "Separate URL construction problems from server response and content-type issues.",
+    "sections": [
+      [
+        "Inspect the address",
+        "Use https://example.com/search?q=red%20shoes as a fictional sample. Separate the scheme, host, path and query value before changing any part."
+      ],
+      [
+        "Check the response status",
+        "A 404 indicates that the server did not find the requested resource or is unwilling to disclose it. A 401 generally indicates missing or invalid authentication. Neither status alone identifies the underlying application bug."
+      ],
+      [
+        "Inspect the media type",
+        "A JSON client receiving HTML may be seeing a login page, proxy error or fallback route. Inspect the response headers and body in your own development environment."
+      ],
+      [
+        "Protect request data",
+        "Remove credentials and private query values from diagnostic examples. URL encoding changes representation, not confidentiality. Never publish a live authorization header."
+      ]
+    ],
+    "tools": [
+      "url-parser",
+      "url-encoder",
+      "url-params",
+      "http-status",
+      "mime-type",
+      "basic-auth"
+    ]
+  },
+  {
+    "slug": "pdf-export-verification",
+    "title": "Verify a PDF after editing or exporting",
+    "category": "Documents",
+    "intro": "Check page count, orientation, searchable text and visual quality before distributing a document.",
+    "sections": [
+      [
+        "Record the expected result",
+        "If a six-page document loses two pages, expect four pages. Write down the intended order before editing."
+      ],
+      [
+        "Inspect every page",
+        "Open the exported file in another viewer. Check rotation, cropping, page numbers and whether any watermark obscures text."
+      ],
+      [
+        "Distinguish images from text",
+        "A scanned page can look readable while containing no searchable text. Text extraction is not the same as optical character recognition."
+      ],
+      [
+        "Check sensitive information",
+        "A visible rectangle or watermark does not necessarily remove underlying text. Use a dedicated redaction workflow for confidential material and verify the result. Editing may invalidate digital signatures."
+      ]
+    ],
+    "tools": [
+      "pdf-organize",
+      "pdf-page-number",
+      "pdf-watermark",
+      "pdf-extract-text",
+      "pdf-info",
+      "pdf-to-images"
+    ]
+  },
+  {
+    "slug": "configuration-conversion",
+    "title": "Convert configuration files without changing their meaning",
+    "category": "Development",
+    "intro": "A migration checklist for XML, YAML, TOML and properties files.",
+    "sections": [
+      [
+        "Preserve types",
+        "A quoted postal code such as '00123' must remain a string. Compare Boolean, null and numeric values after conversion; a parser may interpret unquoted values differently."
+      ],
+      [
+        "Check structure",
+        "XML attributes and repeated elements need explicit mapping to JSON. Dotted properties keys may represent nested settings or literal names depending on the application."
+      ],
+      [
+        "Test the consumer",
+        "Convert a fictional configuration, load it in the target application and compare effective settings. Generated code types are a starting point, not a complete validation contract."
+      ],
+      [
+        "Try a configuration round trip",
+        "Start with JSON containing a string port value of \"080\", a Boolean false and an array of two hostnames. Convert it to YAML and back. Compare types as well as values: a port identifier stored as text must not become the number 80. Repeat with a nested object and an empty array."
+      ],
+      [
+        "Know what cannot round-trip",
+        "Comments, anchors, formatting and ordering may not survive conversion. Properties files also lack a universal representation for nested arrays. Agree on a mapping convention before converting a production configuration. Keep the original file and validate the output using the parser that your application actually uses."
+      ]
+    ],
+    "tools": [
+      "xml-json",
+      "yaml-json",
+      "toml-json",
+      "properties-yaml",
+      "json-to-code"
+    ]
+  },
+  {
+    "slug": "text-cleanup-workflow",
+    "title": "Clean text for publishing without losing meaning",
+    "category": "Writing",
+    "intro": "Prepare lists, headings and reusable text for a publishing workflow.",
+    "sections": [
+      [
+        "Keep a source copy",
+        "Preserve original capitalization of names and identifiers. Sort a duplicate list rather than overwriting the original when order matters."
+      ],
+      [
+        "Prepare structured output",
+        "For a table containing a literal pipe, check how the Markdown renderer handles escaping. Review generated HTML before publishing, particularly if input comes from other users."
+      ],
+      [
+        "Verify the destination",
+        "Test a heading such as Quarterly Report in the slug generator, check for collisions, and keep existing published URLs stable. Open résumé exports in a separate viewer to inspect page breaks."
+      ]
+    ],
+    "tools": [
+      "case-converter",
+      "text-repeater",
+      "text-sorter",
+      "line-numberer",
+      "slug-generator",
+      "markdown-to-html",
+      "markdown-table",
+      "markdown-resume"
+    ]
+  },
+  {
+    "slug": "character-representation",
+    "title": "Understand characters, bytes and reversible transformations",
+    "category": "Development",
+    "intro": "Diagnose text encoding problems with small reproducible samples.",
+    "sections": [
+      [
+        "Start with known bytes",
+        "ASCII A is decimal 65, hexadecimal 41 and binary 01000001. Non-ASCII characters can require multiple UTF-8 bytes; do not assume one byte per character."
+      ],
+      [
+        "Choose the right representation",
+        "HTML entities escape characters for particular markup contexts. Morse and phonetic alphabets assist communication, while ROT13 is a reversible substitution. None provides confidentiality."
+      ],
+      [
+        "Check round trips",
+        "Decode the output and compare with the original sample. Pronunciation conversion may require linguistic context; repeating-key XOR is not appropriate for protecting confidential data."
+      ]
+    ],
+    "tools": [
+      "html-entities",
+      "binary-text",
+      "rot13",
+      "morse-code",
+      "xor-cipher",
+      "nato-alphabet",
+      "pinyin-converter",
+      "char-encoding",
+      "number-base"
+    ]
+  },
+  {
+    "slug": "font-assets-for-web",
+    "title": "Prepare font files and readable web typography",
+    "category": "Creative",
+    "intro": "Reduce font payloads while preserving necessary glyphs and rights.",
+    "sections": [
+      [
+        "Review the license",
+        "Check whether the font permits conversion, subsetting and web embedding before modifying it. Retain required notices."
+      ],
+      [
+        "Choose a representative sample",
+        "Include digits, punctuation, accented letters and every script used by the intended page. A subset that contains only English letters may fail on names or currency symbols."
+      ],
+      [
+        "Inspect rendering",
+        "Compare original and converted fonts in a test page. Check fallback behavior and line wrapping; inspect exported text images at their intended size."
+      ],
+      [
+        "Choose a representative character set",
+        "A subset containing only A–Z may work for a heading but fail for prices, accented names or punctuation. Collect representative text including digits, currency symbols and language-specific characters. Keep a fallback font and check the actual rendered page, not just the exported file size."
+      ],
+      [
+        "Check delivery and permissions",
+        "WOFF2 is designed for web delivery, but conversion does not grant redistribution rights. Check the font license before publishing. Compare the original and converted font at small and large sizes, and verify that weights and styles are correctly declared in CSS."
+      ]
+    ],
+    "tools": [
+      "font-subset",
+      "font-converter",
+      "text-to-image",
+      "color-converter"
+    ]
+  },
+  {
+    "slug": "calendar-and-estimates",
+    "title": "Check calendar dates and everyday numerical estimates",
+    "category": "Calculators",
+    "intro": "Avoid common assumptions when working with dates, units and financial estimates.",
+    "sections": [
+      [
+        "Specify the calendar",
+        "Use an explicit reference date for age calculations. ISO week years can differ from calendar years near January 1. Confirm regional holidays against official notices."
+      ],
+      [
+        "Keep units explicit",
+        "A kilometre is 1000 metres, but converting mass to volume requires density. Roman numerals are a representation of numbers rather than a measurement system."
+      ],
+      [
+        "Compare financial assumptions",
+        "For a loan compare principal, interest rate, term and fees, not just monthly payments. Tax estimates require the applicable jurisdiction and tax year; confirm actual obligations independently."
+      ],
+      [
+        "Work through a date boundary",
+        "From 28 February 2024 to 1 March 2024 there are two elapsed calendar days. The same dates in 2025 are one day apart. If a booking counts both arrival and departure dates, its inclusive count differs from elapsed days. State the convention before comparing results."
+      ],
+      [
+        "Separate calendar dates from durations",
+        "A calendar month is not always 30 days. A local day can also differ from 24 hours when clocks change. For billing, deadlines and contracts, use the applicable rules rather than assuming a generic calculator implements them."
+      ]
+    ],
+    "tools": [
+      "age-calculator",
+      "holiday-schedule",
+      "roman-numeral",
+      "unit-converter",
+      "tax-calculator",
+      "loan-calculator",
+      "iso-week"
+    ]
+  },
+  {
+    "slug": "network-lookup-limits",
+    "title": "Interpret network and contact lookup results carefully",
+    "category": "Development",
+    "intro": "Understand what public identifiers can and cannot establish.",
+    "sections": [
+      [
+        "Avoid identity assumptions",
+        "A postcode can cover multiple addresses and a phone prefix may not identify the current carrier. Email alias rules vary by provider."
+      ],
+      [
+        "Check representation",
+        "IPv4 contains 32 bits. Coordinate order matters: latitude 30 and longitude 70 are not interchangeable. A generated MAC address is a synthetic identifier, not evidence of ownership."
+      ],
+      [
+        "Treat lookup results as limited evidence",
+        "Domain records may omit registrant details. User agents can be modified. Use fictional samples and avoid sending private identifiers to lookup services unnecessarily."
+      ],
+      [
+        "Interpret a lookup carefully",
+        "The address 192.0.2.10 belongs to a documentation range, not a real public host you should try to contact. An IP converter can show its hexadecimal representation, but that says nothing about the identity or location of a person. WHOIS data may be redacted, stale or refer to a service provider."
+      ],
+      [
+        "Avoid false conclusions",
+        "A lookup failure does not prove that a domain is unregistered or that a server is offline. Check the relevant registry or authoritative service, and distinguish a timeout from a negative result. Do not use approximate network information as evidence of personal identity."
+      ]
+    ],
+    "tools": [
+      "postcode-lookup",
+      "mobile-lookup",
+      "email-normalizer",
+      "coordinate-converter",
+      "ipv4-converter",
+      "whois-lookup",
+      "user-agent-parser",
+      "mac-address-generator"
+    ]
+  },
+  {
+    "slug": "development-release-checklist",
+    "title": "Prepare small code changes for a safer release",
+    "category": "Development",
+    "intro": "A checklist for formatting, configuration and repository hygiene.",
+    "sections": [
+      [
+        "Separate formatting from correctness",
+        "Format a small source file and run its tests. Minification should preserve behavior; retain original source for debugging. SQL formatting does not prevent injection."
+      ],
+      [
+        "Protect configuration",
+        "Use fictional environment variables in examples. Check tracked files separately because gitignore does not remove existing tracked secrets. Review permissions rather than granting broad write access."
+      ],
+      [
+        "Document and measure",
+        "Render architecture diagrams using the target Mermaid version. Token counts depend on the tokenizer; use the model-specific count when estimating input limits."
+      ]
+    ],
+    "tools": [
+      "code-beautifier",
+      "code-minifier",
+      "sql-formatter",
+      "chmod-calculator",
+      "gitignore-generator",
+      "env-parser",
+      "mermaid-editor",
+      "token-counter"
+    ]
+  },
+  {
+    "slug": "identifiers-and-integrity",
+    "title": "Choose identifiers and integrity checks for application data",
+    "category": "Security",
+    "intro": "Distinguish random identifiers, hashes and keyed authentication.",
+    "sections": [
+      [
+        "Match the purpose",
+        "An identifier distinguishes records but does not grant access. Use an appropriate cryptographic random generator for secrets; a time-sortable identifier can expose generation time."
+      ],
+      [
+        "Check integrity",
+        "A hash can compare two byte sequences. HMAC additionally uses a secret key to authenticate a message. Use synthetic test data and reviewed implementations."
+      ],
+      [
+        "Protect passwords",
+        "A strength estimate cannot detect every compromised password. Use unique passwords and appropriate password hashing on the server; never paste production credentials into demonstration tools."
+      ],
+      [
+        "Compare identifiers with checksums",
+        "Generate two UUIDs and observe that their values differ. Then hash the same sample text twice with SHA-256: the digest should be identical. Change one character and compare again. UUIDs identify records; hashes help compare content. Neither establishes who created the data."
+      ],
+      [
+        "Verify the source of a checksum",
+        "A checksum downloaded from the same compromised source as a file cannot establish authenticity. Obtain the expected digest through a trusted channel or verify a digital signature. Use the exact file bytes, because line endings and encoding can change the digest."
+      ]
+    ],
+    "tools": [
+      "random-string",
+      "hash-generator",
+      "password-strength",
+      "uuid-generator",
+      "ulid-generator",
+      "hmac-generator"
+    ]
+  },
+  {
+    "slug": "image-assets-and-print",
+    "title": "Prepare image assets for websites and printed materials",
+    "category": "Creative",
+    "intro": "Check dimensions, transparency and permissions before exporting assets.",
+    "sections": [
+      [
+        "Set the output requirements",
+        "Check platform icon sizes and official photo requirements. For printed barcodes, test a physical sample and obtain legitimate product identifiers where required."
+      ],
+      [
+        "Inspect edges and colors",
+        "A transparent cutout can show halos on a contrasting background. GIF palettes limit colors; compare gradients after export. Check image slices for missing pixels at their boundaries."
+      ],
+      [
+        "Review rights and delivery",
+        "Only remove watermarks from assets you are authorized to modify. Base64 generally increases size; untrusted SVG needs security review. Image-only PDFs are not automatically searchable."
+      ],
+      [
+        "Calculate dimensions for a print job",
+        "A 6 by 4 inch image at 300 pixels per inch needs 1800 by 1200 pixels. A 900 by 600 pixel original supplies only 150 pixels per inch at that size. Upscaling changes the pixel count but does not recover missing original detail."
+      ],
+      [
+        "Check the final delivery",
+        "Ask the printer about bleed, color profile and accepted formats. Keep text and logos as vectors where possible. Export a proof, inspect edges and transparency, and confirm that cropping does not remove essential content. A browser preview cannot guarantee a particular printed color."
+      ]
+    ],
+    "tools": [
+      "barcode-generator",
+      "image-to-base64",
+      "svg-to-datauri",
+      "image-slicer",
+      "image-watermark",
+      "watermark-remover",
+      "app-icon",
+      "id-photo",
+      "gif-maker",
+      "cutout",
+      "pdf-from-images"
+    ]
+  },
+  {
+    "slug": "csv-import-troubleshooting",
+    "title": "Why a CSV import breaks even when the spreadsheet looks fine",
+    "category": "Development",
+    "intro": "Diagnose shifted columns, missing leading zeros and unexpected characters before importing customer or inventory records.",
+    "sections": [
+      [
+        "Reproduce the problem with three rows",
+        "Imagine importing an inventory sheet where item 0012 becomes 12 and the description Red, large appears in two columns. Create a fictional three-row file containing those cases rather than sharing the real inventory. Include the header and one ordinary row so you can distinguish a general parsing failure from an unusual field."
+      ],
+      [
+        "Look at the raw text",
+        "A spreadsheet hides the separators that a CSV parser actually reads. The row 0012,\"Red, large\",5 contains three fields, not four. Quotes around the description protect its comma. A literal double quote inside a quoted field is normally doubled. Check whether your export uses commas, semicolons or tabs before choosing a parser."
+      ],
+      [
+        "Preserve identifiers as strings",
+        "An inventory identifier is not a quantity. Converting 0012 to a number loses information even though the arithmetic value is unchanged. Decide which columns are identifiers, dates and quantities before importing. In JSON, compare {\"id\":\"0012\",\"qty\":5} with {\"id\":12,\"qty\":5}; only the first preserves the original identifier."
+      ],
+      [
+        "Investigate encoding and line endings",
+        "If names containing accents display incorrectly, determine the source encoding before attempting replacements. A UTF-8 byte order mark may also affect the first header in some importers. Quoted fields can contain line breaks, so splitting a CSV file on every newline is not a reliable parsing strategy."
+      ],
+      [
+        "Validate before committing",
+        "Compare the number of records, required columns and a few known values with the source. Use the CSV-to-JSON tool to inspect a synthetic sample and the JSON formatter to read the result. A successful conversion does not establish that a database import will satisfy uniqueness constraints or business rules."
+      ],
+      [
+        "When the file is too sensitive",
+        "Do not paste actual customer addresses, payroll records or access tokens into a diagnostic example. Recreate the problematic punctuation and data types using fictional values. Keep the original export and test the import in a non-production environment before replacing existing records."
+      ]
+    ],
+    "tools": [
+      "csv-json",
+      "json-formatter",
+      "text-diff",
+      "char-encoding"
+    ]
+  },
+  {
+    "slug": "pdf-application-package",
+    "title": "Build a PDF application package that is easy to review",
+    "category": "Documents",
+    "intro": "A practical workflow for arranging certificates, supporting pages and scanned documents without losing important information.",
+    "sections": [
+      [
+        "Start with the recipient's requirements",
+        "Before opening a PDF editor, check whether the recipient wants one file or several, a maximum size, a particular page order or searchable text. A university application and a supplier quotation may have very different requirements. Write a short page inventory so you know what the finished package should contain."
+      ],
+      [
+        "Make a working copy",
+        "Suppose the package contains a one-page cover, a two-page form and three one-page certificates. The expected total is six pages. Keep each original separately, especially digitally signed documents. Editing a signed file can invalidate its signature, so ask whether a signed original must be submitted separately."
+      ],
+      [
+        "Inspect scans before combining",
+        "A photograph of a document may have perspective distortion, shadows or clipped edges. Check the smallest printed text at normal viewing size. Rotate the page if necessary and preserve all required stamps and margins. Converting an image into a PDF does not automatically create searchable text."
+      ],
+      [
+        "Arrange pages for the reader",
+        "Put the cover and form first if that matches the instructions, then supporting evidence in the order referenced by the form. Use the page organization tool to inspect the sequence. If the recipient requires printed page numbers, check that they do not obscure existing text or signatures."
+      ],
+      [
+        "Check the exported file",
+        "Open the output in a different PDF viewer and compare its page count with your inventory. Search for a known phrase from a text-based page. If the phrase cannot be found on a scan, OCR may be needed. Inspect the first and last page and every transition between source documents."
+      ],
+      [
+        "Avoid accidental disclosure",
+        "A black rectangle drawn over a name is not necessarily a secure redaction. Underlying text or annotations may remain accessible. Use a proper redaction workflow for sensitive records and verify the result independently. For confidential applications, use an approved processing environment."
+      ]
+    ],
+    "tools": [
+      "pdf-merge",
+      "pdf-organize",
+      "pdf-info",
+      "pdf-extract-text",
+      "pdf-from-images"
+    ]
+  },
+  {
+    "slug": "website-image-budget",
+    "title": "Plan an image budget for a small business website",
+    "category": "Creative",
+    "intro": "Work through a realistic homepage image delivery decision using dimensions, compression and visual inspection.",
+    "sections": [
+      [
+        "List the images that actually appear",
+        "A small business homepage might have one hero photograph, six service thumbnails and a logo. Each has a different job. The hero establishes context, thumbnails help visitors distinguish services and the logo identifies the business. Exporting every image at the same dimensions wastes bandwidth or reduces clarity."
+      ],
+      [
+        "Calculate dimensions from the layout",
+        "If a thumbnail displays at 320 CSS pixels wide, a 640-pixel source is a reasonable candidate for a two-times-density display. A hero spanning 1200 CSS pixels needs a different source. These are starting points, not universal requirements: responsive layouts and device density determine which image is appropriate."
+      ],
+      [
+        "Compare formats with the same crop",
+        "Take a copy of a photograph and export JPEG and WebP versions at identical dimensions. Compare actual file sizes and look at faces, fine textures and gradients. For a transparent logo, test a format that preserves alpha. Do not choose a format solely because its extension sounds modern."
+      ],
+      [
+        "Set a measurable budget",
+        "For an illustrative page, a 250 KB hero plus six 60 KB thumbnails totals 610 KB of image data before the logo and other assets. Reducing each thumbnail to 40 KB saves 120 KB. Measure the actual exported files rather than assuming a compression percentage translates directly into a page-speed improvement."
+      ],
+      [
+        "Deliver assets appropriately",
+        "Responsive image candidates allow a browser to select a suitable size. Reserve image dimensions in the layout to reduce unexpected shifts. Avoid lazy-loading the main above-the-fold image by default; below-the-fold images are better candidates. Measure the real page on a constrained mobile connection."
+      ],
+      [
+        "Finish with a visual and rights check",
+        "Inspect the exported assets at their intended display sizes and keep original photographs separately. Verify permission to publish each image and check metadata for private location information. A smaller file is only a win if it still communicates what the visitor needs to see."
+      ]
+    ],
+    "tools": [
+      "image-cropper",
+      "image-compressor",
+      "image-converter",
+      "image-inspector",
+      "favicon-generator"
+    ]
+  },
+  {
+    "slug": "date-time-api-checklist",
+    "title": "Prevent date and time bugs in API integrations",
+    "category": "Development",
+    "intro": "A worked guide to timestamps, time zones, date-only fields and calendar boundaries.",
+    "sections": [
+      [
+        "Identify what the field represents",
+        "A birthday is usually a calendar date, while an order submission is an instant. A scheduled appointment may need both a local time and a named time zone. Treating all three as interchangeable timestamps can shift a date or change the intended appointment time."
+      ],
+      [
+        "Check timestamp units first",
+        "Unix time 1700000000 in seconds represents 2023-11-14 22:13:20 UTC. The same instant in milliseconds is 1700000000000. If an API expects milliseconds and receives seconds, the resulting date can be decades away from the intended value. Document the unit explicitly."
+      ],
+      [
+        "Keep offsets and zones distinct",
+        "An offset such as +05:00 describes a difference from UTC at a particular instant. A named zone can include historical or seasonal rules. For recurring appointments, preserve the intended local time and zone rather than assuming a fixed offset is always sufficient."
+      ],
+      [
+        "Test calendar boundaries",
+        "January 1, 2021 belongs to ISO week 53 of 2020. Reporting code that groups by calendar year and ISO week number independently can mislabel that record. Include leap days, month ends and dates around New Year in a small regression set."
+      ],
+      [
+        "Compare API payloads",
+        "A fictional payload might contain createdAt: 2023-11-14T22:13:20Z and birthDate: 1990-06-15. The first identifies an instant and the second a date. Check the API contract before converting either field. Use the timestamp tool for a known instant and inspect the JSON representation separately."
+      ],
+      [
+        "Verify the receiving system",
+        "A correct conversion in a browser does not prove that a database driver, server serializer or reporting application uses the same rules. Run an end-to-end test and compare the stored value with the displayed value in the intended zone. Avoid using real personal records for debugging."
+      ]
+    ],
+    "tools": [
+      "timestamp",
+      "date-calculator",
+      "iso-week",
+      "json-formatter"
+    ]
+  },
+  {
+    "slug": "qr-code-campaign-checklist",
+    "title": "Create and test a QR code before printing a campaign",
+    "category": "Creative",
+    "intro": "A practical pre-print checklist for menus, posters and product information cards.",
+    "sections": [
+      [
+        "Decide what the scan should do",
+        "A restaurant menu, event poster and product card have different destinations. Start with a stable HTTPS page that works on a phone. If the destination might change, use a redirect under your control and maintain it for as long as the printed material is in circulation."
+      ],
+      [
+        "Inspect the destination before encoding",
+        "For a fictional campaign URL https://example.com/menu?source=poster, confirm the domain, path and parameter separately. Encode parameter values when they contain spaces or reserved characters. Do not put private access tokens or customer identifiers into a publicly printed code."
+      ],
+      [
+        "Generate a simple test asset",
+        "Generate the code using the final URL rather than a temporary preview address. Keep strong contrast and a clear quiet zone around the symbol. A decorative logo or background can reduce readability if it obscures important modules. Longer URLs may produce denser symbols."
+      ],
+      [
+        "Test the physical result",
+        "Print a single proof at the intended size. Scan it using more than one phone, at realistic distances and under ordinary lighting. A code that scans from a large desktop preview may fail on a small glossy label. Check that the opened page is the intended destination, not merely that a scanner recognizes the symbol."
+      ],
+      [
+        "Measure without misleading visitors",
+        "If campaign attribution is needed, use a descriptive campaign parameter and respect applicable privacy requirements. A scan is not necessarily a purchase or a unique person. Do not use deceptive redirects or encourage visitors to click advertising as part of the scan workflow."
+      ],
+      [
+        "Keep a maintenance record",
+        "Record the encoded URL, artwork version and print date. Periodically check that the destination still works. A static printed code cannot be edited remotely; only a destination or redirect that you control can be changed after printing."
+      ]
+    ],
+    "tools": [
+      "qr-generator",
+      "qr-decoder",
+      "url-parser",
+      "url-encoder",
+      "image-inspector"
+    ]
+  },
+  {
+    "slug": "json-contract-testing",
+    "title": "Test an API payload before it reaches your database",
+    "category": "Development",
+    "intro": "Build positive and negative API test cases that distinguish valid JSON from valid business data.",
+    "sections": [
+      [
+        "Start with the contract",
+        "Suppose an order API expects a string orderId, an integer quantity and an optional note. Write a fictional valid payload before testing invalid cases. The value \"0017\" must remain a string if leading zeros matter. A formatter alone cannot enforce this requirement."
+      ],
+      [
+        "Build a negative test set",
+        "Try a missing quantity, a null quantity, a decimal quantity and a string containing digits. These cases are all different from malformed JSON. Decide which should be rejected by the documented API contract rather than relying on automatic type conversion."
+      ],
+      [
+        "Inspect nested records",
+        "For an order containing items, use a JSONPath expression such as $.items[*].quantity to inspect quantities without manually reading every property. Compare two payloads with a diff when a client update changes the structure."
+      ],
+      [
+        "Check the generated schema",
+        "A schema inferred from one sample cannot know all optional fields, allowed ranges or business rules. Add explicit constraints from the actual API specification and test the schema against both valid and invalid samples."
+      ],
+      [
+        "Verify the server",
+        "Send the synthetic cases to a test environment. Confirm the HTTP status, validation response and absence of unintended database changes. Keep production tokens and customer information out of examples."
+      ]
+    ],
+    "tools": [
+      "json-formatter",
+      "json-diff",
+      "json-schema-generator",
+      "jsonpath"
+    ]
+  },
+  {
+    "slug": "password-storage-basics",
+    "title": "Understand password hashing before building a login system",
+    "category": "Security",
+    "intro": "Learn how salted password hashes, verification and server-side cost settings fit into a secure login workflow.",
+    "sections": [
+      [
+        "Separate storage from transport",
+        "A login system needs protected transport and secure password storage. HTTPS does not replace password hashing, and hashing does not replace HTTPS. A reversible encoding such as Base64 is not a password protection mechanism."
+      ],
+      [
+        "Use a fictional test password",
+        "Hash the same invented password twice with bcrypt. Different salts normally produce different stored strings. A verification function uses the stored parameters to check a candidate; generating a fresh hash and comparing strings is not the correct approach."
+      ],
+      [
+        "Choose settings for the server",
+        "Password hashing is deliberately expensive. Benchmark an appropriate cost on the deployment hardware and consider denial-of-service limits. Bcrypt has a byte-length limit; check the library behavior. For new systems consider current guidance on dedicated password hashing algorithms."
+      ],
+      [
+        "Do not confuse strength with safety",
+        "A long password can still be compromised through reuse or phishing. A strength estimator cannot establish that a password has never leaked. Encourage unique passwords and suitable multifactor authentication."
+      ],
+      [
+        "Review the complete login flow",
+        "Use a reviewed authentication library, rate limiting and secure session handling. Never paste real passwords or signing keys into a public demonstration. Test account recovery and error handling separately from password hashing."
+      ]
+    ],
+    "tools": [
+      "bcrypt",
+      "password-strength",
+      "random-string",
+      "hash-generator"
+    ]
+  },
+  {
+    "slug": "responsive-icon-checklist",
+    "title": "Prepare a favicon and app icon that remain readable at small sizes",
+    "category": "Creative",
+    "intro": "Create a recognizable browser favicon and app icon, then inspect the smallest exports and deployed references.",
+    "sections": [
+      [
+        "Start with a simple mark",
+        "A detailed company logo can look attractive on a large sign and become unreadable in a browser tab. Select a recognizable symbol with clear contrast. Keep a vector or high-resolution original rather than repeatedly resizing a tiny export."
+      ],
+      [
+        "Inspect the smallest size first",
+        "Export a test at 16 and 32 pixels. View it at actual size instead of zooming in. If thin strokes disappear, simplify the mark or adjust spacing in the source artwork. Test it against both light and dark backgrounds."
+      ],
+      [
+        "Respect platform differences",
+        "A browser favicon and a mobile app icon have different requirements. Some platforms mask the outer edges of an icon or require particular background behavior. Check current target specifications before generating a final package."
+      ],
+      [
+        "Verify the deployed files",
+        "Inspect dimensions, format and transparency. Confirm the HTML references the correct icon and that the manifest uses the intended assets. Browser caching may retain an older favicon even after the file changes."
+      ],
+      [
+        "Keep an asset record",
+        "Retain the original artwork, export settings and licensing information. Test the live page in multiple browsers and on a mobile home screen when relevant. A successful export does not prove every platform will display it correctly."
+      ]
+    ],
+    "tools": [
+      "favicon-generator",
+      "app-icon",
+      "image-converter",
+      "image-inspector"
+    ]
+  },
+  {
+    "slug": "loan-estimate-comparison",
+    "title": "Compare loan estimates without focusing only on monthly payments",
+    "category": "Calculators",
+    "intro": "Compare two fictional fixed-rate repayment schedules and understand how term length affects total borrowing cost.",
+    "sections": [
+      [
+        "Write down the assumptions",
+        "For a fictional loan of 10000 at a fixed annual nominal rate of 6%, compare 24 and 48 monthly payments. Assume no fees and ordinary monthly amortization. Real lenders may use different conventions or charge additional costs."
+      ],
+      [
+        "Understand the trade-off",
+        "Under these assumptions the 24-month payment is about 443.21 and the 48-month payment about 234.85. The longer term lowers the monthly obligation but increases total interest. Use the same principal and rate when comparing terms."
+      ],
+      [
+        "Check total repayment",
+        "Multiply the estimated payment by the number of payments, allowing for rounding and the final installment. The shorter example totals roughly 10637 and the longer roughly 11273. A small monthly difference can accumulate over years."
+      ],
+      [
+        "Account for missing costs",
+        "Origination fees, insurance, taxes, variable rates and early repayment conditions may change the actual cost. A calculator cannot infer these from a nominal interest rate alone. Compare the lender's documented total cost and payment schedule."
+      ],
+      [
+        "Use the estimate appropriately",
+        "Treat the result as a planning example rather than a quotation or eligibility decision. Verify the currency, rate period and term units. If the loan has irregular payments or a balloon balance, a standard amortization estimate may not apply."
+      ]
+    ],
+    "tools": [
+      "loan-calculator",
+      "percentage-calculator",
+      "web-calculator"
+    ]
+  },
+  {
+    "slug": "markdown-publishing-review",
+    "title": "Review Markdown before publishing documentation",
+    "category": "Writing",
+    "intro": "Check headings, tables, links and HTML safety before releasing Markdown documentation.",
+    "sections": [
+      [
+        "Use a small representative document",
+        "Create a sample containing a heading, a list, a link, a code block and a table. Include a literal pipe inside a table cell and an ampersand in ordinary text. This exposes rendering differences that a plain paragraph will not reveal."
+      ],
+      [
+        "Check the target renderer",
+        "Markdown dialects differ in table support, heading anchors and raw HTML handling. A preview in one renderer is not proof that another publishing system will produce the same result. Test the actual destination."
+      ],
+      [
+        "Inspect links and headings",
+        "Use descriptive link text and a logical heading hierarchy. If a heading becomes a URL slug, check for collisions and avoid changing established public URLs without redirects. Test internal links after renaming sections."
+      ],
+      [
+        "Handle untrusted markup",
+        "Converting Markdown to HTML is not the same as sanitizing it. If users can submit content, use a suitable sanitizer and review the embedding context. Do not assume a preview is safe merely because the source looks like text."
+      ],
+      [
+        "Review changes before release",
+        "Compare the revised source with the original using a diff. Inspect the rendered document on a narrow screen, especially long code lines and tables. Preserve the original source and verify that examples remain accurate."
+      ]
+    ],
+    "tools": [
+      "markdown-to-html",
+      "markdown-table",
+      "text-diff",
+      "slug-generator"
+    ]
+  }
 ];
