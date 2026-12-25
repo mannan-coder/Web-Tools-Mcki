@@ -68,8 +68,8 @@ export const buildLoan = (input: LoanInput): LoanSummary => {
       let remaining = principal;
       for (let period = 1; period <= months; period += 1) {
         const interestPart = remaining * monthlyRate;
-        const principalPart = period === months ? remaining : Math.min(remaining, regularPrincipal);
-        remaining = Math.max(0, remaining - principalPart);
+        const principalPart = regularPrincipal;
+        remaining = period === months ? 0 : principal * ((months - period) / months);
         rows.push({
           period,
           payment: principalPart + interestPart,
