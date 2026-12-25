@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { tools, type Locale } from '../../data/tools';
+import { categoryEntries, toolsInCategory } from '../../lib/tool-order';
+import { supportedLocales, homePath } from '../../lib/i18n';
+export function getStaticPaths(){return supportedLocales.map(locale=>({params:{locale}}));}
+const locale=Astro.params.locale as Locale;
+const zh=locale==='zh';
+const home=homePath(locale);
+const categories=categoryEntries();
+---
+<BaseLayout locale={locale} title={zh?'全部工具 | MCKI':'All online tools | MCKI'} description={zh?'浏览和搜索全部在线工具。':'Browse and search the complete MCKI directory of JSON, text, developer, image, PDF and calculator utilities.'} pathname={`/${locale}/tools/`}>
+<div class="tool-page-shell"><article class="tool-page">
+<nav aria-label="Breadcrumb"><a href={home}>Home</a> › <span aria-current="page">{zh?'全部工具':'All tools'}</span></nav>
+<a class="mcki-back" href={home+'#explore-title'}>← {zh?'返回分类':'Back to categories'}</a>
+<header class="tool-page-head"><div class="tool-page-intro"><p class="studio-tool-kicker">MCKI / DIGITAL TOOLBOX</p><h1 class="tool-page-title">{zh?'全部工具':'All tools'}</h1><p>{zh?'按分类浏览或搜索工具。':'Find the right utility by category or search the complete directory.'}</p></div></header>
+<nav class="directory-nav" aria-label="Categories">{categories.map(([key,label])=><a class="mcki-back" href={`/${locale}/category/${key}/`}>{label[locale]}</a>)}</nav>
+<section class="home-section tool-directory" id="all-tools" aria-labelledby="all-tools-title">
+  <div class="directory-controls"><label for="directory-filter">{zh ? '筛选工具' : 'Filter tools'}</label><input id="directory-filter" type="search" placeholder={zh ? '搜索工具' : 'Type to filter the directory…'} /><button type="button" id="directory-reset">{zh ? '重置' : 'Reset'}</button><span id="directory-count" role="status"></span></div>
+  <div class="section-heading">
+    <h2 id="all-tools-title">{zh ? `全部 ${tools.length} 个工具` : `Explore all ${tools.length} tools`}</h2>
+  </div>
+  {categories.map(([category, label]) => (
+    <section class="tool-category" id={category} data-category={category} aria-labelledby={`${category}-title`}>
+      <h3 id={`${category}-title`}>{label[locale]}</h3>
+      <div class="tool-grid">
+        {toolsInCategory(category).map((tool) => <ToolCard tool={tool} locale={locale} />)}
+      </div>
+    </section>
+  ))}
+</section>
+<a class="mcki-back" href={home+'#explore-title'}>← {zh?'返回首页':'Back to homepage'}</a>
+</article></div>
+</BaseLayout>
+<script>
+ const filter = document.querySelector<HTMLInputElement>('#directory-filter');
+ const status = document.querySelector('#directory-count');
+ const update = () => {
+   const term = (filter?.value ?? '').trim().toLowerCase();
+   let count = 0;
+   document.querySelectorAll<HTMLElement>('.tool-directory .tool-category').forEach(section => {
+     let visible = 0;
+     section.querySelectorAll<HTMLElement>('.tool-card').forEach(card => {
+       const hay = `${card.textContent} ${card.dataset.slug}`.toLowerCase();
+       const match = term.split(/\s+/).every(word => hay.includes(word));
+       card.hidden = !match;
+       if (match) visible++;
+     });
+     section.hidden = visible === 0;
+     count += visible;
+   });
+   if (status) status.textContent = String(count);
+ };
+ filter?.addEventListener('input', update);
+ document.querySelector('#directory-reset')?.addEventListener('click', () => { if(filter) { filter.value = ''; update(); filter.focus(); } });
+ if(filter) filter.value=new URLSearchParams(location.search).get('q')??'';
+ update();
+ document.addEventListener('keydown', event => {
+   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); document.querySelector<HTMLInputElement>('#home-search-input')?.focus(); }
+   if (event.key === 'Escape') document.querySelector('#home-search-results')?.setAttribute('hidden','');
+ });
+</script>
+<style>.directory-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:1rem}.tool-directory [hidden]{display:none!important}</style>
