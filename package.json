@@ -80,14 +80,15 @@
     "verify:supply-chain": "node scripts/verify-supply-chain.mjs",
     "verify:content-seo": "node --experimental-strip-types scripts/verify-content-seo.mjs",
     "verify:release-safety": "node scripts/verify-release-safety.mjs",
-    "deploy:worker": "npm run release:verify && wrangler deploy --config ./wrangler.toml",
+    "deploy:worker": "node scripts/check-launch.mjs --worker && npm run release:verify && wrangler deploy --config ./wrangler.toml",
     "verify:productivity": "node --experimental-strip-types scripts/verify-productivity.mjs",
     "verify:csv": "node --experimental-strip-types scripts/verify-csv.mjs",
     "audit:seo": "node --experimental-strip-types scripts/audit-built-seo.mjs",
     "audit:assets": "node scripts/audit-assets.mjs",
     "audit:secrets": "node scripts/audit-secrets.mjs",
     "verify:cms-security": "node --experimental-strip-types scripts/verify-cms-security.mjs",
-    "audit:malware": "node scripts/audit-malware.mjs"
+    "audit:malware": "node scripts/audit-malware.mjs",
+    "check:launch:worker": "node scripts/check-launch.mjs --worker"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.0",
