@@ -1,6 +1,9 @@
 name: Dependency remediation assessment
 on:
   workflow_dispatch:
+  push:
+    branches: [development]
+    paths: ['.github/workflows/dependency-remediation.yml']
 permissions:
   contents: read
 jobs:
