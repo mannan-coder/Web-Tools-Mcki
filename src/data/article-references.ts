@@ -188,5 +188,7 @@ export const articleReferences: Record<string, [string,string][]> = {
       "CommonMark specification",
       "https://spec.commonmark.org/"
     ]
-  ]
+  ],
+  "understand-percentages": [["OpenStax prealgebra: percent", "https://openstax.org/books/prealgebra-2e/pages/6-1-understand-percent"]],
+  "loan-estimate-comparison": [["Consumer Financial Protection Bureau: loan estimate explainer", "https://www.consumerfinance.gov/owning-a-home/loan-estimate/"]]
 };
