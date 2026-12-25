@@ -130,3 +130,36 @@ const specials: Array<{ token: string; text: string }> = [
 <script>
   import '../scripts/crontab';
 </script>
+
+<section class="wk cron-builder" data-cron-builder>
+ <div class="wk-bar"><strong>Cron Expression Builder</strong><button type="button" class="wk-btn wk-btn-active" data-build-cron>Build expression</button></div>
+ <p>Build a schedule visually, then load it into the existing run-time calculator. Minute steps reset each hour; monthly dates may be skipped in shorter months. Actual execution depends on scheduler timezone and daylight saving rules.</p>
+ <div class="cron-builder-fields">
+ <label>Dialect<select data-build-dialect><option value="linux">Linux</option><option value="spring">Spring</option><option value="quartz">Quartz</option></select></label>
+ <label>Schedule<select data-build-mode><option value="daily">Daily</option><option value="weekdays">Weekdays</option><option value="monthly">Monthly</option><option value="interval">Minute step</option></select></label>
+ <label>Hour (0–23)<input type="number" min="0" max="23" value="9" data-build-hour /></label>
+ <label>Minute (0–59)<input type="number" min="0" max="59" value="0" data-build-minute /></label>
+ <label>Day of month<input type="number" min="1" max="31" value="1" data-build-day /></label>
+ <label>Minute step<input type="number" min="1" max="59" value="15" data-build-interval /></label>
+ </div>
+ <label>Generated expression<input readonly data-build-output /></label>
+ <button type="button" class="wk-btn" data-build-use disabled>Load into calculator</button>
+ <div role="status" data-build-status>Ready.</div>
+</section>
+<style>
+.cron-builder{margin-top:24px;padding:16px;gap:12px}.cron-builder-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.cron-builder input,.cron-builder select{display:block;width:100%;box-sizing:border-box;padding:10px;background:var(--surface,#202020);color:inherit;border:1px solid #777}
+</style>
+<script>
+import {buildCron} from '../lib/cron-builder';
+const panel=document.querySelector<HTMLElement>('[data-cron-builder]');
+if(panel){
+ const field=(name:string)=>panel.querySelector<HTMLInputElement|HTMLSelectElement>('[data-build-'+name+']')!;
+ const status=panel.querySelector<HTMLElement>('[data-build-status]')!;
+ const use=panel.querySelector<HTMLButtonElement>('[data-build-use]')!;
+ let dialect='linux';
+ const refresh=()=>{const mode=field('mode').value;for(const name of ['hour','minute','day','interval'])field(name).disabled=name==='interval'?mode!=='interval':name==='day'?mode!=='monthly':mode==='interval';field('output').value='';use.disabled=true;};
+ panel.addEventListener('change',refresh);refresh();
+ panel.querySelector('[data-build-cron]')?.addEventListener('click',()=>{try{dialect=field('dialect').value;const mode=field('mode').value;const number=(name:string)=>field(name).value.trim()===''?NaN:Number(field(name).value);field('output').value=buildCron(dialect as Parameters<typeof buildCron>[0],mode as Parameters<typeof buildCron>[1],number('minute'),number('hour'),number('day'),number('interval'));use.disabled=false;status.textContent='Expression generated.';}catch(e){field('output').value='';use.disabled=true;status.textContent=e instanceof Error?e.message:String(e);}});
+ use.addEventListener('click',()=>{document.querySelector<HTMLButtonElement>('[data-crontab] [data-dialect="'+dialect+'"]')?.click();const input=document.querySelector<HTMLInputElement>('#cron-expression');if(input){input.value=field('output').value;input.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector<HTMLButtonElement>('[data-crontab-run]')?.click();status.textContent='Loaded into calculator.';}});
+}
+</script>
