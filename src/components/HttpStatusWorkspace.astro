@@ -86,7 +86,7 @@ if(panel){const input=panel.querySelector<HTMLTextAreaElement>('[data-header-inp
 <section class="wk header-analysis" data-curl-converter>
  <div class="wk-bar"><strong>cURL to JavaScript Fetch</strong><button class="wk-btn wk-btn-active" type="button" data-convert>Convert</button></div>
  <p>Convert a sample POSIX-style cURL command into JavaScript Fetch code. Requests are never sent. Unsupported options are rejected; browser CORS and header restrictions still apply. Remove credentials before pasting.</p>
- <label>cURL command<textarea data-curl-input rows="6" spellcheck="false">curl -X POST -H 'Content-Type: application/json' -d '{"name":"MCKI"}' https://example.com/api</textarea></label>
+ <label>cURL command<textarea data-curl-input rows="6" spellcheck="false">{`curl -X POST -H 'Content-Type: application/json' -d '{"name":"MCKI"}' https://example.com/api`}</textarea></label>
  <label>Generated JavaScript<textarea data-curl-output rows="12" readonly></textarea></label>
  <div role="status" data-curl-status>Ready.</div>
 </section>
