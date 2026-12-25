@@ -122,6 +122,17 @@ const adsEnabled = false; // No ad requests until certified CMP integration.
           }
         }catch{/* Storage may be disabled. */}
       }
+      try{
+        const raw=sessionStorage.getItem('mcki-template-transfer');sessionStorage.removeItem('mcki-template-transfer');
+        if(raw){const item=JSON.parse(raw);const allowed=['json-formatter','csv-json','markdown-to-html','markdown-resume','yaml-json','url-params'];if(allowed.includes(slug)&&item.path?.replace(/\/$/,'')===location.pathname.replace(/\/$/,'')&&typeof item.text==='string'&&item.text.length<=100000&&item.expires>Date.now()){
+          const field=document.querySelector<HTMLTextAreaElement>('textarea.tool-input, textarea[data-markdown]');
+          const panel=document.createElement('div');panel.className='wk-actions';
+          const note=document.createElement('span');note.textContent='Template received. Review before using.';
+          const accept=document.createElement('button');accept.type='button';accept.className='wk-btn';accept.textContent=field?'Use template':'Copy template';
+          accept.addEventListener('click',async()=>{if(field){if(field.value.trim()&&!confirm('Replace current input?'))return;field.value=item.text;field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();panel.remove();}else{try{await navigator.clipboard.writeText(item.text);note.textContent='Copied. Paste into the tool.';}catch{note.textContent='Clipboard unavailable. Return to the template library.';}}});
+          const discard=document.createElement('button');discard.type='button';discard.textContent='Discard';discard.addEventListener('click',()=>panel.remove());panel.append(note,accept,discard);document.querySelector('#main-content')?.prepend(panel);
+        }}
+      }catch{/* Storage unavailable. */}
       const output=document.querySelector<HTMLTextAreaElement>('[data-tool-workspace] textarea.tool-output');
       if(output&&routes[slug]&&location.pathname.startsWith('/en/')){
         const panel=document.createElement('div');panel.className='wk-actions';panel.style.flexWrap='wrap';
