@@ -181,7 +181,7 @@ if(panel){
  const input=panel.querySelector<HTMLTextAreaElement>('[data-path-input]')!;
  const output=panel.querySelector<HTMLTextAreaElement>('[data-path-output]')!;
  const status=panel.querySelector<HTMLElement>('[data-path-status]')!;
- const run=(reverse:boolean)=>{try{if(input.value.length>500000)throw Error('Input exceeds 500,000 characters');const data=JSON.parse(input.value);const result=reverse?unflattenJson(data):flattenJson(data);const serialized=JSON.stringify(result,null,2);if(serialized.length>5000000)throw Error('Output too large');output.value=serialized;status.textContent='Completed.';}catch(e){output.value='';status.textContent=e instanceof Error?e.message:String(e);}};
+ const run=(reverse:boolean)=>{try{const limit=reverse?5000000:500000;if(input.value.length>limit)throw Error('Input exceeds '+limit.toLocaleString('en-US')+' characters');const data=JSON.parse(input.value);const result=reverse?unflattenJson(data):flattenJson(data);const serialized=JSON.stringify(result,null,2);if(serialized.length>5000000)throw Error('Output too large');output.value=serialized;status.textContent='Completed.';}catch(e){output.value='';status.textContent=e instanceof Error?e.message:String(e);}};
  panel.querySelector('[data-flatten]')?.addEventListener('click',()=>run(false));
  panel.querySelector('[data-unflatten]')?.addEventListener('click',()=>run(true));
  panel.querySelector('[data-reuse]')?.addEventListener('click',()=>{if(output.value)input.value=output.value;});
