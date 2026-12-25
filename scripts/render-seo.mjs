@@ -69,8 +69,11 @@ ${urls}
 // robots.txt 只是爬虫礼仪而不是访问控制，后台自身的鉴权才是真正的防线。
 writeFileSync(
   join(outDir, 'robots.txt'),
-  `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
+  `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /api$\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
 );
+
+// Public discovery summary; robots.txt remains the authoritative crawl policy.
+writeFileSync(join(outDir, 'llms.txt'), `# MCKI\n\n> Browser-based utilities for text, data, images, PDFs and calculations. Some lookup tools use external services.\n\n## Public resources\n- [Tools](${siteUrl}/en/)\n- [Workspaces](${siteUrl}/workspaces/)\n- [Knowledge Center](${siteUrl}/learn/)\n- [Editorial standards](${siteUrl}/editorial-standards/)\n- [Privacy](${siteUrl}/en/privacy/)\n- [Sitemap](${siteUrl}/sitemap.xml)\n`);
 
 // --- __SITE_URL__ placeholders in HTML -------------------------------------
 let replaced = 0;
