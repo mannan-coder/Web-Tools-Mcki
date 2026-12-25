@@ -598,3 +598,5 @@ textarea { min-height: 15rem; padding: .65rem .7rem; }
 .info-page :is(.assembly-actions,.batch-controls,.workspace-actions){gap:.75rem;align-items:center}
 .info-page :is(button,select,input):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:600px){.info-page{width:calc(100% - 1.5rem);padding-block:1rem}.info-page .info-hero{padding:1.25rem}.info-page :is(.assembly-actions,.batch-controls,.workspace-actions)>button{flex:1 1 130px}.info-page .batch-controls>label{flex:1 1 140px}}
+
+.seo-breadcrumbs{width:min(1240px,calc(100% - 2rem));margin:1rem auto;font-size:.85rem}.seo-breadcrumbs ol{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0}.seo-breadcrumbs li+li::before{content:"/";margin-right:.5rem;opacity:.6}.seo-breadcrumbs a{text-decoration:underline}.seo-breadcrumbs li{overflow-wrap:anywhere}
