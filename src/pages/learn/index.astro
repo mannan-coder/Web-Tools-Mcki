@@ -1,10 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { topics } from '../../data/topics';
+import ToolIcon from '../../components/ToolIcon.astro';
+import { tools } from '../../data/tools';
 import { articles } from '../../data/articles';
 ---
 <BaseLayout locale="en" title="Knowledge Center | MCKI" description="Practical guides for development, images, PDFs, security and everyday calculations." pathname="/learn/" singleLanguage={true}>
-<section class="knowledge-shell"><header class="info-hero"><p class="eyebrow">MCKI / KNOWLEDGE CENTER</p><h1>Practical guides for digital work.</h1><p>Practical workflows, examples and limitations for everyday digital work.</p></header><nav aria-label="Guide topics" class="info-body"><h2>Explore by topic</h2><div class="knowledge-grid">{topics.map(t=><a class="knowledge-card" href={`/learn/topic/${t.slug}/`}><h3>{t.name}</h3><p>{t.description}</p></a>)}</div></nav><h2>All guides</h2><div class="knowledge-grid">{articles.map(a=><a class="knowledge-card" href={`/learn/${a.slug}/`}><span>{a.category}</span><h2>{a.title}</h2><p>{a.intro}</p><strong>Read guide →</strong></a>)}</div></section>
+<section class="knowledge-shell mcki-learning"><nav aria-label="Breadcrumb"><a href="/">Home</a> › Knowledge center</nav><a class="mcki-back" href="/">← Back to home</a><header class="info-hero"><p class="eyebrow">MCKI / KNOWLEDGE CENTER</p><h1>Practical guides for digital work.</h1><p>Practical workflows, examples and limitations for everyday digital work.</p></header><nav aria-label="Guide topics" class="info-body"><h2>Explore by topic</h2><div class="knowledge-grid">{topics.map(t=><a class="knowledge-card" href={`/learn/topic/${t.slug}/`}><h3>{t.name}</h3><p>{t.description}</p></a>)}</div></nav><h2>All guides</h2><label for="guide-search">Find a practical guide</label><input id="guide-search" type="search" placeholder="Search topics, tasks or tools…"/><p id="guide-count" role="status"></p><div class="knowledge-grid">{articles.map(a=><a class="knowledge-card guide-result" data-guide={`${a.title} ${a.intro} ${a.category} ${a.tools.join(" ")}`} href={`/learn/${a.slug}/`}><span class="guide-icon" aria-hidden="true"><ToolIcon name={tools.find(t=>t.slug===a.tools[0])?.icon??"grid"}/></span><span>{a.category}</span><h2>{a.title}</h2><p>{a.intro}</p><strong>Read guide →</strong></a>)}</div></section>
 </BaseLayout>
 
 
+<script>
+const input=document.querySelector<HTMLInputElement>('#guide-search');const cards=Array.from(document.querySelectorAll<HTMLElement>('[data-guide]'));const count=document.getElementById('guide-count');function update(){const q=input?.value.trim().toLowerCase()??'';let n=0;for(const card of cards){card.hidden=!(card.dataset.guide??'').toLowerCase().includes(q);if(!card.hidden)n++;}if(count)count.textContent=n+' matching guides';}input?.addEventListener('input',update);update();
+</script>
+<style>.mcki-learning .guide-result{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.75rem;padding:1.5rem;border-radius:18px}.mcki-learning .guide-result[hidden]{display:none}.guide-icon{display:grid;place-items:center;width:64px;height:64px;color:var(--accent)}.guide-icon :global(svg){width:48px!important;height:48px!important}.guide-result strong{margin-top:auto}.guide-result:hover,.guide-result:focus-visible{border-color:var(--accent)}#guide-search{display:block;width:100%;max-width:720px;padding:1rem;margin-block:.5rem;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px}</style>
