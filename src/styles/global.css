@@ -644,3 +644,25 @@ textarea { min-height: 15rem; padding: .65rem .7rem; }
 .mcki-next-grid a{display:flex;flex-direction:column;gap:.65rem;color:var(--text);text-decoration:none}.mcki-next-grid a svg{color:var(--accent)}.mcki-next-grid a:hover{border-color:var(--accent)}
 .mcki-back:focus-visible,.mcki-next-grid a:focus-visible,.category-quicknav a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:700px){.mcki-usage-grid{grid-template-columns:1fr}.mcki-usage-grid article{padding:.85rem}.mcki-usage-grid .mcki-step-icon{float:left;margin-right:.75rem}.mcki-usage-grid h3{margin-top:0}.mcki-usage-grid p{clear:both;padding-top:.4rem}}
+
+/* Extend the original MCKI hero art direction across public surfaces.
+   Keep artwork behind content, never behind editable input text. */
+.home-section:not(.studio-library),.tool-category,.tool-page-head,.mcki-usage-strip,.mcki-workflow-next,.info-hero,.info-body>section,.knowledge-shell>.section-heading{
+ position:relative;isolation:isolate;min-width:0;
+ background:linear-gradient(110deg,var(--surface) 0%,color-mix(in srgb,var(--surface) 88%,transparent) 60%,color-mix(in srgb,var(--surface) 68%,transparent) 100%),url('/mcki-studio.svg') center right/cover no-repeat;
+ border:1px solid var(--line);border-radius:12px;
+ padding:clamp(1.25rem,3vw,3rem);
+}
+.home-section:not(.studio-library){margin-block:clamp(1.25rem,3vw,2.5rem)}
+.home-section .section-heading h2,.tool-category>h3,.mcki-workflow-next>h2,.info-body>section>h2{font-weight:760;font-size:clamp(1.45rem,2.7vw,2.4rem);letter-spacing:-.045em;line-height:1.15}
+.tool-directory.home-section{background:transparent;border:0;padding-inline:0}
+.tool-category{margin-block:1.25rem;scroll-margin-top:100px}
+.tool-card,.task-card,.mcki-next-grid a,.knowledge-card,.workspace-directory-card,.mcki-usage-grid article{background:color-mix(in srgb,var(--surface) 92%,var(--canvas));border:1px solid var(--line);border-radius:10px}
+.tool-card{padding:clamp(.9rem,1.5vw,1.35rem);min-height:100px}
+.tool-card-icon,.category-icon,.mcki-task-icon{background:var(--accent-soft);color:var(--accent);border:1px solid var(--line)}
+.tool-page-head{padding:clamp(1.5rem,4vw,3.5rem)}
+.tool-page-title,.info-hero h1{font-weight:800;letter-spacing:-.055em;font-size:clamp(2rem,4.3vw,3.75rem);line-height:1.06}
+.tool-page-intro>p:not(.studio-tool-kicker){max-width:72ch;line-height:1.65}
+.content-zone>section,.info-body>section{margin-block:clamp(1rem,2.5vw,2rem)}
+.site-footer{background:linear-gradient(0deg,var(--canvas),color-mix(in srgb,var(--surface) 88%,transparent)),url('/mcki-studio.svg') center/cover no-repeat}
+@media(max-width:700px){.home-section:not(.studio-library),.tool-category,.tool-page-head,.mcki-usage-strip,.mcki-workflow-next,.info-hero,.info-body>section{padding:1rem;border-radius:8px}.tool-directory.home-section{padding-inline:0}.tool-page-title,.info-hero h1{font-size:clamp(1.8rem,7vw,2.6rem)}}
