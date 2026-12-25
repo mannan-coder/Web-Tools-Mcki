@@ -73,6 +73,44 @@ try {
    }catch(e){errors.push(String(e));}
    results.push({path:'/en/text-counter/ functional',viewport:viewport.width,errors});
   }
+  {
+   const errors=[];
+   try{
+    await page.goto(base+'/image-workspace/',{waitUntil:'networkidle'});
+    const png=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=8;c.height=4;const x=c.getContext('2d');x.fillStyle='red';x.fillRect(0,0,8,4);return c.toDataURL('image/png').split(',')[1];}),'base64');
+    await page.locator('#batch-files').setInputFiles({name:'test.png',mimeType:'image/png',buffer:png});
+    await page.locator('#batch-width').fill('4');
+    await page.locator('#batch-height').fill('4');
+    await page.locator('#batch-format').selectOption('image/png');
+    await page.locator('#batch-run').click();
+    await page.waitForFunction(()=>document.querySelector('#batch-status')?.textContent==='1 of 1 images processed.');
+    const dimensions=await page.locator('#batch-results').innerText();
+    if(!dimensions.includes('4 × 2 pixels'))errors.push('Incorrect resize dimensions');
+    const link=page.locator('#batch-results a[download]');
+    const actual=await link.evaluate(async a=>{const b=await (await fetch(a.href)).blob();const im=await createImageBitmap(b);const result=[im.width,im.height,b.type];im.close();return result;});
+    if(JSON.stringify(actual)!==JSON.stringify([4,2,'image/png']))errors.push('Incorrect exported image');
+    const zipPromise=page.waitForEvent('download');
+    await page.locator('#batch-zip').click();
+    if((await zipPromise).suggestedFilename()!=='mcki-images.zip')errors.push('Incorrect ZIP filename');
+    await page.locator('#batch-clear').click();
+    if(await page.locator('#batch-results article').count())errors.push('Clear failed');
+    await page.goto(base+'/pdf-workspace/',{waitUntil:'networkidle'});
+    const {PDFDocument}=await import('pdf-lib');
+    const pdf=await PDFDocument.create();pdf.addPage();pdf.addPage();
+    await page.locator('#assembly-files').setInputFiles([{name:'test.pdf',mimeType:'application/pdf',buffer:Buffer.from(await pdf.save())},{name:'test.png',mimeType:'image/png',buffer:png}]);
+    await page.locator('#assembly-list input').fill('2');
+    await page.locator('#assembly-run').click();
+    await page.locator('#assembly-download').waitFor({state:'visible'});
+    const bytes=await page.locator('#assembly-download').evaluate(async a=>Array.from(new Uint8Array(await (await fetch(a.href)).arrayBuffer())));
+    const result=await PDFDocument.load(Uint8Array.from(bytes));
+    if(result.getPageCount()!==2)errors.push('Incorrect assembled page count');
+    await page.locator('#assembly-list input').fill('99');
+    await page.locator('#assembly-run').click();
+    await page.waitForFunction(()=>document.querySelector('#assembly-status')?.textContent?.includes('Could not assemble'));
+    if(await page.locator('#assembly-download').isVisible())errors.push('Invalid range exposed output');
+   }catch(e){errors.push(String(e));}
+   results.push({path:'Image and PDF workspace functional checks',viewport:viewport.width,errors});
+  }
   await page.close();
  }
 }finally{await browser.close();mkdirSync('release-report',{recursive:true});writeFileSync('release-report/browser.json',JSON.stringify(results,null,2));}
