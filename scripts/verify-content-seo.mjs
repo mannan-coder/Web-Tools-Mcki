@@ -44,3 +44,11 @@ console.log('Editorial coverage and duplicate section checks passed');
 for(const t of tools){const g=studioGuides[t.slug];for(const key of ['steps','example','caution','detail'])assert(typeof g[key]==='string'&&g[key].trim().length>0,'Missing guide '+key+': '+t.slug);}
 unique(tools.map(t=>studioGuides[t.slug].example),'Duplicate practical examples');
 console.log('Guide completeness and example uniqueness verified');
+
+const toolPage=readFileSync(new URL('../src/pages/[locale]/[tool].astro',import.meta.url),'utf8');
+assert(toolPage.includes("'@type':'WebApplication'"),'Missing application schema');
+assert(layout.includes("'@type':'Organization'"));
+assert(layout.includes("'@type':'WebSite'"));
+const topicPage=readFileSync(new URL('../src/pages/learn/topic/[topic].astro',import.meta.url),'utf8');
+assert(topicPage.includes("'@type':'CollectionPage'"));
+console.log('Structured data source checks passed');
