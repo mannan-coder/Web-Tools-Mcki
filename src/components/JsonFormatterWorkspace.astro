@@ -164,3 +164,26 @@ const sample = '{"project":"MCKI","tools":["JSON","Base64"],"active":true,"limit
 const panel=document.querySelector<HTMLElement>('[data-example-panel="jf-input"]');
 panel?.querySelector('[data-load-example]')?.addEventListener('click',()=>{const choice=panel.querySelector<HTMLSelectElement>('select');const input=document.querySelector<HTMLTextAreaElement>('#jf-input');const status=panel.querySelector('[data-example-status]');if(!choice?.value||!input)return;if(input.value!==input.dataset.sample&&input.value.trim()&&!window.confirm('Replace the current input with this example?'))return;input.value=choice.value;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();if(status)status.textContent='Example loaded.';});
 </script>
+
+<section class="wk path-transform" data-path-transform>
+ <div class="wk-bar"><strong>JSON Flatten / Unflatten</strong><div class="wk-actions"><button class="wk-btn" type="button" data-flatten>Flatten</button><button class="wk-btn" type="button" data-unflatten>Unflatten</button><button class="wk-link" type="button" data-reuse>Use result as input</button></div></div>
+ <p>Convert nested JSON to ordered path records and restore the original structure. Path arrays preserve dots in keys, empty containers and array indices.</p>
+ <div class="wk-grid"><label class="wk-pane">Input<textarea data-path-input rows="12" spellcheck="false">{JSON.stringify({user:{name:"MCKI"},tags:["JSON"],empty:{}},null,2)}</textarea></label><label class="wk-pane">Result<textarea data-path-output rows="12" readonly></textarea></label></div>
+ <div role="status" data-path-status>Ready.</div>
+</section>
+<style>
+.path-transform{margin-top:24px;padding:16px;gap:12px}.path-transform textarea{width:100%;box-sizing:border-box;min-height:220px;background:transparent;color:inherit;border:1px solid #777;padding:12px;resize:vertical;font:inherit}
+</style>
+<script>
+import {flattenJson,unflattenJson} from '../lib/json-path-records';
+const panel=document.querySelector<HTMLElement>('[data-path-transform]');
+if(panel){
+ const input=panel.querySelector<HTMLTextAreaElement>('[data-path-input]')!;
+ const output=panel.querySelector<HTMLTextAreaElement>('[data-path-output]')!;
+ const status=panel.querySelector<HTMLElement>('[data-path-status]')!;
+ const run=(reverse:boolean)=>{try{if(input.value.length>500000)throw Error('Input exceeds 500,000 characters');const data=JSON.parse(input.value);const result=reverse?unflattenJson(data):flattenJson(data);const serialized=JSON.stringify(result,null,2);if(serialized.length>5000000)throw Error('Output too large');output.value=serialized;status.textContent='Completed.';}catch(e){output.value='';status.textContent=e instanceof Error?e.message:String(e);}};
+ panel.querySelector('[data-flatten]')?.addEventListener('click',()=>run(false));
+ panel.querySelector('[data-unflatten]')?.addEventListener('click',()=>run(true));
+ panel.querySelector('[data-reuse]')?.addEventListener('click',()=>{if(output.value)input.value=output.value;});
+}
+</script>
