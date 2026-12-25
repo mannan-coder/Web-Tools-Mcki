@@ -5,6 +5,7 @@ import { highlightCode, languageLabel, type HighlightLanguage } from './highligh
 /** Above this size highlighting is skipped so typing stays responsive. */
 const MAX_HIGHLIGHT_LENGTH = 200_000;
 const DEBOUNCE_MS = 90;
+const MAX_GUTTER_LINES = 5000;
 
 /**
  * 文本行数。空串算 1 行 —— 编辑器里它就是一行空行，gutter 上要有「1」。
@@ -97,6 +98,7 @@ export class CodeEditor {
     const { container, code, textarea } = this.setup;
     const value = textarea.value;
     if (this.paintedValue === value && this.paintedLanguage === this.language) return;
+    const revision = ++this.revision;
     if (this.language === 'plaintext' || value.length > MAX_HIGHLIGHT_LENGTH) {
       this.paintedValue = value;
       this.paintedLanguage = this.language;
@@ -105,9 +107,8 @@ export class CodeEditor {
       this.paintGutter();
       return;
     }
-    const revision = (this.revision += 1);
     const markup = await highlightCode(value, this.language);
-    if (revision !== this.revision) return;
+    if (revision !== this.revision || textarea.value !== value) return;
     this.paintedValue = value;
     this.paintedLanguage = this.language;
     container.dataset.highlight = 'on';
@@ -129,7 +130,7 @@ export class CodeEditor {
   private paintGutter = (): void => {
     const gutter = this.setup.gutter;
     if (!gutter) return;
-    const lines = countLines(this.setup.textarea.value);
+    const lines = Math.min(MAX_GUTTER_LINES, countLines(this.setup.textarea.value));
     if (lines !== this.paintedLines) {
       this.paintedLines = lines;
       const fragment = document.createDocumentFragment();
