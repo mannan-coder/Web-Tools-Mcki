@@ -136,7 +136,7 @@ export const tools: Tool[] = [
     slug: 'json-diff', category: 'json', icon: 'file-diff',
     title: { en: 'JSON Diff', zh: 'JSON 对比' },
     description: {
-      en: 'Paste two JSON documents side by side and see the differences highlighted in the boxes themselves — removed lines in red, added lines in blue, updated as you type. Indentation is ignored.',
+      en: "Compare two JSON documents side by side and highlight changed lines while ignoring indentation differences.",
       zh: '并排粘贴两份 JSON，差异直接标在输入框里：删掉的行红色、新增的行蓝色，边改边看，不用点按钮。比较时忽略缩进。'
     },
     keywords: ['json diff', 'compare json', 'json compare', 'json difference', 'JSON 对比', 'JSON 比较', 'JSON 差异', '结构化对比']
@@ -144,7 +144,7 @@ export const tools: Tool[] = [
   {
     slug: 'base64', category: 'encoding', icon: 'binary',
     title: { en: 'Base64 Encoder and Decoder', zh: 'Base64 编码解码' },
-    description: { en: 'Encode text to Base64 or decode it back, handling UTF-8 correctly.', zh: '把文本编码成 Base64，或解码回文本，正确处理 UTF-8。' },
+    description: { en: "Encode UTF-8 text as Base64 or decode Base64 back to text. Encoding does not protect confidential information.", zh: '把文本编码成 Base64，或解码回文本，正确处理 UTF-8。' },
     keywords: ['base64 encode', 'base64 decode', 'base64 encoder', 'text to base64', 'base64 to text'],
     tabs: [
       { id: 'base64-encode', label: { en: 'Encode', zh: '编码' }, engine: 'base64', action: 0 },
@@ -154,7 +154,7 @@ export const tools: Tool[] = [
   {
     slug: 'url-encoder', category: 'encoding', icon: 'link',
     title: { en: 'URL Encoder and Decoder', zh: 'URL 编码解码' },
-    description: { en: 'Percent-encode a string for use in a URL, or decode one back.', zh: '把文本做百分号编码以便放进 URL，或解码回原文。' },
+    description: { en: "Percent-encode text for URL components or decode escaped characters when debugging query values.", zh: '把文本做百分号编码以便放进 URL，或解码回原文。' },
     keywords: ['url encode', 'url decode', 'percent encoding', 'url encoder', 'url decoder'],
     tabs: [
       { id: 'url-encode', label: { en: 'Encode', zh: '编码' }, engine: 'url-encoder', action: 0 },
@@ -164,7 +164,7 @@ export const tools: Tool[] = [
   {
     slug: 'html-entities', category: 'encoding', icon: 'code',
     title: { en: 'HTML Entity Encoder and Decoder', zh: 'HTML 实体编解码' },
-    description: { en: 'Escape HTML special characters, or turn entities back into text.', zh: '转义 HTML 特殊字符，或把实体还原成文本。' },
+    description: { en: "Convert HTML special characters to entities or decode entities into readable text for markup preparation.", zh: '转义 HTML 特殊字符，或把实体还原成文本。' },
     keywords: ['html encode', 'html decode', 'html entities', 'escape html', 'unescape html'],
     tabs: [
       { id: 'html-encode', label: { en: 'Escape', zh: '转义' }, engine: 'html-entities', action: 0 },
@@ -174,7 +174,7 @@ export const tools: Tool[] = [
   {
     slug: 'unicode', category: 'encoding', icon: 'languages',
     title: { en: 'Unicode Escape and Unescape', zh: 'Unicode 转义与还原' },
-    description: { en: 'Escape text into \\uXXXX sequences, or decode them back.', zh: '把文本转成 \\uXXXX 转义序列，或还原回文本。' },
+    description: { en: "Convert text to Unicode escape sequences and decode escaped text for programming and data inspection.", zh: '把文本转成 \\uXXXX 转义序列，或还原回文本。' },
     keywords: ['unicode escape', 'unicode unescape', 'text to unicode', 'unicode encoder', 'unicode decoder'],
     tabs: [
       { id: 'unicode-encode', label: { en: 'Escape', zh: '转义' }, engine: 'unicode', action: 0 },
@@ -184,7 +184,7 @@ export const tools: Tool[] = [
   {
     slug: 'binary-text', category: 'encoding', icon: 'file-digit',
     title: { en: 'Text and Binary Converter', zh: '文本与二进制互转' },
-    description: { en: 'Convert UTF-8 text to binary digits and back.', zh: '把 UTF-8 文本转成二进制数字，或还原回文本。' },
+    description: { en: "Convert UTF-8 text into binary byte sequences or decode binary bytes back into text.", zh: '把 UTF-8 文本转成二进制数字，或还原回文本。' },
     keywords: ['text to binary', 'binary to text', 'binary converter', 'utf8 to binary'],
     tabs: [
       { id: 'text-to-binary', label: { en: 'Text → Binary', zh: '文本转二进制' }, engine: 'text-to-binary', action: 0 },
@@ -194,7 +194,7 @@ export const tools: Tool[] = [
   {
     slug: 'hex-text', category: 'encoding', icon: 'binary',
     title: { en: 'Text and Hex Converter', zh: '文本与十六进制互转' },
-    description: { en: 'Convert text to hexadecimal bytes and back.', zh: '把文本转成十六进制字节，或还原回文本。' },
+    description: { en: "Convert text into hexadecimal byte sequences or decode hex bytes to inspect encoded data.", zh: '把文本转成十六进制字节，或还原回文本。' },
     keywords: ['text to hex', 'hex to text', 'hex encoder', 'hex decoder', 'hexadecimal'],
     tabs: [
       { id: 'text-to-hex', label: { en: 'Text → Hex', zh: '文本转十六进制' }, engine: 'text-to-hex', action: 0 },
@@ -210,25 +210,25 @@ export const tools: Tool[] = [
   {
     slug: 'basic-auth', category: 'encoding', icon: 'key-round',
     title: { en: 'Basic Auth Generator', zh: 'Basic Auth 生成器' },
-    description: { en: 'Create a Basic Authorization header locally.', zh: '在本地生成 Basic Authorization 请求头。' },
+    description: { en: "Generate a Basic Authorization header from sample credentials for API testing. Base64 is not encryption.", zh: '在本地生成 Basic Authorization 请求头。' },
     keywords: ['basic auth', 'authorization header', 'base64 auth']
   },
   {
     slug: 'rot13', category: 'encoding', icon: 'shuffle',
     title: { en: 'ROT13 & Caesar Cipher', zh: 'ROT13 与凯撒密码' },
-    description: { en: 'Shift letters by a fixed offset, ROT13 by default.', zh: '按固定位移变换字母，默认 ROT13。' },
+    description: { en: "Apply ROT13 or a Caesar letter shift to explore classical substitution ciphers.", zh: '按固定位移变换字母，默认 ROT13。' },
     keywords: ['rot13', 'caesar cipher', 'letter shift']
   },
   {
     slug: 'morse-code', category: 'encoding', icon: 'radio',
     title: { en: 'Morse Code Translator', zh: '摩尔斯电码转换' },
-    description: { en: 'Translate text to Morse code and back.', zh: '在文本与摩尔斯电码之间互转。' },
+    description: { en: "Translate supported text into Morse dots and dashes or decode Morse sequences into readable characters.", zh: '在文本与摩尔斯电码之间互转。' },
     keywords: ['morse code', 'morse translator', 'dot dash']
   },
   {
     slug: 'xor-cipher', category: 'encoding', icon: 'lock',
     title: { en: 'XOR Cipher', zh: 'XOR 异或加密' },
-    description: { en: 'Encrypt or decrypt text with a repeating XOR key.', zh: '用循环异或密钥加密或解密文本。' },
+    description: { en: "Explore repeating-key XOR encoding and decoding for educational examples, not modern secure encryption.", zh: '用循环异或密钥加密或解密文本。' },
     keywords: ['xor cipher', 'xor encrypt', 'cipher']
   },
   {
@@ -237,7 +237,7 @@ export const tools: Tool[] = [
     slug: 'font-subset', category: 'encoding', icon: 'scissors',
     title: { en: 'Font Subsetter', zh: '字体按需压缩' },
     description: {
-      en: 'Shrink a font to only the glyphs your page actually uses, then download the subset as woff2 or ttf. This is on-demand subsetting, not format conversion — the font is never uploaded.',
+      en: "Keep selected glyphs from a font and export a smaller WOFF2 or TTF subset for web typography.",
       zh: '按页面实际用字裁剪字体、只保留真正用到的字形，输出 woff2 或 ttf。这是按需压缩（子集化），不是字体格式转换；字体不会上传。'
     },
     keywords: [
@@ -250,7 +250,7 @@ export const tools: Tool[] = [
     slug: 'font-converter', category: 'encoding', icon: 'file-type',
     title: { en: 'Font Format Converter', zh: '字体格式转换' },
     description: {
-      en: 'Convert fonts between TTF, OTF, WOFF, WOFF2 and EOT in your browser. Container changes keep glyphs and metrics; TTF ↔ OTF rebuilds outlines and may drop hinting.',
+      en: "Convert between TTF, OTF, WOFF, WOFF2 and EOT font formats; outline conversion may change hinting.",
       zh: '在 TTF、OTF、WOFF、WOFF2、EOT 之间互转；容器转换保留字形与度量，TTF ↔ OTF 会重建轮廓并可能丢失 hinting。'
     },
     keywords: [
@@ -262,7 +262,7 @@ export const tools: Tool[] = [
   {
     slug: 'case-converter', category: 'text', icon: 'case-sensitive',
     title: { en: 'Text Case Converter', zh: '文本大小写转换' },
-    description: { en: 'Create camelCase, snake_case, kebab-case, and more.', zh: '生成 camelCase、snake_case、kebab-case 等格式。' },
+    description: { en: "Transform text into camelCase, snake_case, kebab-case and other naming styles for code and documents.", zh: '生成 camelCase、snake_case、kebab-case 等格式。' },
     keywords: ['case converter', 'camel case', 'snake case']
   },
   {
@@ -280,7 +280,7 @@ export const tools: Tool[] = [
   {
     slug: 'text-repeater', category: 'text', icon: 'copy',
     title: { en: 'Text Repeater', zh: '文本重复生成' },
-    description: { en: 'Repeat a string a given number of times with an optional separator.', zh: '按指定次数重复文本，可设置分隔符。' },
+    description: { en: "Repeat sample text a chosen number of times with a separator for fixtures and formatting tasks.", zh: '按指定次数重复文本，可设置分隔符。' },
     keywords: ['text repeater', 'repeat string', 'duplicate text']
   },
   {
@@ -292,14 +292,14 @@ export const tools: Tool[] = [
   {
     slug: 'line-numberer', category: 'text', icon: 'list',
     title: { en: 'Add or Remove Line Numbers', zh: '添加或移除行号' },
-    description: { en: 'Prefix every line with its number, or strip existing numbering.', zh: '为每行添加序号，或去掉已有的行号。' },
+    description: { en: "Add sequential line numbers to text or remove existing numbering before editing lists and snippets.", zh: '为每行添加序号，或去掉已有的行号。' },
     keywords: ['add line numbers', 'remove line numbers']
   },
   {
     slug: 'text-diff', category: 'text', icon: 'file-diff',
     title: { en: 'Text Diff', zh: '文本对比' },
     description: {
-      en: 'Paste two pieces of text side by side and see removed lines in red and added lines in blue, highlighted in the boxes as you type. Characters are compared exactly.',
+      en: "Compare two text samples side by side to identify added and removed lines with exact character comparison.",
       zh: '并排粘贴两段文本，删除的行在左边标红、新增的行在右边标蓝，边改边看，不用点按钮。按字符严格比较，不做任何归一化。'
     },
     keywords: ['diff checker', 'text compare', 'compare two texts', '文本对比', '文本比较', '差异对比', 'diff 工具']
@@ -307,20 +307,20 @@ export const tools: Tool[] = [
   {
     slug: 'markdown-to-html', category: 'text', icon: 'square-code',
     title: { en: 'Markdown to HTML Converter', zh: 'Markdown 转 HTML 工具' },
-    description: { en: 'Convert common Markdown syntax to escaped HTML locally.', zh: '在本地将常见 Markdown 语法转换为转义安全的 HTML。' },
+    description: { en: "Convert common Markdown syntax into HTML for previewing and preparing formatted web content.", zh: '在本地将常见 Markdown 语法转换为转义安全的 HTML。' },
     keywords: ['markdown to html', 'markdown converter', 'md html']
   },
   {
     slug: 'markdown-table', category: 'text', icon: 'table',
     title: { en: 'Markdown Table Generator', zh: 'Markdown 表格生成器' },
-    description: { en: 'Turn CSV or tab separated data into a Markdown table.', zh: '把 CSV 或制表符分隔的数据转成 Markdown 表格。' },
+    description: { en: "Generate Markdown table syntax from comma-separated or tab-separated data for documentation.", zh: '把 CSV 或制表符分隔的数据转成 Markdown 表格。' },
     keywords: ['markdown table', 'table generator', 'md table']
   },
   {
     slug: 'markdown-resume', category: 'text', icon: 'file-text',
     title: { en: 'Markdown Resume Builder', zh: 'Markdown 简历生成器' },
     description: {
-      en: 'Write a resume in Markdown, tune fonts, spacing and one of six typography themes, then download an A4 PDF.',
+      en: "Write a Markdown resume, adjust typography and spacing, and export an A4 PDF.",
       zh: '用 Markdown 写简历，可调字体、行高、段距与 6 种排版主题，一键下载 A4 PDF。'
     },
     keywords: ['markdown resume', 'resume builder', 'markdown 简历', '简历生成器', 'markdown 转 pdf', '简历模板']
@@ -328,43 +328,43 @@ export const tools: Tool[] = [
   {
     slug: 'random-string', category: 'text', icon: 'dices',
     title: { en: 'Random String Generator', zh: '随机字符串生成器' },
-    description: { en: 'Generate secure random strings for tokens or passwords.', zh: '为 Token 或密码生成安全的随机字符串。' },
+    description: { en: "Generate random strings for sample tokens and passwords with configurable input options.", zh: '为 Token 或密码生成安全的随机字符串。' },
     keywords: ['random string', 'password generator', 'token generator']
   },
   {
     slug: 'slug-generator', category: 'text', icon: 'link-2',
     title: { en: 'URL Slug Generator', zh: 'URL Slug 生成器' },
-    description: { en: 'Create clean URL slugs from text.', zh: '从文本生成简洁的 URL Slug。' },
+    description: { en: "Turn headings and names into URL-friendly slugs for articles and web pages.", zh: '从文本生成简洁的 URL Slug。' },
     keywords: ['slug generator', 'url slug', 'slugify']
   },
   {
     slug: 'nato-alphabet', category: 'text', icon: 'radio',
     title: { en: 'NATO Phonetic Alphabet', zh: '北约音标转换器' },
-    description: { en: 'Spell letters and digits with the NATO phonetic alphabet.', zh: '使用北约音标拼读字母和数字。' },
+    description: { en: "Spell letters and digits using NATO phonetic words for clearer verbal communication.", zh: '使用北约音标拼读字母和数字。' },
     keywords: ['nato alphabet', 'phonetic alphabet', 'nato phonetic']
   },
   {
     slug: 'pinyin-converter', category: 'text', icon: 'languages',
     title: { en: 'Chinese to Pinyin', zh: '汉字转拼音' },
-    description: { en: 'Turn Chinese text into pinyin with tone marks, tone numbers, initials or syllable parts.', zh: '把中文转换成带声调拼音、数字声调、首字母缩写或声母韵母。' },
+    description: { en: "Convert Chinese text to pinyin with tone marks, tone numbers or initials for pronunciation practice.", zh: '把中文转换成带声调拼音、数字声调、首字母缩写或声母韵母。' },
     keywords: ['chinese to pinyin', 'pinyin converter', 'hanzi pinyin', 'pinyin with tone marks', '汉字转拼音', '拼音转换']
   },
   {
     slug: 'char-encoding', category: 'text', icon: 'type',
     title: { en: 'Character Encoding Lookup', zh: '字符编码查询' },
-    description: { en: 'Inspect any character: code point, UTF-8 bytes and HTML entity.', zh: '查看字符的码位、UTF-8 字节与 HTML 实体。' },
+    description: { en: "Inspect character code points, UTF-8 bytes and HTML entities to diagnose encoding differences.", zh: '查看字符的码位、UTF-8 字节与 HTML 实体。' },
     keywords: ['unicode lookup', 'code point', 'utf-8 bytes']
   },
   {
     slug: 'word-frequency', category: 'text', icon: 'bar-chart',
     title: { en: 'Word Frequency Counter', zh: '词频统计' },
-    description: { en: 'Count how often each word appears and rank them.', zh: '统计每个词出现的次数并排序。' },
+    description: { en: "Count and rank repeated words in text to inspect vocabulary and repetition.", zh: '统计每个词出现的次数并排序。' },
     keywords: ['word frequency', 'word count', 'text analysis']
   },
   {
     slug: 'email-normalizer', category: 'text', icon: 'at-sign',
     title: { en: 'Email Normalizer', zh: '邮箱地址规范化工具' },
-    description: { en: 'Trim and normalize a basic email address locally.', zh: '在本地清理并规范基础邮箱地址格式。' },
+    description: { en: "Trim and normalize basic email address text; formatting does not verify mailbox existence.", zh: '在本地清理并规范基础邮箱地址格式。' },
     keywords: ['email normalizer', 'email formatter', 'normalize email']
   },
   {
@@ -401,7 +401,7 @@ export const tools: Tool[] = [
     slug: 'postcode-lookup', category: 'calculator', icon: 'mail',
     title: { en: 'Postcode Lookup', zh: '邮政编码查询' },
     description: {
-      en: 'Find a Chinese postcode from a province, city and district, or work out which districts a postcode covers.',
+      en: "Find mainland Chinese postcodes by province, city and district, or inspect districts associated with a postcode.",
       zh: '按省市区查询邮政编码，或输入邮编反查所属地区，覆盖全国区县级邮编。'
     },
     keywords: ['postcode lookup', 'zip code china', 'postal code search', '邮政编码查询', '邮编查询', '邮编反查', '区县邮编']
@@ -410,7 +410,7 @@ export const tools: Tool[] = [
     slug: 'mobile-lookup', category: 'calculator', icon: 'phone',
     title: { en: 'Mobile Number Lookup', zh: '手机号归属地查询' },
     description: {
-      en: 'Carrier and likely location of a mainland Chinese mobile number, matched against a prefix table bundled with the site.',
+      en: "Look up the carrier and approximate region associated with a mainland Chinese mobile number prefix, not its current location.",
       zh: '查询中国大陆手机号的运营商与归属地，基于站内自带的号段库匹配，号码不上传。'
     },
     keywords: ['mobile number lookup', 'phone number location', 'phone prefix lookup', '手机号归属地', '手机号查询', '号码归属地', '运营商查询']
@@ -445,7 +445,7 @@ export const tools: Tool[] = [
     slug: 'tax-calculator', category: 'calculator', icon: 'receipt',
     title: { en: 'China Income Tax Calculator', zh: '个人所得税计算器' },
     description: {
-      en: 'Chinese salary tax by the cumulative withholding method, with special deductions and a bonus comparison.',
+      en: "Estimate Chinese salary income tax using cumulative withholding and deduction inputs. Confirm current rules before relying on results.",
       zh: '按累计预扣法计算工资个税，支持专项附加扣除，并对比年终奖的两种计税方式。'
     },
     keywords: ['income tax calculator', 'salary tax calculator', 'china tax', '个税计算器', '个人所得税', '工资个税', '专项附加扣除', '年终奖计税']
@@ -532,7 +532,7 @@ export const tools: Tool[] = [
     slug: 'whois-lookup', category: 'developer', icon: 'search',
     title: { en: 'WHOIS Domain Lookup', zh: 'WHOIS 域名查询' },
     description: {
-      en: 'Registration and expiry dates, registrar, name servers and status codes for a domain, read over RDAP.',
+      en: "Inspect domain registration dates, registrar and nameservers through RDAP where available; records may be redacted.",
       zh: '查询域名的注册与到期时间、注册商、名称服务器与状态码，数据来自 RDAP。'
     },
     keywords: ['whois lookup', 'domain lookup', 'whois查询', '域名查询', '域名注册信息', '域名到期时间', 'rdap lookup']
@@ -540,7 +540,7 @@ export const tools: Tool[] = [
   {
     slug: 'user-agent-parser', category: 'developer', icon: 'bot',
     title: { en: 'User-Agent and Bot Identifier', zh: 'User-Agent 与爬虫识别' },
-    description: { en: 'Identify crawlers, search engine spiders and HTTP clients from a User-Agent — or the browser behind it.', zh: '从 User-Agent 识别爬虫、搜索引擎蜘蛛与 HTTP 客户端；不是爬虫时解析浏览器信息。' },
+    description: { en: "Inspect browser and crawler hints in a User-Agent string. These self-reported values do not prove client identity.", zh: '从 User-Agent 识别爬虫、搜索引擎蜘蛛与 HTTP 客户端；不是爬虫时解析浏览器信息。' },
     keywords: ['user agent parser', 'bot detection', 'crawler user agent', 'googlebot', 'http client user agent', '爬虫识别', 'user agent 解析']
   },
   {
@@ -588,7 +588,7 @@ export const tools: Tool[] = [
   {
     slug: 'token-counter', category: 'developer', icon: 'calculator',
     title: { en: 'Token Counter', zh: 'Token 在线计算' },
-    description: { en: 'Estimate how many tokens a prompt costs across GPT, Claude, Gemini and Llama models.', zh: '估算一段文本在各主流模型下的 token 数量与 API 成本。' },
+    description: { en: "Estimate prompt token counts and API costs across supported model families; actual billing and tokenization may differ.", zh: '估算一段文本在各主流模型下的 token 数量与 API 成本。' },
     keywords: ['token counter', 'count tokens', 'gpt token calculator', 'llm token estimate']
   },
   {
@@ -741,13 +741,13 @@ export const tools: Tool[] = [
   {
     slug: 'id-photo', category: 'image', icon: 'id-card',
     title: { en: 'ID Photo Maker', zh: '证件照制作' },
-    description: { en: 'Crop a photo to official ID sizes, swap the backdrop and cap the file size for exam portals.', zh: '按一寸、二寸等官方规格裁剪证件照，可换底色并把文件压到报名系统要求的大小。' },
+    description: { en: "Prepare ID photos with size presets, background adjustments and file-size controls. Check the receiving authority requirements.", zh: '按一寸、二寸等官方规格裁剪证件照，可换底色并把文件压到报名系统要求的大小。' },
     keywords: ['id photo maker', 'passport photo', '证件照制作', '一寸照片', 'exam photo upload']
   },
   {
     slug: 'signature', category: 'image', icon: 'signature',
     title: { en: 'Signature Maker', zh: '电子签名' },
-    description: { en: 'Draw a signature and export it as a trimmed PNG with a transparent background.', zh: '手写签名并导出为裁去空白、背景透明的 PNG 图片。' },
+    description: { en: "Draw a handwritten signature image and export a transparent PNG. This does not create a cryptographic digital signature.", zh: '手写签名并导出为裁去空白、背景透明的 PNG 图片。' },
     keywords: ['signature maker', 'electronic signature', 'sign online', 'transparent signature png']
   },
   {
@@ -844,7 +844,7 @@ export const tools: Tool[] = [
     slug: 'pdf-extract-text', category: 'pdf', icon: 'text-cursor-input',
     title: { en: 'Extract PDF Text', zh: '提取 PDF 文字' },
     description: {
-      en: 'Pull the text layer out of a PDF as plain text or Markdown, page by page, in the browser.',
+      en: "Extract existing PDF text layers as plain text or Markdown. Scanned pages without text layers require separate OCR.",
       zh: '按页抽取 PDF 的文字层，输出纯文本或 Markdown。文字层缺失的扫描件抽不出内容。'
     },
     keywords: ['extract pdf text', 'pdf to text', 'pdf to markdown', 'pdf 提取文字', 'pdf 转文本', 'pdf 转 markdown', '复制 pdf 文字']
