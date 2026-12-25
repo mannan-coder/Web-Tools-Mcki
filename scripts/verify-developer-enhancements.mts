@@ -39,4 +39,5 @@ assert.match(model,/public long Id\b/);
 assert.match(model,/public string Name\b/);
 assert.match(model,/public bool\? Active\b/);
 assert.match(model,/public List<RootItemsItem> Items\b/);
+assert.equal(analyzeHttpHeaders('HTTP/1.1 200 OK\nX-Test: yes\n\nBody: not a header').headers.length,1);
 console.log('Developer enhancement checks passed');
