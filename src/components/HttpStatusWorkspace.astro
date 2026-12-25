@@ -82,3 +82,16 @@ import {analyzeHttpHeaders} from '../lib/http-header-analysis';
 const panel=document.querySelector<HTMLElement>('[data-header-analysis]');
 if(panel){const input=panel.querySelector<HTMLTextAreaElement>('[data-header-input]')!;const result=panel.querySelector<HTMLElement>('[data-header-result]')!;panel.querySelector('[data-analyze]')?.addEventListener('click',()=>{try{const report=analyzeHttpHeaders(input.value);result.textContent=[report.status,...report.headers.map(h=>h.name+' ('+h.count+'): '+h.values.join(' | ')),'','Review notes:',...report.notes.length?report.notes:['No selected issues detected.']].join('\n');}catch(e){result.textContent=e instanceof Error?e.message:String(e);}});}
 </script>
+
+<section class="wk header-analysis" data-curl-converter>
+ <div class="wk-bar"><strong>cURL to JavaScript Fetch</strong><button class="wk-btn wk-btn-active" type="button" data-convert>Convert</button></div>
+ <p>Convert a sample POSIX-style cURL command into JavaScript Fetch code. Requests are never sent. Unsupported options are rejected; browser CORS and header restrictions still apply. Remove credentials before pasting.</p>
+ <label>cURL command<textarea data-curl-input rows="6" spellcheck="false">curl -X POST -H 'Content-Type: application/json' -d '{"name":"MCKI"}' https://example.com/api</textarea></label>
+ <label>Generated JavaScript<textarea data-curl-output rows="12" readonly></textarea></label>
+ <div role="status" data-curl-status>Ready.</div>
+</section>
+<script>
+import {curlToFetch} from '../lib/curl-to-fetch';
+const converter=document.querySelector<HTMLElement>('[data-curl-converter]');
+if(converter){const input=converter.querySelector<HTMLTextAreaElement>('[data-curl-input]')!;const output=converter.querySelector<HTMLTextAreaElement>('[data-curl-output]')!;const status=converter.querySelector<HTMLElement>('[data-curl-status]')!;converter.querySelector('[data-convert]')?.addEventListener('click',()=>{try{output.value=curlToFetch(input.value);status.textContent='Generated. Review before running.';}catch(e){output.value='';status.textContent=e instanceof Error?e.message:String(e);}});}
+</script>
