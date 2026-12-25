@@ -45,19 +45,19 @@ export const tools: Tool[] = [
   {
     slug: 'json-formatter', category: 'json', icon: 'braces',
     title: { en: 'JSON Formatter & Validator', zh: 'JSON 格式化与校验' },
-    description: { en: 'Format, minify, and validate JSON in your browser.', zh: '在浏览器中格式化、压缩和校验 JSON。' },
+    description: { en: "Format or minify JSON and check syntax before debugging an API response or configuration file.", zh: '在浏览器中格式化、压缩和校验 JSON。' },
     keywords: ['json format', 'json validator', 'json beautifier']
   },
   {
     slug: 'jsonpath', category: 'json', icon: 'search-code',
     title: { en: 'JSONPath Tester', zh: 'JSONPath 测试器' },
-    description: { en: 'Run JSONPath queries and inspect matching values.', zh: '运行 JSONPath 查询并查看匹配的值。' },
+    description: { en: "Test JSONPath expressions against sample JSON and inspect the values selected by each query.", zh: '运行 JSONPath 查询并查看匹配的值。' },
     keywords: ['jsonpath', 'json query', 'json extract']
   },
   {
     slug: 'xml-json', category: 'json', icon: 'code-xml',
     title: { en: 'XML and JSON Converter', zh: 'XML 与 JSON 互转' },
-    description: { en: 'Convert between XML and JSON in both directions, formatted for reading.', zh: '在 XML 与 JSON 之间双向互转，输出自动格式化。' },
+    description: { en: "Convert XML to JSON or JSON to XML and inspect the resulting structure before using it in an application.", zh: '在 XML 与 JSON 之间双向互转，输出自动格式化。' },
     keywords: ['json to xml', 'xml to json', 'json xml converter', 'convert json to xml', 'convert xml to json'],
     tabs: [
       { id: 'json-to-xml', label: { en: 'JSON → XML', zh: 'JSON 转 XML' }, engine: 'json-to-xml', action: 0 },
@@ -67,7 +67,7 @@ export const tools: Tool[] = [
   {
     slug: 'yaml-json', category: 'json', icon: 'file-json',
     title: { en: 'YAML and JSON Converter', zh: 'YAML 与 JSON 互转' },
-    description: { en: 'Convert between YAML and JSON in both directions.', zh: '在 YAML 与 JSON 之间双向互转。' },
+    description: { en: "Convert YAML configuration to JSON or JSON to YAML and review nested values and data types.", zh: '在 YAML 与 JSON 之间双向互转。' },
     keywords: ['json to yaml', 'yaml to json', 'yaml json converter', 'convert json to yaml', 'convert yaml to json'],
     tabs: [
       { id: 'json-to-yaml', label: { en: 'JSON → YAML', zh: 'JSON 转 YAML' }, engine: 'json-to-yaml', action: 0 },
@@ -77,7 +77,7 @@ export const tools: Tool[] = [
   {
     slug: 'csv-json', category: 'json', icon: 'table',
     title: { en: 'CSV and JSON Converter', zh: 'CSV 与 JSON 互转' },
-    description: { en: 'Turn a JSON array of objects into CSV, or parse CSV back into JSON.', zh: '把 JSON 对象数组转成 CSV，或把 CSV 解析回 JSON。' },
+    description: { en: "Convert CSV records to JSON objects or export a JSON array as CSV for data exchange.", zh: '把 JSON 对象数组转成 CSV，或把 CSV 解析回 JSON。' },
     keywords: ['json to csv', 'csv to json', 'csv json converter', 'convert csv to json', 'json csv'],
     tabs: [
       { id: 'json-to-csv', label: { en: 'JSON → CSV', zh: 'JSON 转 CSV' }, engine: 'json-to-csv', action: 0 },
@@ -87,7 +87,7 @@ export const tools: Tool[] = [
   {
     slug: 'toml-json', category: 'json', icon: 'file-cog',
     title: { en: 'TOML and JSON Converter', zh: 'TOML 与 JSON 互转' },
-    description: { en: 'Convert between TOML and JSON, useful for Cargo and pyproject files.', zh: '在 TOML 与 JSON 之间互转，适合处理 Cargo、pyproject 之类的配置。' },
+    description: { en: "Convert TOML configuration files to JSON and back for projects using Cargo or pyproject configuration.", zh: '在 TOML 与 JSON 之间互转，适合处理 Cargo、pyproject 之类的配置。' },
     keywords: ['json to toml', 'toml to json', 'toml converter', 'toml json'],
     tabs: [
       { id: 'json-to-toml', label: { en: 'JSON → TOML', zh: 'JSON 转 TOML' }, engine: 'json-to-toml', action: 0 },
@@ -97,7 +97,7 @@ export const tools: Tool[] = [
   {
     slug: 'properties-yaml', category: 'json', icon: 'file-text',
     title: { en: 'Properties and YAML Converter', zh: 'Properties 与 YAML 互转' },
-    description: { en: 'Convert between Java .properties files and YAML.', zh: '在 Java .properties 文件与 YAML 之间互转。' },
+    description: { en: "Convert Java properties files to YAML or flatten YAML configuration into properties for application settings.", zh: '在 Java .properties 文件与 YAML 之间互转。' },
     keywords: ['yaml to properties', 'properties to yaml', 'java properties converter', 'spring config'],
     tabs: [
       { id: 'yaml-to-properties', label: { en: 'YAML → Properties', zh: 'YAML 转 Properties' }, engine: 'yaml-properties', action: 0 },
@@ -107,7 +107,7 @@ export const tools: Tool[] = [
   {
     slug: 'json-escape', category: 'json', icon: 'quote',
     title: { en: 'JSON String Escape and Unescape', zh: 'JSON 字符串转义与还原' },
-    description: { en: 'Escape a string so it can be embedded in JSON, or unescape it.', zh: '把字符串转义成可嵌入 JSON 的形式，或还原回来。' },
+    description: { en: "Escape quotes, backslashes and control characters for JSON strings, or decode escaped string content.", zh: '把字符串转义成可嵌入 JSON 的形式，或还原回来。' },
     keywords: ['json escape', 'json unescape', 'escape json string', 'json string decode'],
     tabs: [
       { id: 'json-escape', label: { en: 'Escape', zh: '转义' }, engine: 'json-escape', action: 0 },
@@ -117,7 +117,7 @@ export const tools: Tool[] = [
   {
     slug: 'json-to-code', category: 'json', icon: 'braces',
     title: { en: 'JSON to Code', zh: 'JSON 转代码' },
-    description: { en: 'Generate TypeScript, Go, Python or Java types from a JSON sample.', zh: '从 JSON 示例生成 TypeScript、Go、Python 或 Java 类型定义。' },
+    description: { en: "Generate TypeScript, Go, Python or Java type definitions from a sample JSON payload.", zh: '从 JSON 示例生成 TypeScript、Go、Python 或 Java 类型定义。' },
     keywords: ['json to typescript', 'json to go', 'json to python', 'json to java', 'json to code', 'generate types from json'],
     tabs: [
       { id: 'typescript', label: { en: 'TypeScript', zh: 'TypeScript' }, engine: 'json-to-typescript', action: 0 },
@@ -129,7 +129,7 @@ export const tools: Tool[] = [
   {
     slug: 'json-schema-generator', category: 'json', icon: 'braces',
     title: { en: 'JSON Schema Generator', zh: 'JSON Schema 生成器' },
-    description: { en: 'Infer a JSON Schema draft from sample JSON.', zh: '根据示例 JSON 推断 JSON Schema。' },
+    description: { en: "Generate a starting JSON Schema from sample data and review inferred property types before validation.", zh: '根据示例 JSON 推断 JSON Schema。' },
     keywords: ['json schema', 'schema generator', 'json schema draft']
   },
   {
@@ -204,7 +204,7 @@ export const tools: Tool[] = [
   {
     slug: 'url-parser', category: 'encoding', icon: 'route',
     title: { en: 'URL Parser', zh: 'URL 解析器' },
-    description: { en: 'Inspect the protocol, host, path, query, and hash of a URL.', zh: '查看 URL 的协议、主机、路径、查询参数和哈希。' },
+    description: { en: "Inspect a URL by separating its protocol, host, path, query parameters and fragment.", zh: '查看 URL 的协议、主机、路径、查询参数和哈希。' },
     keywords: ['url parser', 'url components', 'query string parser']
   },
   {
@@ -268,13 +268,13 @@ export const tools: Tool[] = [
   {
     slug: 'whitespace-cleaner', category: 'text', icon: 'eraser',
     title: { en: 'Whitespace & Line Cleaner', zh: '空格与换行清理' },
-    description: { en: 'Clean excess spaces and normalize line endings.', zh: '清理多余空格并规范换行符。' },
+    description: { en: "Remove excess spaces and normalize line endings before pasting text into documents or data files.", zh: '清理多余空格并规范换行符。' },
     keywords: ['remove spaces', 'whitespace cleaner', 'line breaks']
   },
   {
     slug: 'text-counter', category: 'text', icon: 'pilcrow',
     title: { en: 'Word & Character Counter', zh: '字符数与单词数统计' },
-    description: { en: 'Count characters, words, lines, and bytes.', zh: '统计字符、单词、行数与字节数。' },
+    description: { en: "Count words, characters, lines and bytes to check text against publishing or application limits.", zh: '统计字符、单词、行数与字节数。' },
     keywords: ['word counter', 'character counter', 'text count']
   },
   {
@@ -286,7 +286,7 @@ export const tools: Tool[] = [
   {
     slug: 'text-sorter', category: 'text', icon: 'list-ordered',
     title: { en: 'Text Sorter & Deduplicator', zh: '文本排序与去重' },
-    description: { en: 'Sort lines alphabetically, numerically or by length, and drop duplicates.', zh: '按字母、数值或长度排序并去除重复行。' },
+    description: { en: "Sort text lines alphabetically, numerically or by length and remove duplicate entries.", zh: '按字母、数值或长度排序并去除重复行。' },
     keywords: ['sort lines', 'remove duplicates', 'text sorter']
   },
   {
@@ -418,7 +418,7 @@ export const tools: Tool[] = [
   {
     slug: 'percentage-calculator', category: 'calculator', icon: 'percent',
     title: { en: 'Percentage Calculator', zh: '百分比计算器' },
-    description: { en: 'Work out a ratio as a percentage, a percentage of a value, and percentage change.', zh: '计算占比、百分比数值与变化率，三种常用运算并列。' },
+    description: { en: "Calculate a percentage of a number, a ratio as a percentage or relative percentage change.", zh: '计算占比、百分比数值与变化率，三种常用运算并列。' },
     keywords: ['percentage calculator', 'percent of', 'percentage']
   },
   {
@@ -454,7 +454,7 @@ export const tools: Tool[] = [
     slug: 'loan-calculator', category: 'calculator', icon: 'home',
     title: { en: 'Loan Calculator', zh: '贷款计算器' },
     description: {
-      en: 'Monthly payment, total interest and a yearly schedule for equal-instalment and equal-principal loans, side by side.',
+      en: "Estimate loan repayments and compare interest costs using principal, interest rate and repayment term.",
       zh: '等额本息与等额本金的月供、总利息与按年还款明细，并排对比两种方式。'
     },
     keywords: ['loan calculator', 'mortgage calculator', 'equal instalment', 'equal principal', '贷款计算器', '房贷计算器', '等额本息', '等额本金', '月供计算']
@@ -546,7 +546,7 @@ export const tools: Tool[] = [
   {
     slug: 'url-params', category: 'developer', icon: 'link',
     title: { en: 'URL Query Editor', zh: 'URL 参数编辑器' },
-    description: { en: 'Edit query parameters as a table and rebuild the URL.', zh: '以表格方式编辑查询参数并重新拼装 URL。' },
+    description: { en: "Edit individual URL query parameters in a table and rebuild the URL for testing links and API requests.", zh: '以表格方式编辑查询参数并重新拼装 URL。' },
     keywords: ['url params', 'query string', 'url builder']
   },
   {
@@ -636,25 +636,25 @@ export const tools: Tool[] = [
   {
     slug: 'jwt-decoder', category: 'developer', icon: 'key-square',
     title: { en: 'JWT Decoder', zh: 'JWT 解析器' },
-    description: { en: 'Decode JWT headers and payloads locally without verification.', zh: '仅在本地解析 JWT 的头部与载荷，不验证签名。' },
+    description: { en: "Inspect JWT header and payload claims without verifying the signature. Use fictional tokens for debugging.", zh: '仅在本地解析 JWT 的头部与载荷，不验证签名。' },
     keywords: ['jwt decode', 'jwt parser', 'json web token']
   },
   {
     slug: 'timestamp', category: 'developer', icon: 'clock',
     title: { en: 'Unix Timestamp Converter', zh: 'Unix 时间戳转换' },
-    description: { en: 'Convert between Unix timestamps and dates with time zone support and batch conversion.', zh: '在 Unix 时间戳与日期时间之间双向转换，支持时区选择与批量转换。' },
+    description: { en: "Convert Unix timestamps and calendar dates with timezone and batch conversion options.", zh: '在 Unix 时间戳与日期时间之间双向转换，支持时区选择与批量转换。' },
     keywords: ['timestamp converter', 'unix time', 'epoch converter', 'timestamp to date', '时间戳转换']
   },
   {
     slug: 'qr-generator', category: 'image', icon: 'qr-code',
     title: { en: 'QR Code Generator', zh: '二维码生成器' },
-    description: { en: 'Generate a QR code with custom size, error correction level and colours.', zh: '在本地生成二维码，可自定义尺寸、容错级别与前后景色。' },
+    description: { en: "Create QR codes with adjustable size, colors and error correction for links and printed materials.", zh: '在本地生成二维码，可自定义尺寸、容错级别与前后景色。' },
     keywords: ['qr code generator', 'qrcode generator', 'text to qr']
   },
   {
     slug: 'qr-decoder', category: 'image', icon: 'scan-line',
     title: { en: 'QR Code Decoder', zh: '二维码解码器' },
-    description: { en: 'Decode a QR code image locally by dropping it in.', zh: '拖入二维码图片即可在本地解码。' },
+    description: { en: "Read the encoded content of a QR code image and inspect its destination before opening it.", zh: '拖入二维码图片即可在本地解码。' },
     keywords: ['qr code decoder', 'qrcode decoder', 'decode qr image']
   },
   {
@@ -666,7 +666,7 @@ export const tools: Tool[] = [
   {
     slug: 'image-converter', category: 'image', icon: 'refresh-cw',
     title: { en: 'Image Format Converter', zh: '图片格式转换' },
-    description: { en: 'Convert images between PNG, JPEG and WebP locally.', zh: '在本地把图片在 PNG、JPEG、WebP 之间互转。' },
+    description: { en: "Convert images between PNG, JPEG and WebP to prepare assets for websites or documents.", zh: '在本地把图片在 PNG、JPEG、WebP 之间互转。' },
     keywords: ['image converter', 'png to jpg', 'webp converter']
   },
   {
@@ -693,13 +693,13 @@ export const tools: Tool[] = [
   {
     slug: 'image-compressor', category: 'image', icon: 'minimize-2',
     title: { en: 'Image Compressor', zh: '图片压缩工具' },
-    description: { en: 'Shrink JPG, PNG and WebP images by quality and size, all in the browser.', zh: '在浏览器中按质量与尺寸压缩 JPG、PNG、WebP 图片。' },
+    description: { en: "Reduce image file size using quality and dimension settings, then compare the exported image.", zh: '在浏览器中按质量与尺寸压缩 JPG、PNG、WebP 图片。' },
     keywords: ['image compressor', 'compress jpg', 'reduce image size']
   },
   {
     slug: 'image-cropper', category: 'image', icon: 'crop',
     title: { en: 'Image Cropper', zh: '图片裁剪工具' },
-    description: { en: 'Crop any image by dragging a selection, with ratio presets and pixel-exact fields.', zh: '拖动选区裁剪图片，支持比例预设与精确像素输入。' },
+    description: { en: "Crop images using aspect-ratio presets or precise pixel dimensions for banners, thumbnails and documents.", zh: '拖动选区裁剪图片，支持比例预设与精确像素输入。' },
     keywords: ['image cropper', 'crop image', 'crop photo online']
   },
   {
