@@ -17,7 +17,7 @@ const zh = locale === 'zh';
 const t = copy[locale];
 void tool;
 
-const sample = '{"project":"Toolstack","tools":["JSON","Base64"],"active":true,"limits":{"daily":20,"tokens":5000}}';
+const sample = '{"project":"MCKI","tools":["JSON","Base64"],"active":true,"limits":{"daily":20,"tokens":5000}}';
 ---
 
 <section
@@ -82,7 +82,7 @@ const sample = '{"project":"Toolstack","tools":["JSON","Base64"],"active":true,"
         </div>
       </div>
       <div class="wk-pane-foot">
-        <span class="wk-status" data-status="idle">{zh ? '等待输入' : 'Waiting for input'}</span>
+        <span class="wk-status" role="status" aria-live="polite" data-status="idle">{zh ? '等待输入' : 'Waiting for input'}</span>
       </div>
     </div>
   </div>
@@ -129,6 +129,7 @@ const sample = '{"project":"Toolstack","tools":["JSON","Base64"],"active":true,"
 
   root?.querySelector('.jf-sample')?.addEventListener('click', () => {
     if (!input) return;
+    if (input.value.trim() && input.value !== input.dataset.sample && !window.confirm(zh ? '替换当前输入？' : 'Replace the current input with the sample?')) return;
     input.value = input.dataset.sample ?? '';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     refresh();
