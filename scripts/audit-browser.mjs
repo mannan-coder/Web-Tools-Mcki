@@ -151,6 +151,158 @@ try {
    }catch(e){errors.push(String(e));}
    results.push({path:'Image and PDF workspace functional checks',viewport:viewport.width,errors});
   }
+  // Exercise each new developer panel independently on both viewport sizes.
+  const enhancedCases = [
+   ['json-to-code','C# model generation',async()=>{
+    await page.locator('#cg-json').fill('{"id":1,"name":"Sample"}');
+    await page.locator('[data-codegen] [data-root]').fill('Product');
+    await page.locator('[data-tab-language="csharp"]').click();
+    await page.locator('[data-codegen] [data-generate]').click();
+    await page.waitForFunction(()=>{const s=document.querySelector('[data-codegen] [data-output]')?.textContent||'';return s.includes('public class Product')&&s.includes('public long Id')&&s.includes('public string Name');});
+    await page.locator('#cg-json').fill('{bad');
+    await page.locator('[data-codegen] [data-generate]').click();
+    await hasText('[data-codegen] [data-output]','Could not parse');
+   }],
+   ['json-schema-generator','Schema validation',async()=>{
+    await page.locator('[data-schema]').fill('{"type":"object","required":["id"],"properties":{"id":{"type":"integer"}}}');
+    await page.locator('[data-instance]').fill('{"id":7}');
+    await page.locator('[data-validate]').click();
+    await hasText('[data-validation-result]','Valid against');
+    await page.locator('[data-instance]').fill('{"id":"7"}');
+    await page.locator('[data-validate]').click();
+    await hasText('[data-validation-result]','Validation failed');
+    await page.locator('[data-schema]').fill('{"$ref":"external"}');
+    await page.locator('[data-validate]').click();
+    await hasText('[data-validation-result]','Unsupported schema keyword');
+   }],
+   ['json-formatter','Path record round trip',async()=>{
+    const sample={'a.b':[1,{},null],empty:[]};
+    await page.locator('[data-path-input]').fill(JSON.stringify(sample));
+    await page.locator('[data-flatten]').click();
+    const records=JSON.parse(await page.locator('[data-path-output]').inputValue());
+    if(!records.some(r=>JSON.stringify(r.path)===JSON.stringify(['a.b',1])&&r.kind==='object'))throw Error('Nested empty object lost');
+    await page.locator('[data-reuse]').click();
+    await page.locator('[data-unflatten]').click();
+    if(JSON.stringify(JSON.parse(await page.locator('[data-path-output]').inputValue()))!==JSON.stringify(sample))throw Error('Round trip changed the JSON');
+    await page.locator('[data-path-input]').fill('[{"path":[],"kind":"array"},{"path":[2],"kind":"value","value":1}]');
+    await page.locator('[data-unflatten]').click();
+    await hasText('[data-path-status]','Array indices must be consecutive');
+    await hasValue('[data-path-output]','');
+   }],
+   ['json-to-code','SQL Server export',async()=>{
+    await page.locator('[data-sql-table]').fill('dbo.Users');
+    await page.locator('[data-sql-input]').fill(JSON.stringify([{id:1,name:"O'Brien"}]));
+    await page.locator('[data-sql-run]').click();
+    await hasValue('[data-sql-output]',"INSERT INTO [dbo].[Users] ([id], [name]) VALUES (1, N'O''Brien');");
+    await page.locator('[data-sql-input]').fill('{"nested":{}}');
+    await page.locator('[data-sql-run]').click();
+    await hasValue('[data-sql-output]','');
+   }],
+   ['json-diff','API contract comparison',async()=>{
+    await page.locator('[data-diff] textarea').nth(0).fill('{"id":1}');
+    await page.locator('[data-diff] textarea').nth(1).fill('{"id":"1","active":true}');
+    await page.locator('[data-contract-run]').click();
+    await hasText('[data-contract-status]','2 observed structural changes');
+    await hasText('[data-contract-results]','Type change');
+    await hasText('[data-contract-results]','New field');
+    await page.locator('[data-diff] textarea').nth(1).fill('{"id":2}');
+    await page.locator('[data-contract-run]').click();
+    await hasText('[data-contract-status]','No observed structural changes');
+    if(await page.locator('[data-contract-results] table').count())throw Error('Old comparison remains visible');
+   }],
+   ['http-status','HTTP header analysis',async()=>{
+    await page.locator('[data-header-input]').fill('HTTP/1.1 200 OK\nContent-Length: 2\nContent-Length: 3\nAuthorization: example-secret\n\nBody: ignored');
+    await page.locator('[data-analyze]').click();
+    await hasText('[data-header-result]','conflicting Content-Length');
+    await hasText('[data-header-result]','[redacted]');
+    const output=await page.locator('[data-header-result]').innerText();
+    if(output.includes('example-secret')||output.includes('Body: ignored'))throw Error('Credential or body exposed');
+   }],
+   ['http-status','cURL to Fetch',async()=>{
+    const requests=[];
+    const track=req=>{if(req.url().includes('example.invalid'))requests.push(req.url());};
+    page.on('request',track);
+    try{
+     await page.locator('[data-curl-input]').fill("curl -d 'x=1' https://example.invalid");
+     await page.locator('[data-curl-converter] [data-convert]').click();
+     await page.waitForFunction(()=>{const v=document.querySelector('[data-curl-output]')?.value||'';return v.includes('"method": "POST"')&&v.includes('"body": "x=1"');});
+     await page.locator('[data-curl-input]').fill('curl -d @file https://example.invalid');
+     await page.locator('[data-curl-converter] [data-convert]').click();
+     await hasText('[data-curl-status]','File input unsupported');
+     await hasValue('[data-curl-output]','');
+     if(requests.length)throw Error('Converter sent an external request');
+    }finally{page.off('request',track);}
+   }],
+   ['env-parser','SemVer precedence',async()=>{
+    await page.locator('[data-version-a]').fill('1.0.0-beta.2');
+    await page.locator('[data-version-b]').fill('1.0.0-beta.10');
+    await page.locator('[data-version-run]').click();
+    await hasText('[data-version-result]','Version B has higher precedence');
+    await page.locator('[data-version-a]').fill('01.0.0');
+    await page.locator('[data-version-run]').click();
+    await hasText('[data-version-result]','Expected strict');
+   }],
+   ['env-parser','Environment validation',async()=>{
+    await page.locator('#ev-input').fill('PORT=1\nPORT=2\nKEY=');
+    await page.locator('[data-env-required]').fill('SECRET');
+    await page.locator('[data-env-check]').click();
+    await hasText('[data-env-report]','3 review findings');
+    for(const expected of ['Duplicate variable PORT','Empty value for KEY','Missing required variable SECRET'])await hasText('[data-env-report]',expected);
+   }],
+   ['crontab','Visual cron builder',async()=>{
+    await page.locator('[data-build-dialect]').selectOption('linux');
+    await page.locator('[data-build-mode]').selectOption('weekdays');
+    await page.locator('[data-build-hour]').fill('9');
+    await page.locator('[data-build-minute]').fill('0');
+    await page.locator('[data-build-cron]').click();
+    await hasValue('[data-build-output]','0 9 * * MON-FRI');
+    await page.locator('[data-build-use]').click();
+    await hasValue('#cron-expression','0 9 * * MON-FRI');
+    await page.locator('[data-crontab-result]').waitFor({state:'visible',timeout:5000});
+    await page.locator('[data-build-minute]').fill('60');
+    await page.locator('[data-build-cron]').click();
+    await hasText('[data-build-status]','Invalid hour or minute');
+    if(await page.locator('[data-build-use]').isEnabled())throw Error('Invalid cron remains loadable');
+   }],
+   ['url-params','UTM campaign builder',async()=>{
+    await page.locator('[data-campaign-url]').fill('https://example.invalid/shop?sku=1&sku=2&UTM_SOURCE=old#products');
+    await page.locator('[data-campaign-field="utm_source"]').fill('news letter');
+    await page.locator('[data-campaign-field="utm_medium"]').fill('email');
+    await page.locator('[data-campaign-field="utm_campaign"]').fill('spring & summer');
+    await page.locator('[data-campaign-build]').click();
+    const value=await page.locator('[data-campaign-output]').inputValue();
+    const url=new URL(value);
+    if(url.hash!=='#products'||url.searchParams.getAll('sku').join(',')!=='1,2'||url.searchParams.get('utm_source')!=='news letter'||url.searchParams.get('utm_campaign')!=='spring & summer'||url.searchParams.has('UTM_SOURCE'))throw Error('Incorrect campaign URL');
+    await page.locator('[data-campaign-use]').click();
+    await hasValue('[data-url-params] [data-url]',value);
+    const firstValue=page.locator('[data-url-params] [data-rows] .sp-row').first().locator('input').nth(1);
+    await firstValue.fill('');
+    await firstValue.pressSequentially('123');
+    if(await firstValue.inputValue()!=='123')throw Error('Query editor lost focus while typing');
+    await hasText('[data-url-params] [data-output]','sku=123');
+    await page.locator('[data-url-params] [data-url]').fill('not a URL');
+    if(await page.locator('[data-url-params] [data-copy]').isEnabled())throw Error('Invalid query URL remains copyable');
+    if(await page.locator('[data-url-params] [data-rows] .sp-row').count())throw Error('Invalid URL shows stale query rows');
+    await page.locator('[data-campaign-url]').fill('javascript:alert(1)');
+    await page.locator('[data-campaign-build]').click();
+    await hasText('[data-campaign-status]','absolute HTTP(S)');
+    await hasValue('[data-campaign-output]','');
+    if(await page.locator('[data-campaign-copy]').isEnabled())throw Error('Invalid campaign URL remains copyable');
+   }]
+  ];
+  const hasText=(selector,expected)=>page.waitForFunction(({selector,expected})=>document.querySelector(selector)?.textContent?.includes(expected),{selector,expected},{timeout:5000});
+  const hasValue=(selector,expected)=>page.waitForFunction(({selector,expected})=>document.querySelector(selector)?.value===expected,{selector,expected},{timeout:5000});
+  for(const [slug,name,run] of enhancedCases){
+   const errors=[];
+   const onError=e=>errors.push(e.message);
+   page.on('pageerror',onError);
+   try{
+    await page.goto(base+'/en/'+slug+'/',{waitUntil:'networkidle'});
+    await run();
+   }catch(e){errors.push(String(e));}
+   finally{page.off('pageerror',onError);}
+   results.push({path:'/en/'+slug+'/ '+name,viewport:viewport.width,errors});
+  }
   await page.close();
  }
 }finally{await browser.close();mkdirSync('release-report',{recursive:true});writeFileSync('release-report/browser.json',JSON.stringify(results,null,2));writeFileSync('release-report/browser-performance.json',JSON.stringify(performance,null,2));writeFileSync('release-report/browser-accessibility.json',JSON.stringify(accessibility,null,2));writeFileSync('release-report/browser-privacy.json',JSON.stringify(privacy,null,2));}
