@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import {catalog,validateToolChange} from '../server/lib/tool-cms.ts';
-assert.equal(catalog.length,111);assert.equal(new Set(catalog.map(t=>t.slug)).size,111);
+import {tools} from '../src/data/tools.ts';
+assert.equal(catalog.length,tools.length);
+assert.equal(new Set(catalog.map(t=>t.slug)).size,tools.length);
+assert.deepEqual(catalog,tools.map(({slug,category,title})=>({slug,category,title:title.en})));
+for(const slug of ['seo-meta-generator','robots-txt-generator','xml-sitemap-generator'])assert.deepEqual(validateToolChange({slug,enabled:true,revision:0}),{slug,enabled:true,revision:0});
 assert.deepEqual(validateToolChange({slug:'json-formatter',enabled:false,revision:0}),{slug:'json-formatter',enabled:false,revision:0});
 for(const b of [{slug:'unknown',enabled:true,revision:0},{slug:'json-formatter',enabled:'false',revision:0},{slug:'json-formatter',enabled:true,revision:-1},{slug:'json-formatter',enabled:true,revision:1.5}])assert.equal(validateToolChange(b),null);
 console.log('Tool catalog and validation: all checks passed');
