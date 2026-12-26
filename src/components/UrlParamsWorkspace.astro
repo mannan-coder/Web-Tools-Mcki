@@ -31,10 +31,69 @@ const zh = locale === 'zh';
         ? '直接修改表格中的键值即可重建 URL；「去掉追踪参数」会移除 utm_*、fbclid、gclid 等常见跟踪字段。'
         : 'Edit the table to rebuild the URL. “Strip trackers” removes common campaign parameters such as utm_*, fbclid and gclid.'}
     </p>
-    <div class="sp-output is-scroll" data-output></div>
+    <div class="sp-output is-scroll" data-output role="status" aria-live="polite"></div>
   </div>
 </section>
 
 <script>
   import '../scripts/url-params';
+</script>
+
+<section class="sp campaign-builder" data-campaign-builder aria-labelledby="campaign-heading">
+  <div class="sp-panel">
+    <h2 id="campaign-heading">UTM Campaign URL Builder</h2>
+    <p class="sp-hint">Add campaign tags to a landing-page URL without visiting it. Source, medium and campaign are required; existing values of the six supported UTM tags are replaced. Other query parameters and the fragment are retained, although URL encoding may be normalized.</p>
+    <div class="sp-fields campaign-fields">
+      <label class="sp-field is-wide"><span>Destination URL</span><input class="sp-input" type="url" data-campaign-url maxlength="8192" value="https://example.com/shop?category=home#products" spellcheck="false" /></label>
+      <label class="sp-field"><span>Source (required)</span><input class="sp-input" data-campaign-field="utm_source" maxlength="200" value="newsletter" placeholder="newsletter" /></label>
+      <label class="sp-field"><span>Medium (required)</span><input class="sp-input" data-campaign-field="utm_medium" maxlength="200" value="email" placeholder="email" /></label>
+      <label class="sp-field"><span>Campaign (required)</span><input class="sp-input" data-campaign-field="utm_campaign" maxlength="200" value="spring-launch" placeholder="spring-launch" /></label>
+      <label class="sp-field"><span>Campaign ID (optional)</span><input class="sp-input" data-campaign-field="utm_id" maxlength="200" placeholder="campaign-01" /></label>
+      <label class="sp-field"><span>Term (optional)</span><input class="sp-input" data-campaign-field="utm_term" maxlength="200" placeholder="search keyword" /></label>
+      <label class="sp-field"><span>Content (optional)</span><input class="sp-input" data-campaign-field="utm_content" maxlength="200" placeholder="header-link" /></label>
+    </div>
+    <div class="sp-actions">
+      <button class="button-primary" type="button" data-campaign-build>Build campaign URL</button>
+      <button class="button-secondary" type="button" data-campaign-use disabled>Open in query editor</button>
+      <button class="text-button" type="button" data-campaign-copy disabled>Copy URL</button>
+    </div>
+    <label class="sp-field campaign-result"><span>Campaign URL</span><textarea class="sp-textarea" data-campaign-output rows="3" readonly spellcheck="false"></textarea></label>
+    <p class="sp-hint" role="status" data-campaign-status aria-live="polite">Ready.</p>
+    <p class="sp-hint">Use consistent, non-personal campaign names. Do not include email addresses, customer IDs, passwords or other sensitive values; parameters may appear in logs or analytics. Tagging a URL does not guarantee analytics attribution.</p>
+  </div>
+</section>
+<style>
+.campaign-builder{margin-top:24px}
+.campaign-builder h2{margin:0 0 .4rem;font-size:1.2rem}
+.campaign-fields{margin-top:1rem}
+.campaign-result{margin-top:1rem}
+.campaign-builder :is(input,textarea){box-sizing:border-box;min-width:0}
+</style>
+<script>
+import {buildCampaignUrl,campaignKeys,type CampaignKey} from '../lib/campaign-url';
+const builder=document.querySelector<HTMLElement>('[data-campaign-builder]');
+if(builder){
+ const destination=builder.querySelector<HTMLInputElement>('[data-campaign-url]')!;
+ const output=builder.querySelector<HTMLTextAreaElement>('[data-campaign-output]')!;
+ const status=builder.querySelector<HTMLElement>('[data-campaign-status]')!;
+ const copy=builder.querySelector<HTMLButtonElement>('[data-campaign-copy]')!;
+ const use=builder.querySelector<HTMLButtonElement>('[data-campaign-use]')!;
+ const reset=()=>{output.value='';copy.disabled=true;use.disabled=true;};
+ builder.addEventListener('input',event=>{if(event.target!==output){reset();status.textContent='Inputs changed. Build a new URL.';}});
+ builder.querySelector('[data-campaign-build]')?.addEventListener('click',()=>{
+  reset();
+  try{
+   const fields:Partial<Record<CampaignKey,string>>={};
+   for(const key of campaignKeys)fields[key]=builder.querySelector<HTMLInputElement>('[data-campaign-field="'+key+'"]')!.value;
+   output.value=buildCampaignUrl(destination.value,fields);
+   copy.disabled=false;use.disabled=false;status.textContent='Campaign URL generated.';
+  }catch(error){status.textContent=error instanceof Error?error.message:String(error);}
+ });
+ copy.addEventListener('click',async()=>{if(!output.value)return;try{await navigator.clipboard.writeText(output.value);status.textContent='Copied.';}catch{output.focus();output.select();status.textContent='Copy unavailable; copy the selected URL manually.';}});
+ use.addEventListener('click',()=>{
+  const editor=document.querySelector<HTMLInputElement>('[data-url-params] [data-url]');
+  if(!editor||!output.value)return;
+  editor.value=output.value;editor.dispatchEvent(new Event('input',{bubbles:true}));editor.focus();status.textContent='Loaded into query editor.';
+ });
+}
 </script>
