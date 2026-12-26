@@ -18,7 +18,9 @@ for(const file of files.filter(f=>f.endsWith('.html'))){
  const description=meta.find(m=>m.name?.toLowerCase()==='description')?.content||'';
  const canon=tags('link').filter(m=>m.rel?.split(/\s+/).includes('canonical'));
  const links=tags('a').map(a=>a.href).filter(Boolean);
- pages.set(path,{path,title,description,noindex,canon,links,h1:tags('h1').length,html});
+ const ids=new Set([...clean.matchAll(/<[a-z][\w:-]*\b[^>]*>/gi)].flatMap(m=>{const a=attrs(m[0]);return [a.id,...(/^<a\b/i.test(m[0])?[a.name]:[])].filter(Boolean);}));
+ const missingAlt=tags('img').filter(a=>!Object.hasOwn(a,'alt')).length;
+ pages.set(path,{path,title,description,noindex,canon,links,ids,lang:tags('html')[0]?.lang,missingAlt,h1:tags('h1').length,html});
 }
 const expected=sitemapPaths([],[]);
 const titles=new Map(), descriptions=new Map(), graph=new Map();
@@ -29,6 +31,8 @@ for(const raw of expected){
  if(!p.title)report(path,'title','Missing title');
  if(!p.description.trim())report(path,'description','Missing description');
  if(p.h1!==1)report(path,'heading','Expected one H1, found '+p.h1);
+ if(!p.lang?.trim())report(path,'language','Missing HTML language');
+ if(p.missingAlt)report(path,'missing-alt',p.missingAlt+' image(s) without alt attributes');
  for(const [value,map,kind] of [[p.title,titles,'duplicate-title'],[p.description,descriptions,'duplicate-description']]){
  const key=value.trim().toLowerCase().replace(/\s+/g,' ');if(!key)continue;
  if(map.has(key))report(path,kind,map.get(key));else map.set(key,path);
@@ -42,7 +46,14 @@ for(const raw of expected){
  for(const href of p.links){try{
  const u=new URL(href,origin+raw);if(u.origin!==origin)continue;
  const target=normalize(decodeURIComponent(u.pathname));
- if(pages.has(target))edges.add(target);
+ if(pages.has(target)){
+  edges.add(target);
+  // Empty fragments and browser text fragments are not traditional element anchors.
+  if(u.hash.length>1&&!u.hash.includes(':~:text=')){
+   const fragment=decodeURIComponent(u.hash.slice(1));
+   if(!pages.get(target).ids.has(fragment))report(path,'broken-fragment',href);
+  }
+ }
  else if(!paths.has(target)&&!paths.has(target+'.html'))report(path,'broken-link',href);
  }catch{report(path,'invalid-link',href);}}
 }

@@ -1,7 +1,9 @@
 import { chromium } from 'playwright';
-import { tools } from '../src/data/tools.ts';
+import { sitemapPaths } from '../server/lib/dynamic-sitemap.ts';
 import { writeFileSync, mkdirSync } from 'node:fs';
 const base='http://127.0.0.1:8082';
+// Cover every static indexable route, including articles and topic hubs. Retain the locale landing-page smoke test.
+const routes=[...new Set(['/en/','/en/tools/',...sitemapPaths([],[]).map(path=>path.endsWith('/')?path:path+'/')])];
 const browser=await chromium.launch({headless:true});
 const results=[];
 const performance=[];
@@ -10,7 +12,7 @@ const privacy=[];
 try {
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
   const page=await browser.newPage({viewport});
-  for(const path of ['/en/',...tools.map(t=>'/en/'+t.slug+'/'),'/workspaces/','/text-workspace/','/image-workspace/','/pdf-workspace/','/seo-workspace/']){
+  for(const path of routes){
    const errors=[];
    const onError=e=>errors.push(e.message);
    page.on('pageerror',onError);
@@ -29,9 +31,11 @@ try {
     const findings=await page.evaluate(()=>{
       const visible=e=>e.getClientRects().length>0;
       const named=e=>Boolean(e.getAttribute('aria-label')?.trim()||e.getAttribute('aria-labelledby')?.split(/\s+/).some(id=>document.getElementById(id)?.textContent?.trim())||[...(e.labels||[])].some(l=>l.textContent?.trim())||e.getAttribute('title')?.trim()||(e.tagName==='BUTTON'&&(e.textContent?.trim()||e.querySelector('img[alt]')?.getAttribute('alt')?.trim()))||(e.type==='image'&&e.getAttribute('alt')?.trim()));
-      return {missingImageAlt:[...document.images].filter(e=>visible(e)&&!e.hasAttribute('alt')).length,unnamedButtons:[...document.querySelectorAll('button')].filter(e=>visible(e)&&!named(e)).length,unlabelledFields:[...document.querySelectorAll('input:not([type=hidden]):not([type=button]):not([type=submit]),select,textarea')].filter(e=>visible(e)&&!named(e)).length,missingDocumentLanguage:!document.documentElement.lang};
+      return {missingImageAlt:[...document.images].filter(e=>!e.hasAttribute('alt')).length,unnamedButtons:[...document.querySelectorAll('button')].filter(e=>visible(e)&&!named(e)).length,unlabelledFields:[...document.querySelectorAll('input:not([type=hidden]):not([type=button]):not([type=submit]),select,textarea')].filter(e=>visible(e)&&!named(e)).length,missingDocumentLanguage:!document.documentElement.lang};
     });
     accessibility.push({path,viewport:viewport.width,...findings});
+    if(findings.missingImageAlt)errors.push(`${findings.missingImageAlt} image(s) missing alt attributes`);
+    if(findings.missingDocumentLanguage)errors.push('Missing document language');
     const external=await page.evaluate(()=>[...new Set(performance.getEntriesByType('resource').map(r=>{try{return new URL(r.name).origin}catch{return ''}}).filter(o=>o&&o!=='null'&&o!==location.origin))]);
     privacy.push({path,viewport:viewport.width,externalOrigins:external,cookieNames:(await page.context().cookies()).map(c=>c.name)});
     if(['/en/mobile-lookup/','/en/mermaid-editor/','/en/code-beautifier/','/en/whois-lookup/'].includes(path)&&metrics.transferredBytes>750000)errors.push('Initial transfer exceeds 750 KB budget');
