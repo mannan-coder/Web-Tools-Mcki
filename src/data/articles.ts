@@ -122,6 +122,10 @@ export const articles = [
       [
         "Protect color and transparency during export",
         "A transparent logo exported to JPEG loses its alpha channel. Choose PNG or a suitable WebP variant when transparency is necessary, and preview the result against both light and dark backgrounds. For photographs intended for ordinary web display, an sRGB workflow is a useful starting point. Test images containing saturated colors and subtle gradients after conversion, since compression artifacts may appear differently across displays. Preserve a separate original with its useful metadata when the published copy must omit location information. Record the final dimensions, file size and format so future replacements can be evaluated against the same requirements."
+      ],
+      [
+        "Additional acceptance check",
+        "Before replacing a production image, compare its intrinsic dimensions with the largest rendered size at the intended device pixel ratio. Retain the original master and check that the optimized derivative still preserves important edges, text and transparency."
       ]
     ],
     "tools": [
@@ -176,6 +180,10 @@ export const articles = [
       [
         "Handle redaction and document properties",
         "Covering sensitive text with a black rectangle is not reliable redaction because the underlying text may remain selectable or extractable. Use a dedicated redaction feature that removes the underlying content, then inspect the exported copy by searching and copying text around the affected area. Review attachments, comments, form values and document metadata as well. Keep the unmodified original in a restricted location and share only the verified derivative. When a document is digitally signed, check whether modifications invalidate its signature and obtain a new signed version if the recipient requires one."
+      ],
+      [
+        "Additional acceptance check",
+        "For a repeatable acceptance test, keep a manifest of source filenames and expected page positions. Verify the exported document against that manifest in a separate viewer, including the transition between attachments and any intentionally omitted pages."
       ]
     ],
     "tools": [
@@ -229,6 +237,10 @@ export const articles = [
       [
         "Check authenticated encryption requirements",
         "Confidentiality alone does not establish message integrity. Use established authenticated encryption implementations and follow their nonce and key management requirements rather than designing a custom cipher."
+      ],
+      [
+        "Additional acceptance check",
+        "When evaluating an unfamiliar transformation, identify whether recovery requires a secret key, whether integrity is authenticated and whether the output is intended for transport or storage. These questions distinguish security properties from superficial changes in appearance."
       ]
     ],
     "tools": [
@@ -283,6 +295,10 @@ export const articles = [
       [
         "Reconcile rounded totals",
         "Three equal shares rounded to two decimal places each appear as 33.33%, totaling 99.99%. This is a rounding artifact, not necessarily missing data. Keep full precision during calculations and round only for presentation. If displayed shares must sum to exactly 100%, document the allocation rule and apply it consistently."
+      ],
+      [
+        "Additional acceptance check",
+        "When comparing two percentage changes, record the denominator for each calculation. A reduction from eighty to sixty is twenty-five percent, while returning from sixty to eighty requires an increase of approximately thirty-three and one-third percent."
       ]
     ],
     "tools": [
@@ -335,6 +351,10 @@ export const articles = [
       [
         "Validate record counts after conversion",
         "Compare the number of parsed records rather than counting physical lines, because quoted fields can contain line breaks. Check totals for numeric columns and compare a sample of identifiers against the source. Preserve the original file until the destination import has been reconciled."
+      ],
+      [
+        "Additional acceptance check",
+        "Include a fixture containing an empty field, a quoted empty string and a missing final column. Check how the destination distinguishes these cases before importing records, because different applications may assign different defaults or reject incomplete rows."
       ]
     ],
     "tools": [
@@ -388,6 +408,10 @@ export const articles = [
       [
         "Check precision at storage boundaries",
         "A database storing timestamps to the nearest second cannot preserve millisecond ordering. If several events occur within one second, use an additional sequence identifier when ordering matters. Test serialization and database round trips with fractional seconds and document whether the application rounds or truncates them."
+      ],
+      [
+        "Additional acceptance check",
+        "For an automated schedule, record the intended local timezone alongside the expression and test occurrences on both sides of a daylight saving transition. A fixed UTC schedule and a recurring local appointment do not necessarily remain aligned."
       ]
     ],
     "tools": [
@@ -437,6 +461,10 @@ export const articles = [
       [
         "Check the quiet zone after layout export",
         "A QR symbol needs a clear surrounding margin. For a standard QR code, preserve a quiet zone at least four modules wide on every side. Inspect the final artwork rather than only the original generator preview, because cropping, decorative frames and nearby text can reduce this margin. Test the exported print proof before ordering a large quantity."
+      ],
+      [
+        "Additional acceptance check",
+        "Retain a copy of the exact destination string and compare it with the decoded result from a printed proof. Test the proof under the expected lighting and viewing distance, not only on a bright computer display."
       ]
     ],
     "tools": [
@@ -486,6 +514,10 @@ export const articles = [
       [
         "Test key rotation without weakening verification",
         "A service may receive tokens signed by an older key during a planned rotation. Use the issuer's trusted key configuration and an explicit algorithm policy to select the verification key. Treat an unfamiliar key identifier as a verification problem, not permission to skip signature checks. Test both accepted and retired keys."
+      ],
+      [
+        "Additional acceptance check",
+        "When debugging token expiry, compare the server clock with the token timestamps and document any permitted clock tolerance. Do not treat a decoded claim as trustworthy until the receiving application has validated the signature and relevant claims."
       ]
     ],
     "tools": [
@@ -567,6 +599,10 @@ export const articles = [
       [
         "Record the counting convention",
         "Include the counting method alongside validation results so another editor or developer can reproduce the same measurement."
+      ],
+      [
+        "Additional acceptance check",
+        "For database limits, confirm whether the schema measures bytes or characters before accepting multilingual input."
       ]
     ],
     "tools": [
