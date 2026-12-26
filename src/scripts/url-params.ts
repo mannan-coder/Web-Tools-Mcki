@@ -6,6 +6,7 @@ if (root) {
   const rows = root.querySelector<HTMLElement>('[data-rows]');
   const output = root.querySelector<HTMLElement>('[data-output]');
   const toast = document.querySelector<HTMLElement>('.toast');
+  const copyButton = root.querySelector<HTMLButtonElement>('[data-copy]');
 
   const TRACKERS = /^(utm_|fbclid$|gclid$|dclid$|msclkid$|mc_cid$|mc_eid$|igshid$|spm$|scm$|ref$|ref_src$)/i;
   let pairs: Array<[string, string]> = [];
@@ -21,6 +22,7 @@ if (root) {
       pairs = Array.from(url.searchParams.entries());
       return '';
     } catch {
+      pairs = [];
       return zh ? 'URL 格式不正确。' : 'That URL could not be parsed.';
     }
   };
@@ -51,7 +53,7 @@ if (root) {
       keyInput.setAttribute('aria-label', zh ? '参数名' : 'Parameter name');
       keyInput.addEventListener('input', () => {
         pairs[index] = [keyInput.value, pairs[index][1]];
-        paint();
+        updateOutput('');
       });
 
       const valueInput = document.createElement('input');
@@ -60,7 +62,7 @@ if (root) {
       valueInput.setAttribute('aria-label', zh ? '参数值' : 'Parameter value');
       valueInput.addEventListener('input', () => {
         pairs[index] = [pairs[index][0], valueInput.value];
-        paint();
+        updateOutput('');
       });
 
       const remove = document.createElement('button');
@@ -75,10 +77,16 @@ if (root) {
       rows.append(row);
     }
 
+    updateOutput(error);
+  };
+
+  const updateOutput = (error: string) => {
+    const value = error === '' ? rebuild() : '';
     if (output) {
-      output.textContent = error !== '' ? error : rebuild();
+      output.textContent = error || value;
       output.dataset.tone = error !== '' ? 'error' : 'ok';
     }
+    if (copyButton) copyButton.disabled = !value;
   };
 
   const paint = () => render('');
@@ -101,12 +109,17 @@ if (root) {
     pairs = pairs.filter(([key]) => !TRACKERS.test(key));
     paint();
   });
-  root.querySelector('[data-copy]')?.addEventListener('click', () => {
-    const value = output?.textContent ?? '';
-    if (value === '') return;
+  copyButton?.addEventListener('click', () => {
+    const value = rebuild();
+    if (!value || output?.dataset.tone === 'error') return;
     void navigator.clipboard.writeText(value).then(() => {
       if (!toast) return;
       toast.textContent = zh ? '已复制' : 'Copied';
+      toast.dataset.state = 'visible';
+      window.setTimeout(() => { toast.dataset.state = ''; }, 2000);
+    }).catch(() => {
+      if (!toast) return;
+      toast.textContent = zh ? '无法复制，请手动复制。' : 'Copy unavailable. Select the URL manually.';
       toast.dataset.state = 'visible';
       window.setTimeout(() => { toast.dataset.state = ''; }, 2000);
     });
