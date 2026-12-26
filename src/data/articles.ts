@@ -60,6 +60,10 @@ export const articles = [
       [
         "Finish with a reproducible verification",
         "Before closing the issue, repeat the original failing request in a controlled environment and verify both the response metadata and the application behavior. Confirm that the corrected response parses, satisfies the intended contract and produces the expected screen or downstream operation. Test the relevant error responses too, because a client that handles successful responses correctly may still crash when the server returns an error. Save the sanitized fixture and the regression test with the project rather than depending on a manually corrected example. The goal is not merely to make a formatter display a green success message. It is to establish that the server and client agree on the representation, the meaning of the fields and the handling of failures. That distinction makes future API changes easier to diagnose and safer to release."
+      ],
+      [
+        "Check numeric precision across runtimes",
+        "A valid JSON number is not necessarily represented exactly by every consumer. JavaScript numbers cannot distinguish every integer above 9,007,199,254,740,991. For example, an API returning a database identifier as 9007199254740993 may lose precision when parsed by a JavaScript client. If the contract permits it, serialize identifiers as strings and compare them without converting them to numbers. Financial decimals may likewise require decimal arithmetic rather than binary floating point. Test the original response text as well as the parsed object, because formatting an already parsed value cannot recover digits lost during parsing. Record the expected representation in the schema and add a fixture containing a boundary value."
       ]
     ],
     "tools": [
@@ -197,6 +201,10 @@ export const articles = [
       [
         "Choose the right tool before transforming data",
         "For transport compatibility, choose the encoding required by the receiving interface. For comparing a file against a trusted fingerprint, use an appropriate cryptographic digest. For password storage, use a dedicated password hashing implementation. For recoverable confidential data, use reviewed authenticated encryption and a sound key management design.\n\nFrequently asked questions arise when these operations are combined. Is encrypted data sometimes Base64 encoded? Yes, binary ciphertext may be encoded for transport, but the encoding does not provide the security. Can a hash be decoded? A cryptographic hash has no general decoding operation, although weak or predictable inputs can be guessed and compared. Should real credentials be pasted into a browser demonstration? Prefer fictional examples and follow your organization's security rules.\n\nMCKI's related utilities let you explore these distinctions through controlled experiments. Their educational value comes from understanding why the outputs differ and choosing the correct operation for the task, not from making information look unreadable."
+      ],
+      [
+        "Inspect the bytes before comparing encoded values",
+        "The same visible text can produce different bytes when applications use different character encodings or Unicode normalization forms. Before comparing Base64 values or digests, agree on UTF-8, normalization where appropriate, and whether a trailing newline is included. A mismatch alone does not establish corruption or tampering."
       ]
     ],
     "tools": [
@@ -243,6 +251,10 @@ export const articles = [
       [
         "Frequently asked questions and a final check",
         "Should percentages be rounded before calculating? Usually keep intermediate precision and round the final displayed result according to the relevant pricing or reporting rules. Is 100 percent always the maximum? No. A share of a fixed whole is normally bounded by 100 percent, but a relative increase can exceed it. Can a percentage calculator tell me whether a price is fair? No. It can verify the arithmetic, while value depends on the product, terms and alternatives.\n\nBefore accepting a result, identify the original value, the new value or rate, and the question being answered. Estimate the result mentally when possible. A 15 percent discount on 200 should be smaller than a 20 percent discount of 40, which makes 30 a plausible result.\n\nMCKI's calculators are useful for checking these operations without repeatedly writing formulas by hand. Their practical benefit is strongest when you understand the calculation and can explain the result to a customer, colleague or reader."
+      ],
+      [
+        "Handle a zero starting value",
+        "A percentage change from zero is undefined because the formula divides by the original value. If sales rise from zero to 20 units, report the absolute increase of 20 units rather than inventing a percentage. When the baseline is negative, percentage change can also be misleading; explain the starting and ending values and the business meaning of the movement."
       ]
     ],
     "tools": [
@@ -287,6 +299,10 @@ export const articles = [
       [
         "Frequently asked questions and final verification",
         "Why does a spreadsheet remove leading zeros? It may interpret an identifier as a number; configure the column as text before importing when exact identifiers matter. Can JSON conversion fix a malformed CSV automatically? Not reliably, because missing or incorrect separators may make the intended record ambiguous. Does an empty field mean zero? Only if the destination's documented rules say so.\n\nBefore completing the migration, compare the original and imported record counts, inspect representative values and reconcile important totals. MCKI's converter, formatter and comparison utilities help you understand the intermediate representations and investigate discrepancies. Their practical value is reducing guesswork before data reaches the destination, not guaranteeing that an arbitrary import will succeed. A verified migration preserves both the records and their intended meaning."
+      ],
+      [
+        "Check spreadsheet formula interpretation",
+        "A CSV field containing a leading equals sign may be interpreted as a formula by spreadsheet software. Treat untrusted exports as data, and use the spreadsheet import controls or a documented export policy to prevent formula execution. Verify that any protective transformation does not silently alter identifiers or legitimate text."
       ]
     ],
     "tools": [
@@ -332,6 +348,10 @@ export const articles = [
       [
         "Frequently asked questions and final checks",
         "Does a Unix timestamp contain a timezone? A numeric timestamp identifies an instant according to its defined unit and epoch; it does not preserve the original regional timezone. Why does the same timestamp display different dates? Local timezone conversion can move the displayed clock across midnight. Is a ten-digit timestamp always in seconds? No. Check the documented unit. Does a cron expression guarantee a local execution time? Only when interpreted with the scheduler's timezone, dialect and execution rules.\n\nThe practical workflow is to identify the unit, verify the instant, choose the intended display timezone and test the relevant scheduling or calendar rules. MCKI's timestamp, date and cron utilities help investigate these stages individually. Use their results as reproducible checks, then validate the actual application behavior against the requirements."
+      ],
+      [
+        "Test an ambiguous local time",
+        "During a daylight saving fall-back transition, a local time such as 01:30 may occur twice. During a spring-forward transition, some local times never occur. A scheduling interface should define whether ambiguous times use the earlier or later offset, and whether nonexistent times are rejected or shifted. Store the named timezone alongside recurring local schedules, and test the policy using a date when that zone actually changes its clocks. An offset alone cannot describe future daylight saving rules."
       ]
     ],
     "tools": [
