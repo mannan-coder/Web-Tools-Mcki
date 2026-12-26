@@ -547,8 +547,8 @@ export const tools: Tool[] = [
   {
     slug: 'url-params', category: 'developer', icon: 'link',
     title: { en: 'URL Query Editor', zh: 'URL 参数编辑器' },
-    description: { en: "Edit individual URL query parameters in a table and rebuild the URL for testing links and API requests.", zh: '以表格方式编辑查询参数并重新拼装 URL。' },
-    keywords: ['url params', 'query string', 'url builder']
+    description: { en: "Edit URL query parameters, remove common trackers and build tagged UTM campaign links without visiting the destination.", zh: '以表格方式编辑查询参数并重新拼装 URL。' },
+    keywords: ['url params', 'query string', 'url builder', 'utm campaign url builder', 'utm parameters']
   },
   {
     slug: 'chmod-calculator', category: 'developer', icon: 'lock',
