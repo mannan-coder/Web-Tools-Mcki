@@ -11,7 +11,7 @@ export function validateLaunch(site, config, env) {
  if (env.PUBLIC_ANALYTICS_CONSENT_READY && env.PUBLIC_ANALYTICS_CONSENT_READY !== 'false') errors.push('Analytics is disabled until runtime consent integration');
  if(env.PUBLIC_ADSENSE_CLIENT && !/^ca-pub-\d{16}$/.test(env.PUBLIC_ADSENSE_CLIENT)) errors.push('Set valid publisher ID or leave blank');
  const repo=(()=>{try{return new URL(site.repository);}catch{return null;}})();
- if(repo && repo.hostname.toLowerCase()!=='github.com') errors.push('Source repository must use github.com');
+ if(repo && (repo.protocol!=='https:' || repo.hostname.toLowerCase()!=='github.com' || repo.username || repo.password || repo.port)) errors.push('Source repository must use canonical HTTPS github.com without credentials');
  if(repo && !/^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/.test(repo.pathname)) errors.push('Source repository must identify one GitHub owner/repository');
  if(repo && (repo.search || repo.hash)) errors.push('Source repository URL must not contain query or fragment');
  return errors;
