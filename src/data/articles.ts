@@ -459,6 +459,14 @@ export const articles = [
       [
         "Test a multi-unit character",
         "The emoji 😀 occupies one Unicode code point, two UTF-16 code units and four UTF-8 bytes. A family emoji can contain several code points while appearing as one grapheme cluster. Determine which metric the destination uses before enforcing a limit. Do not truncate UTF-8 bytes in the middle of a character."
+      ],
+      [
+        "Build an acceptance fixture for a text field",
+        "Use a synthetic input that exposes more than one counting rule: \"Aé🙂\" contains three visible symbols, four UTF-16 code units and seven UTF-8 bytes. This is why a JavaScript string length, a file-size limit and a user-facing character count can disagree. A combining accent introduces another dimension: an e followed by a combining acute accent may look like a single é while containing two code points. Inspect the exact representation with the Unicode utility rather than trusting what the rendered text looks like.\n\nFor an API that imposes a byte limit, create examples just below, exactly at and just above the documented boundary. Try ASCII and multilingual input, as well as a trailing line break. Record the expected accept or reject result and check the destination itself. Do not truncate in the middle of a UTF-8 sequence or blindly slice a string to a visual-character budget. If the receiving system specifies normalization, apply that explicitly and document which version is transmitted."
+      ],
+      [
+        "Review an editorial change without silently changing the text",
+        "Imagine editing copy that contains a name, an emoji and a paragraph break. Keep the original in one side of the Text Diff tool and enter the cleaned copy on the other. Compare differences after each operation so that a space cleanup cannot hide an accidental punctuation change. Word-frequency counts can identify repeated terms, but they do not determine whether the words are appropriate or needed. Use the output as a diagnostic, then read the sentence in context. If you are pasting into a form with a live counter, compare its displayed count with your sample before relying on any local count."
       ]
     ],
     "tools": [
@@ -498,6 +506,14 @@ export const articles = [
       [
         "Build positive and negative fixtures",
         "For a rule that accepts exactly three ASCII digits, test 123, 12, 1234, abc and １２３. Only 123 should pass. Test trailing newline behavior separately because end anchors vary across engines. A full-match API can avoid ambiguity where available. If the rule will run on untrusted input, test long nonmatching strings and enforce a reasonable input limit. A browser tester cannot establish identical behavior in every server-side regular expression engine."
+      ],
+      [
+        "Work through a structured product identifier",
+        "Suppose a service requires identifiers such as AB-0042: two uppercase ASCII letters, a hyphen and four digits. Start with a pattern such as ^[A-Z]{2}-[0-9]{4}$ and test AB-0042, ZZ-0000, ab-0042, AB-42, AB-00420 and \" AB-0042\". Define whether a trailing newline should be rejected; some engines give the end anchor special behavior at the end of a line. The requirement is not automatically satisfied merely because a regex tester highlights the middle of a string. Check that the consuming code demands a whole match.\n\nIf the product owner later allows lowercase letters, change the requirement before adding a case-insensitive flag. Test examples with escaped hyphens, optional prefixes or Unicode letters only when they are relevant. Keep notes about the exact engine and flags; a pattern copied from a browser into a database or .NET service may behave differently."
+      ],
+      [
+        "Keep performance and escaping tests separate",
+        "A syntactically valid regular expression can still perform poorly on an adversarial or unusually long input. Test a small nonmatching sample first, cap input length in the receiving application, and be cautious with nested quantifiers. If the expression lives inside JSON, inspect the serialized string using a JSON escaper and parse it back to confirm the final pattern. Save fixture inputs and expected results alongside the source code. A good failure report includes the option flags, the sample value and whether the application expected a search, a replacement or a whole-string validation."
       ]
     ],
     "tools": [
@@ -535,6 +551,14 @@ export const articles = [
       [
         "Estimate a page image budget",
         "Six images of 120 KB each total 720 KB before other resources. Reducing each to 80 KB saves 240 KB. These are illustrative transfer sizes, not benchmark results. Measure the actual network requests with cache disabled and check visual quality at the intended display dimensions."
+      ],
+      [
+        "Plan image variants from a real layout",
+        "Consider a card image displayed at 360 CSS pixels wide on a phone and 720 pixels on a desktop. A single 2400-pixel source may be far larger than either layout needs. Begin by creating a 720-pixel-wide version for the smaller high-density display, then compare a larger candidate for desktop use. Use the maximum-edge option in Image Converter to reduce a 1600 × 1200 source to 800 × 600 when that is sufficient; the aspect ratio is preserved. Different crops, such as a square thumbnail and a wide banner, should be treated as different compositions rather than stretched to fit.\n\nCompare exported JPEG and WebP at the same dimensions and inspect fine details at the actual display size. PNG is a useful comparison for transparent diagrams. Keep source images separate, label the variants by real dimensions and check the deployed image element rather than relying on the file name."
+      ],
+      [
+        "Validate the resource used by the browser",
+        "Open a representative page in the browser's network panel, disable cache for a controlled reload, and inspect the image response selected at desktop and mobile widths. Compare the displayed width against the intrinsic pixel width. Responsive markup can offer several candidate files without forcing every visitor to download the largest one. If important content is inside an image, provide equivalent accessible text. When comparing file formats, include the measured transferred bytes and visual outcome; a smaller encoded file that blurs labels or introduces unacceptable artifacts is not a successful optimization."
       ]
     ],
     "tools": [
@@ -574,6 +598,14 @@ export const articles = [
       [
         "Separate encoding from request routing",
         "Consider https://example.com/search?q=a%26b&lang=en. The encoded ampersand belongs inside the q value, while the unencoded ampersand separates parameters. Decoding the whole URL before parsing can change its meaning. Parse the URL first, then inspect each parameter value. For a failed request, distinguish a redirect from an authentication error or server error, and compare the expected content type with the actual response. Remove tokens and personal identifiers before sharing a diagnostic example."
+      ],
+      [
+        "Trace a fictional search request from input to response",
+        "Imagine that a search form submits the literal search term \"red shoes & bags\". If the raw value is appended directly to a query string, the ampersand may be interpreted as another parameter separator. Use the URL encoder on the parameter value, then inspect the resulting address using the URL parser. Check that the server receives one search value rather than a stray field. Encoding the entire address would also encode syntax such as the colon and slashes, which is not what a query builder needs.\n\nNext compare a successful response with a failing fixture. Write down the expected media type, status class and response shape. An HTML error document may carry text containing a colon, but that does not make it part of the HTTP header block. Paste complete synthetic response headers into the analyzer, leaving the blank line between headers and body intact. Use a fabricated Authorization value rather than real credentials."
+      ],
+      [
+        "Separate the layers of diagnosis",
+        "If the URL is correct but the browser cannot read the response, investigate the actual server and browser policy rather than adding arbitrary encodings. A redirect changes the destination; an authorization failure requires the correct access policy; an incorrect Content-Type may affect how the client interprets the response. The status-code reference explains the expected meaning of a status, not whether an API behaves correctly. Save the sanitized request, the relevant response headers and a tiny body sample so another developer can reproduce the same failure without seeing private data."
       ]
     ],
     "tools": [
@@ -614,6 +646,14 @@ export const articles = [
       [
         "Check a mixed-document export",
         "For a three-page report followed by a two-page attachment, expect five pages. Verify the transition between pages three and four, inspect the smallest labels at normal zoom and test text selection where the source contained searchable text. A scanned page may remain an image without searchable text. If a recipient requires accessible tagged PDF or valid digital signatures, verify those properties separately; successful opening and a correct page count do not establish either."
+      ],
+      [
+        "Check a mixed-page document with an explicit inventory",
+        "Create a three-page test document using an upright cover, a landscape table and a portrait appendix. Before making changes, write down the expected page sequence and which pages contain selectable text. If the second page has a rotation setting, distinguish its stored media-box width and height from its apparent display orientation. Open the PDF Inspector and export the page-level JSON report. Inspect the page numbers, width and height in points, rotation and calculated display orientation. The report describes media-box geometry; other PDF boxes or viewer settings can affect the visible crop.\n\nAfter organizing the pages, open the downloaded file separately and compare the new page count with the expected result. A successful export message is not enough: check the first and last page and the content around each place where documents were joined. If printed page numbers were added, compare them with the viewer's page index; they may deliberately differ."
+      ],
+      [
+        "Record failures and re-check the original",
+        "If a page looks blank or clipped, reopen the original at the same zoom and compare it with the exported page image. Check whether the issue belongs to the source or the transformation. When text extraction returns an empty result, inspect whether the source is an image-only scan rather than assuming content was removed. Review sensitive information on the page and in editable document properties. PDF editing is not secure redaction, and an image-only preview is not proof that underlying text is gone. Keep the source and output separate until the recipient's requirements have been confirmed."
       ]
     ],
     "tools": [
@@ -654,6 +694,14 @@ export const articles = [
       [
         "Test ambiguous scalar values",
         "A configuration containing a string identifier 001, a Boolean false and a null value should retain their intended types after conversion. Quote strings when the target syntax would otherwise interpret them as numbers or special values. Comments and formatting may be lost even when the data structure survives."
+      ],
+      [
+        "Make the target parser part of the test",
+        "A configuration file might contain an identifier \"0007\", a Boolean true and a string \"true\". In an application they may have different meanings even when they look similar in a settings screen. Start with a fictional nested configuration containing those values, a list of ports and a missing optional setting. Convert it to the desired format, then convert it back. Format the JSON results before comparing them so whitespace does not distract from types and structure.\n\nDo not assume that every feature has an equivalent representation. An XML element may carry both text and attributes; a YAML document may contain an alias; a properties file may store a flattened name rather than a nested object. Decide how each is represented in the target consumer instead of treating a conversion as a semantic guarantee. If the application expects environment variables to override particular values, verify that behavior separately using an isolated service instance."
+      ],
+      [
+        "Create a deployment-safe configuration fixture",
+        "Use a small test file whose expected output can be stored alongside version-controlled code. Include one valid configuration, one intentionally malformed input and one input that is syntactically valid but has a wrong type. Confirm that the parser rejects the second case and that application-level validation catches the third. Avoid pasting database connection strings or service tokens into a converter when placeholders reproduce the same structure. Keep the original file, run the target application's configuration tests, then review the exact diff before releasing the converted file."
       ]
     ],
     "tools": [
@@ -689,6 +737,14 @@ export const articles = [
       [
         "A reproducible cleanup example",
         "Start with four lines: Alpha, beta, Alpha, and Beta. Exact deduplication retains three distinct lines; case-insensitive deduplication retains two if the first spelling is preserved. Decide which behavior the destination requires before processing. For a list of product identifiers, case may be significant. Compare input and output line counts, inspect removed entries and retain the original file. If records contain commas or quoted newlines, use a CSV parser rather than treating each physical line as a complete record."
+      ],
+      [
+        "Clean a small product list without losing distinctions",
+        "Start with a fictional list containing \"Notebook\", \" notebook \", \"NOTEBOOK\", \"Pen\" and a blank line. Decide whether these are the same item in your destination. A display list may benefit from consistent casing, but a source inventory system could use case or whitespace as part of an identifier. Make a copy and trim only the whitespace you intend to remove. Review the result before sorting, because the original order might contain priorities or dates.\n\nIf creating a Markdown table, preserve values containing vertical bars, and inspect the rendered column structure rather than reading the source alone. If generating slugs, compare the old URL paths first. A slug that looks cleaner is not automatically better if it breaks an existing link. Keep both the display title and the stable identifier in your working data so a text-cleanup operation cannot accidentally change both."
+      ],
+      [
+        "Design a reproducible editing sequence",
+        "Write down your operation order, for example normalize surrounding spaces, remove truly empty lines, sort display labels, then add presentation formatting. Test that the same input gives the same output on a second run. If a repeated step changes the result each time, such as repeatedly numbering already numbered lines, do not run it blindly. Use Text Diff before publication to inspect changes to punctuation, accents and paragraph boundaries. The destination preview is the last check: a Markdown renderer, résumé exporter or CMS may interpret spacing differently from the text editor."
       ]
     ],
     "tools": [
@@ -727,6 +783,14 @@ export const articles = [
       [
         "Trace a character through a system",
         "The character é can be represented by Unicode U+00E9 and UTF-8 bytes C3 A9. The visually similar sequence U+0065 U+0301 uses three UTF-8 bytes. A byte limit and a visible character limit therefore give different results. Compare both forms before normalizing identifiers or searching text. Normalization can be appropriate for human-readable search, but changing signed payloads, passwords or byte-exact files may invalidate them."
+      ],
+      [
+        "Follow a multilingual message through a text pipeline",
+        "Take the fictional string \"Café\" and compare its rendered text with its UTF-8 bytes. The letters C, a and f each use one byte in UTF-8; é takes two bytes when represented as the precomposed code point U+00E9. A byte-oriented hex representation is therefore 43 61 66 C3 A9. A visually similar sequence using e plus a combining accent has different bytes. This distinction matters for hashing, payload sizes and exact comparisons.\n\nChoose a representation based on the destination. HTML entities are useful when text must appear within markup; URL encoding has a different transport context; binary or hexadecimal shows bytes or numeric values. ROT13 and Morse code transformations do not protect confidential information. If the input travels between systems, write down both the source encoding and the expected receiver encoding so that a reversible representation is decoded only once."
+      ],
+      [
+        "Use round trips as a diagnostic, not a guarantee",
+        "Test a harmless sample containing an accented letter, plain ASCII, punctuation and a newline. Encode and decode it using the same tool and compare the recovered value with the original exact string. A successful match verifies the chosen transformation for that sample, not every language or every invalid input. When using pinyin or the phonetic alphabet, preserve the original spelling separately because those representations serve pronunciation or communication goals rather than universally reversible byte transport. If a downstream system displays replacement characters, inspect the raw bytes and the declared encoding before trying further transformations."
       ]
     ],
     "tools": [
@@ -770,6 +834,14 @@ export const articles = [
       [
         "Test the actual delivery configuration",
         "Compare a heading using a local fallback font with the same heading using the intended web font. Test narrow screens, bold weights and characters used by your audience. Check whether the browser downloads a separate file for each weight, and whether the license permits web embedding and redistribution. A subset may reduce transfer size but can omit required glyphs. Retain the license and test the fallback when the font request fails."
+      ],
+      [
+        "Build a representative glyph coverage set",
+        "For a fictional product website, make a small test page containing body copy, prices, currency symbols, punctuation, headings and any scripts the website actually supports. Include a few unusual names or symbols used in the interface. A font subset made only from the homepage headline may omit characters displayed in checkout, navigation or search results. Use the subset tool against a deliberately selected character set and compare the generated font with the original on that test page.\n\nWhen converting a font to a web format, keep the original licensed file and note its family, weight and style. A bold font mistakenly mapped as regular can change wrapping and layout across a site. Test font fallback when the file is unavailable; readability should not depend on one successful network request. If you have multiple language audiences, do not assume a Latin subset is sufficient."
+      ],
+      [
+        "Compare visual and network consequences",
+        "Load a real test page in a browser at a typical mobile width and a desktop width. Inspect line wrapping, missing-glyph boxes, text contrast and whether the expected variant is delivered. Compare downloaded bytes and font request timing, not just the disk sizes of local files. Avoid claiming better performance until users actually receive the smaller file or only need the subset. Preserve the applicable license notices and do not redistribute a font whose permissions you have not checked. A rendered text image may be appropriate for a decorative graphic, but ordinary web text should remain accessible and selectable."
       ]
     ],
     "tools": [
@@ -808,6 +880,14 @@ export const articles = [
       [
         "Separate inclusive dates from elapsed days",
         "From March 1 to March 3 there are two calendar-day boundaries, but an inclusive booking covering both endpoints spans three dates. State the counting convention before comparing estimates. For hourly durations across daylight-saving transitions, use explicit instants and the applicable time zone."
+      ],
+      [
+        "Specify the unit before performing the calculation",
+        "Consider an event from March 1 through March 3. If the question is how many calendar dates are included, the answer is three; if the question is how many midnight-to-midnight intervals separate the dates, it is two. The correct result depends on the question. Similarly, a task that takes 90 minutes should not be recorded as 1.90 hours: ninety minutes is one and a half hours. Test a smaller case where you can calculate the expected result manually.\n\nFor an age display, record the reference date and whether the value should be completed years or an elapsed duration. For an ISO week value, pay special attention to dates near the end and beginning of the year, where week numbering can differ from the calendar year label. Use the appropriate calendar tool and check the receiving data format rather than mixing the outputs."
+      ],
+      [
+        "Communicate assumptions when sharing estimates",
+        "If you send someone a calculated value, include the input units, date reference and rounding convention. For a financial illustration, identify the assumed rate period and term; the actual agreement may include costs that are not represented in a basic calculator. A country-specific holiday list or tax result depends on the applicable jurisdiction, year and source, and should not be treated as an official determination. Keep factual inputs separate from planning assumptions so later changes can be checked without redoing the entire calculation. A useful sanity check is to reverse a reversible unit conversion or compare a simple known case with the calculator's output."
       ]
     ],
     "tools": [
@@ -849,6 +929,14 @@ export const articles = [
       [
         "Interpret a documentation address",
         "The address 192.0.2.1 belongs to a range reserved for documentation. It is suitable for examples but not evidence of a real customer or server location. A DNS result can identify a configured endpoint without identifying the person operating it. Treat missing records, timeouts and access restrictions as distinct outcomes."
+      ],
+      [
+        "Use documentation data as your first test",
+        "Try a public documentation address such as 192.0.2.10 instead of an address taken from a customer log. The IPv4 tool can represent the address numerically or in bytes; that transformation is not a claim about who operates a network. Likewise, a User-Agent string may report a browser family or device type, but the string can be changed and its contents are not proof of the visitor's real hardware or identity.\n\nFor a contact-data import, test a fictional email spelling and a postal code from the relevant address format. Check that the normalization output preserves the value required by your receiving system. Avoid treating an email spelling rule, a prefix result or a geographic lookup as account verification. If a lookup depends on an external data source, note the source and the date when recording your result."
+      ],
+      [
+        "Distinguish technical interpretation from identity",
+        "Suppose support receives a request with a device string that looks mobile and a network address associated with a broad provider. The useful response is to reproduce the layout on an appropriate browser size and ask the customer for details if necessary. It is not reasonable to infer a person's name, exact location or intent from these fields. WHOIS data may be delayed, redacted or registered to an intermediary. Preserve only the minimum technical information needed to diagnose the issue and use documented account or service verification when ownership matters. If the tool reports uncertainty or no match, keep that uncertainty in your report rather than converting it into a confident conclusion."
       ]
     ],
     "tools": [
@@ -887,6 +975,14 @@ export const articles = [
       [
         "Acceptance tests that catch real regressions",
         "For a JSON utility, record a valid input such as {\"id\":\"001\"}, malformed input such as {\"id\":}, and an empty input. The valid case must preserve the string identifier, the malformed case must show an error, and the empty case must not silently report success. Repeat on a narrow viewport and with keyboard navigation. Record the commit, browser and observed output rather than marking a feature passed merely because its page loads. A failed acceptance test should block release until the behavior is corrected or the limitation is documented."
+      ],
+      [
+        "Make a change small enough to verify",
+        "Imagine changing a web service to read a new feature flag and display a different navigation label. Start with a version-controlled branch, write a fictional environment file that includes the flag, and note the old behavior and expected new behavior. Use a formatter to make the diff readable, but do not submit unrelated formatting changes in the same batch if they make the actual behavior harder to review. Confirm that unexpected or missing values are handled deliberately.\n\nBuild the application in the same runtime version used by the release environment. Run existing tests and add a case that would fail on the old implementation. For a browser application, verify both the ordinary action and its failure path on a narrow and wide screen. Keep a known working commit so that rollback is a concrete action rather than a vague suggestion."
+      ],
+      [
+        "Treat a release checklist as evidence",
+        "Record each check with its result: type checks, unit tests, integration tests, build, dependency review and deployed smoke test. A successful unit suite does not mean a deployed environment has correct secrets or database settings. If the output includes a minified script or database query, test that exact artifact rather than a simplified hand-written equivalent. A diagram can help communicate the workflow, and a token counter can help estimate text size, but neither substitutes for runtime evidence. Review the change with a small fictional sample, keep credentials outside the test fixtures, and mark the release as pending whenever a required gate has not completed."
       ]
     ],
     "tools": [
@@ -929,6 +1025,14 @@ export const articles = [
       [
         "Distinguish identity from file verification",
         "Two copies of an identical file should produce the same SHA-256 digest even when their filenames differ. Changing one byte will normally produce a different digest. A random UUID can identify each copy independently but cannot establish whether their contents match. Compare a downloaded file against a digest obtained from a trusted publisher channel. A checksum supplied by the same compromised source as the file is not independent evidence of authenticity."
+      ],
+      [
+        "Choose identifiers from the system requirement",
+        "A fictional order service might use an opaque generated order ID while separately recording a checksum for an exported invoice file. The order ID identifies a database record. The checksum provides a way to compare two byte sequences. Neither field alone establishes that someone is authorized to read the order. If you generate an identifier in a browser for testing, confirm the expected textual format, storage size and whether the receiving database enforces uniqueness.\n\nFor integrity testing, create two tiny files containing the same text but different line endings, such as a line ending in LF and the same line ending in CRLF. A file hash reflects the bytes, so the hashes can differ even if an editor renders the files similarly. Compare the original file rather than manually retyping its apparent text. Preserve both the algorithm name and the digest value."
+      ],
+      [
+        "Separate trust from consistency",
+        "A downloaded file matching a provided digest is evidence that its bytes match what the digest describes; it does not independently prove who supplied the digest. When a trusted sender and receiver use a shared secret for an HMAC, both must agree on the precise message bytes and algorithm. Keep real keys on the intended systems, not in sample payloads, and use fictional data for tool demonstrations. For authentication and password storage, use the application's established security design and dedicated password-hashing mechanisms rather than treating a fast hash or random identifier as a complete login solution."
       ]
     ],
     "tools": [
@@ -969,6 +1073,14 @@ export const articles = [
       [
         "Calculate pixel requirements",
         "A 6 × 4 inch print at 300 pixels per inch requires 1800 × 1200 pixels. A smaller source can be resampled but does not gain original detail. Confirm bleed and trim requirements with the printer and inspect a proof before ordering a large print run."
+      ],
+      [
+        "Prepare two different outputs from one source",
+        "Imagine a fictional event poster that needs a print file and a small web preview. Start with the source asset and write down the two target sizes separately. For a planned 4-inch-wide image at 300 pixels per inch, the calculated target is 1200 pixels across. If the original is 500 pixels wide, changing the numeric resolution does not recreate missing detail. Compare the actual pixel dimensions with the intended printed size and consult the printer's requirements for bleed, color and file delivery.\n\nFor the web preview, select a crop suitable for the surrounding page, choose the format based on transparency or photograph detail, and compare the available compression results. Use the converter's maximum-edge setting to avoid exporting a huge preview accidentally. If a logo originates as a vector graphic, keep the vector source for applications that can use it and make raster copies only where needed."
+      ],
+      [
+        "Inspect assets in their actual destination",
+        "Print a small test of a barcode or QR asset at the intended scale and test it with the equipment or app that will read it. Check transparent edges over light and dark backgrounds and confirm that watermark text does not obscure necessary information. Background removal and restoration are approximate pixel operations; inspect the edges and use only material you are permitted to modify. For a photo intended for an official document, check the issuer's instructions rather than trusting a preset alone. File names and generated sizes are convenient aids, not proof that the output satisfies every recipient."
       ]
     ],
     "tools": [
@@ -1018,6 +1130,14 @@ export const articles = [
       [
         "Create an import acceptance fixture",
         "Use a three-row file with an empty cell, a quoted comma and an identifier with leading zeros. Record the intended types and values before import. Compare the resulting records, not merely the absence of an error message."
+      ],
+      [
+        "Check repeated records with the same identifier",
+        "Suppose a fictional inventory contains rows \"001,Pen\", \"001,Black pen\" and \"002,Notebook\", with headers id,name. If id represents a unique key, the second row conflicts with the first even though the descriptions differ. In CSV Data Cleaner, enter id as the duplicate key and inspect the output. The first matching record is preserved, so choose a different strategy if the later row is the authoritative update. If you leave the duplicate key empty, the two distinct descriptions make these whole records different. Neither behavior can decide your business rule for you.\n\nTry the same operation on a field containing a comma or a newline inside quotes, and compare the output with the original parsed values. Preserve 001 as text. Spreadsheet software may interpret it as a number after opening the file, even when the CSV correctly stores the characters. If leading zeros matter, test the application's import settings before changing the source data."
+      ],
+      [
+        "Review the export for spreadsheet interpretation",
+        "CSV is a text transport format, but a spreadsheet may treat values beginning with formula-like characters as expressions. The cleaner reports potential formula cells and offers a deliberate apostrophe-prefix option. That option modifies the data and does not make every spreadsheet workflow safe; use it only when appropriate and check the actual destination. For a database or API import, keep original values by default and validate them according to the schema. Confirm the count of accepted records, rejected records, and duplicates before committing any bulk import."
       ]
     ],
     "tools": [
@@ -1060,6 +1180,14 @@ export const articles = [
       [
         "Check the recipient's requirements",
         "A portal may specify a maximum file size, accepted page dimensions or a requirement for separate signed documents. Confirm these constraints before merging. Open the downloaded package and check every required attachment against the submission checklist."
+      ],
+      [
+        "Plan the document before choosing a merge operation",
+        "A fictional application might require an application form, a two-page résumé and a one-page certificate. Make a list of the desired order, expected page count and whether the recipient needs selectable text. Prepare any scans first so rotation and crop mistakes do not propagate into several copies. Use an appropriately sized scan that remains legible without unnecessarily increasing the package size. Keep the originals separate; if the receiving party later requires individual files, you should not need to reconstruct them from a combined document.\n\nWhen assembling a PDF, choose the exact ranges from source documents and check that no blank cover or duplicate page is included unintentionally. If the application portal specifies one PDF rather than several attachments, check its file-size and format conditions directly. A merge tool cannot know those conditions merely from the filenames."
+      ],
+      [
+        "Perform the final inspection as a separate step",
+        "Reopen the exported PDF and review the first and last page as well as each boundary between source documents. Use PDF Inspector's optional JSON report if you need a record of page geometry and rotation; it does not contain the page text or certify the document's content. Try extracting text from a page that should be selectable and inspect any unexpectedly empty results. Review metadata and visible details for information that should not be shared. Do not assume replacing text with a watermark or cropping a visible area constitutes redaction. Only submit the final file after the recipient's actual upload requirements have been checked."
       ]
     ],
     "tools": [
@@ -1103,6 +1231,14 @@ export const articles = [
       [
         "Measure the actual transfer",
         "Use the browser network panel with cache disabled to compare image transfer sizes on a representative mobile viewport. Distinguish compressed transfer size from decoded pixel memory. Repeat under the same conditions before attributing an improvement to a format change."
+      ],
+      [
+        "Compare the effect of margins, density and repeated cards",
+        "For a fictional landing page, estimate the image layout before processing the files. Assume one wide hero and three equally sized product cards. Write the displayed hero and card widths for mobile and desktop, then choose candidate pixel dimensions that fit those contexts. A product card displaying at 300 CSS pixels may benefit from a 600-pixel variant for a higher-density screen, while a much larger archival photograph remains useful as the source. Resize copies rather than deleting the originals.\n\nMake a table with each candidate's dimensions and actual exported bytes. If the hero is 160 KB and the three cards are 70 KB each, those four files total 370 KB before considering other assets. A target of 300 KB would require improving one or more assets or changing which images load initially. Do not estimate savings only from a quality-slider value; measure each exported file and inspect the visuals."
+      ],
+      [
+        "Measure before and after on comparable visits",
+        "Use a browser's network panel with a consistent viewport and cache state. Verify which resource URLs are actually requested, including any responsive image candidates and images loaded further down the page. Record the measured transfer and compare the same scenario before and after the change. If a large image is loaded only when a user requests it, distinguish its optional transfer from the initial page budget. Check text readability and the crop after resizing. A better byte count is useful only when the final page still meets its communication and design requirements."
       ]
     ],
     "tools": [
@@ -1146,6 +1282,14 @@ export const articles = [
       [
         "Test ambiguous local times",
         "A local clock time can occur twice during a daylight-saving transition or not occur at all. Include an explicit offset or timezone identifier according to the API contract. Test both transition cases in the actual application rather than assuming a timestamp converter resolves ambiguity."
+      ],
+      [
+        "Design a fixture with distinct concepts",
+        "An API may return a booking's calendar date, a meeting's start instant and a duration. Keep them separate in the data model: a date such as 2026-07-01 is not by itself an instant, while a timestamp with an explicit UTC offset describes an instant. A duration value also needs a unit. Use known test values such as Unix seconds 0, which denotes the 1970-01-01T00:00:00Z epoch. Unix milliseconds 1000 is one second after the same epoch, not 1000 seconds.\n\nTest a timestamp at the boundary of the relevant calendar day and verify the expected display in at least two time zones. Don't create a date by simply removing the time zone from a timestamp if the destination needs the original instant. For an appointment labeled with a local wall-clock time, confirm the actual time zone and how the application handles repeated or nonexistent local times."
+      ],
+      [
+        "Assert the receiving application's behavior",
+        "Store a small set of synthetic API payloads alongside tests, including a valid UTC value, a value with an explicit offset, an invalid date and a missing optional field. Check both serialization and parsing in the target runtime. A calculator can help inspect a value, but the application must decide whether a missing offset is acceptable or must be rejected. Include the expected calendar display as well as the stored instant when testing user-visible behavior. Test date-only fields separately to prevent midnight conversion from unexpectedly moving birthdays or scheduling dates to a different day."
       ]
     ],
     "tools": [
@@ -1188,6 +1332,14 @@ export const articles = [
       [
         "Verify the destination lifecycle",
         "Before printing a campaign code, confirm that its destination will remain available for the expected campaign period. Test redirects and mobile rendering. If analytics are used, avoid embedding personal identifiers in the URL and document the relevant privacy requirements."
+      ],
+      [
+        "Build a destination that can be tested without tracking people",
+        "Suppose you print a flyer for a fictional open day. Start with the public information page address and open it in a mobile browser before encoding it. If you want to distinguish the flyer from a newsletter, use the UTM builder to add a fictional campaign source and medium, then examine the resulting URL and confirm that existing nontracking query values are retained. Use an understandable page with the event details rather than a chain of unrelated redirects.\n\nGenerate a small QR sample from that address, then decode the saved asset to compare its contents with the intended URL. Do this before adding it to a design template. Test the printed proof at the expected distance and under ordinary lighting; a successful on-screen scan does not guarantee a successful scan on a glossy or folded surface. Retain a clean version of the asset in case the surrounding design changes."
+      ],
+      [
+        "Define a maintenance and failure plan",
+        "Once printed, the QR image continues to encode the same destination. If you change the website route, preserve an appropriate redirect or replace the physical material when practical. Check the destination periodically and make sure the page is useful without requiring unexpected personal information. A scan or a visit is not proof that a person understood the offer or intended to purchase. Where you use campaign measurement, review your privacy requirements and avoid embedding personal identifiers in the printed audience-wide URL. Keep a simple record of the destination, asset version and publication date so a broken campaign can be diagnosed later."
       ]
     ],
     "tools": [
@@ -1227,6 +1379,14 @@ export const articles = [
       [
         "Test missing versus null",
         "A missing property and a property explicitly set to null are distinct JSON states. Add fixtures for both, along with an empty string and a wrong data type. Check the contract validator and the receiving application because business rules can be stricter than syntax."
+      ],
+      [
+        "Test the distinction between undefined data and the wrong type",
+        "Consider an inventory endpoint expected to return objects with id as a string and quantity as an integer. Prepare a valid fixture {\"id\":\"001\",\"quantity\":3}, then invalid fixtures {\"id\":1,\"quantity\":3}, {\"id\":\"001\",\"quantity\":\"3\"} and {\"id\":\"001\"}. Format them first and use JSON Diff to see exactly what changed. The identifier's leading zeros are preserved only when the value is a string. A JSON document can parse correctly while still violating the API contract.\n\nUse the schema generator on a small representative example and review the generated types before testing the other fixtures. The generated schema is an inference from observed input, not a statement of every valid response. Add required fields and constraints from your actual contract rather than assuming the example is complete. Where a feature or schema keyword is not supported by the local validator, use the target application's established validation library."
+      ],
+      [
+        "Document intentional compatible changes",
+        "If a release adds an optional description field to the response, compare the previous and new examples and note what existing consumers are expected to do with unknown fields. If it changes quantity from an integer to a string, treat the difference as a potentially breaking change and test client parsing. Structural comparison helps expose observed changes but cannot decide semantic compatibility on its own. Store the representative fixtures as automated regression tests and run them against the API or client implementation. Use fictional values rather than real access tokens, customer data or entire production logs."
       ]
     ],
     "tools": [
@@ -1265,6 +1425,14 @@ export const articles = [
       [
         "Plan for migration",
         "When changing password hashing parameters, a service can verify an existing hash and upgrade it after a successful login. Use a maintained password-hashing library and its documented verification function. Never store plaintext passwords or log them during migration."
+      ],
+      [
+        "Create a fictional registration and login test",
+        "Use a test-only phrase rather than an existing account password. A registration implementation should pass it to its chosen password-hashing library, store only the appropriate derived record and check a subsequent login using the library's verification function. Try both the matching phrase and an incorrect phrase and confirm that the verification result is correct. Repeating password hashing can produce a different stored representation because password-hashing schemes normally use a salt; the ability to verify the correct phrase is the important test, not whether two strings are identical.\n\nDo not replace the application's password-storage design with a general-purpose file hash simply because that hash is easy to generate. The exact password-hashing configuration should be chosen and reviewed for the current deployment environment. Measure resource usage using load tests and avoid placing real secret values into an example, source repository or diagnostic screenshot."
+      ],
+      [
+        "Include the recovery and logging paths in review",
+        "Look at the parts of the application surrounding verification, especially password reset, session handling, error messages and logs. A strong password hash alone cannot prevent disclosure through a log entry, an insecure reset workflow or an exposed session. Check that your automated tests exercise unsuccessful logins and recovery without returning secrets in debug output. Treat strength meters as approximate guidance rather than proof that a password is unique or uncompromised. If you inherit an existing user database, develop a migration plan with the appropriate application and security review rather than exporting the password records into a browser tool."
       ]
     ],
     "tools": [
@@ -1303,6 +1471,14 @@ export const articles = [
       [
         "Check small-size legibility",
         "Inspect the icon at 16, 32 and 48 pixels. Thin strokes and tiny text may disappear even when the large source looks sharp. Test the icon against both light and dark backgrounds and confirm the exported dimensions and transparency."
+      ],
+      [
+        "Design a symbol that survives downscaling",
+        "Imagine a fictional calendar app with a detailed mark containing a calendar outline, three lines of writing and a tiny clock. Test the mark first at 16 and 32 pixels. If the clock becomes an indistinct spot or the lines merge, create a simpler small-size version of the same original symbol. A high-resolution source can produce a sharp raster file, but visual complexity still needs to be appropriate for the displayed size.\n\nUse a square source image with enough negative space for platform masks. Generate the required assets and inspect the actual pixel dimensions, transparency and file format. Test a background color similar to where each icon will appear. If a transparent mark disappears on a dark browser theme, adjust the original design rather than assuming the browser will add contrast. Keep a separately editable source so later changes do not require tracing a tiny exported image."
+      ],
+      [
+        "Test deployment in context",
+        "Place the generated favicon references into the site template and inspect the real browser tab after deployment. Cached icons can make old and new releases look inconsistent, so use a controlled reload and verify the requested asset URL in developer tools. For installable web apps, check the manifest and the actual mask or background on supported target devices. A generated file whose dimensions match a preset is not proof that every platform will use it. Store the intended formats and dimensions with the source artwork, then check small and large variants independently when rebranding or changing the site theme."
       ]
     ],
     "tools": [
@@ -1341,6 +1517,14 @@ export const articles = [
       [
         "Compare equal assumptions",
         "Compare offers using the same principal, term and payment frequency. A lower monthly payment can result from a longer term and higher total interest. Include known fees separately and verify whether the quoted rate is nominal or effective before comparing estimates."
+      ],
+      [
+        "Use a plain fictional comparison worksheet",
+        "Begin with a hypothetical loan amount and write down the nominal rate, repayment frequency and term for each estimate. Use the same currency and compare estimates containing the same fees and other assumptions when possible. An option that has a longer repayment period may show a smaller monthly payment even when more payments are required. Calculate the total of the scheduled payments rather than choosing solely from the smallest displayed monthly figure.\n\nA simplified calculator can help illustrate a fixed payment schedule, but it cannot infer undocumented costs, late charges, eligibility, balloon payments or variable-rate changes. If the lender provides an official payment schedule, compare its stated schedule with the calculator's assumed frequency and rate period. A difference should prompt a review of the assumptions, not an allegation that the lender's figure is necessarily wrong."
+      ],
+      [
+        "Check rounding and communicate uncertainty",
+        "Record the displayed monthly payment and the number of scheduled payments. A rounded displayed installment multiplied by the term may differ slightly from the reported total because the final payment or calculation precision can vary. Compare principal, interest and any known upfront or periodic fees separately, rather than combining unlike figures into one opaque number. Treat the result as an educational estimate; actual borrowing decisions depend on the formal terms and your circumstances. If comparing offers, ask for documented terms and evaluate them on consistent assumptions before relying on the estimate."
       ]
     ],
     "tools": [
@@ -1378,6 +1562,14 @@ export const articles = [
       [
         "Inspect rendered output safely",
         "Preview headings, links, tables and code fences using the destination renderer. Markdown dialects differ, and embedded HTML may be disabled or sanitized. Check that links point to the intended destination and that code examples contain no secrets."
+      ],
+      [
+        "Test a miniature documentation page with realistic syntax",
+        "Create a fictional API guide containing a title, a short paragraph, a list of arguments and a two-column table. Include a value containing a literal vertical bar, a code example containing angle brackets and a link whose visible label explains the destination. Render the Markdown using the local converter, then check the exact renderer you use for publishing. Some platforms interpret table delimiters, line breaks or inline HTML differently.\n\nWhen renaming the heading \"Connection settings\" to \"Connection options\", check existing internal links pointing at its old anchor. If your publication derives stable identifiers from headings, consider keeping explicit identifiers or updating links deliberately. A slug generator can suggest a normalized path, but it cannot know which public links already refer to the old page. Inspect table cells that contain empty values or very long strings, especially at a narrow screen width."
+      ],
+      [
+        "Keep source and output review separate",
+        "After editing, compare the updated Markdown with the original using Text Diff. Look for unintended changes to punctuation, code fencing, numeric units and instructions. Then inspect the rendered page independently: source that appears readable can still produce a broken table or malformed link. Do not paste untrusted generated HTML into a website that accepts user submissions without the application-level sanitization and security controls it requires. Preserve the clean Markdown source, verify representative examples against the current application and publish only after navigation and accessibility labels make sense in the actual destination."
       ]
     ],
     "tools": [
@@ -1416,6 +1608,10 @@ export const articles = [
       [
         "Keep a release record",
         "Save the previous metadata before updating a template and test a few pages that have different types of content. Check very short and long headlines, quotes inside descriptions and URLs containing query strings. This makes it easier to identify a template-wide mistake and roll back the change without altering established page paths."
+      ],
+      [
+        "Prepare a concrete connected release",
+        "Take the fictional coffee guide and a public About page on the same origin. Open the SEO Release Workspace and enter the coffee guide's canonical address, its title and description, and both addresses in the sitemap inventory. Generate the package. Inspect the three generated files: head-tags.html contains the page-specific snippet, sitemap.xml contains the two intended addresses, and robots.txt references the root sitemap on the same origin. Turn off the indexing option while retaining the canonical page in the sitemap, then verify that the workspace reports the conflict rather than producing an inconsistent package.\n\nThis workflow does not replace the site's real metadata configuration. For a CMS, translate the values into the template's fields and check the published source. A generated robots directive and valid sitemap cannot ensure that the page is discoverable through an actual navigation link. Review the deployed page, the website's internal linking and the search provider's diagnostic information separately."
       ]
     ],
     "tools": [
@@ -1454,6 +1650,10 @@ export const articles = [
       [
         "Review changes before launch",
         "Compare the new file with the previous version and review broad path patterns, root-level rules and sitemap entries. Test representative public, intentionally excluded and restricted URLs separately. If you use multiple crawler groups, manage them explicitly and check the behavior in the search provider's diagnostic tools."
+      ],
+      [
+        "Compare a release with and without the broad rule",
+        "Prepare a sample site containing the public pages / and /guides/ alongside a restricted application path. Generate robots.txt for * and disallow only the intended crawler path. Save the file locally, then try replacing that rule with /. The generator should show a warning because the broader rule can prevent crawling of the intended public areas unless a more specific rule permits them. Do not publish the test file against a live site merely to see what happens.\n\nUse the connected SEO workspace to generate the public URL inventory and automatically reference the root sitemap. Confirm those pages are not accidentally excluded by your chosen crawler policy. If the existing robots.txt contains additional user-agent groups, preserve and review them when merging the generated example. The workspace can surface broad and conflicting rules, but it is not a full crawler simulation. For restricted resources, verify server-side access independently rather than depending on crawler behavior."
       ]
     ],
     "tools": [
@@ -1492,6 +1692,10 @@ export const articles = [
       [
         "Submit and monitor",
         "Add the sitemap address to robots.txt where appropriate or submit it through your webmaster console. Discovery and indexing take place separately from sitemap generation, so watch for reported access problems or unexpected exclusions after publishing. Maintain the URL inventory when content changes rather than fabricating modification dates or generating thousands of near-identical addresses."
+      ],
+      [
+        "Exercise the URL inventory before publication",
+        "Create a sample list with a homepage, a guide page and a repeated guide address. Add a separate entry containing a query value you actually intend to publish. Generate the sitemap, compare the reported duplicate count and inspect the exact location values. Then intentionally add a different origin. The generator should reject the list because this workflow uses one origin per file. This provides a useful acceptance check before feeding a larger route export into the tool.\n\nIn the SEO Release Workspace, use the guide as the canonical page. The combined generator requires that an indexable canonical appear in the supplied inventory and prevents including one explicitly marked noindex. Review every other link using your own application data; the tool cannot infer whether additional URLs are public, canonical or reachable. Keep the inventory and release version together so that subsequent site updates can be compared with the exported sitemap without relying on manually remembered counts."
       ]
     ],
     "tools": [
