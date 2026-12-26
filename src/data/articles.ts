@@ -64,6 +64,10 @@ export const articles = [
       [
         "Check numeric precision across runtimes",
         "A valid JSON number is not necessarily represented exactly by every consumer. JavaScript numbers cannot distinguish every integer above 9,007,199,254,740,991. For example, an API returning a database identifier as 9007199254740993 may lose precision when parsed by a JavaScript client. If the contract permits it, serialize identifiers as strings and compare them without converting them to numbers. Financial decimals may likewise require decimal arithmetic rather than binary floating point. Test the original response text as well as the parsed object, because formatting an already parsed value cannot recover digits lost during parsing. Record the expected representation in the schema and add a fixture containing a boundary value."
+      ],
+      [
+        "Distinguish missing properties from explicit nulls",
+        "An absent property and a property set to null can have different meanings in an update API. For example, omitting a telephone number may preserve the existing value, whereas sending null may clear it. Check the endpoint contract before removing empty fields during cleanup. Include both cases in automated tests, and verify the stored result rather than relying solely on a successful HTTP response."
       ]
     ],
     "tools": [
@@ -205,6 +209,10 @@ export const articles = [
       [
         "Inspect the bytes before comparing encoded values",
         "The same visible text can produce different bytes when applications use different character encodings or Unicode normalization forms. Before comparing Base64 values or digests, agree on UTF-8, normalization where appropriate, and whether a trailing newline is included. A mismatch alone does not establish corruption or tampering."
+      ],
+      [
+        "Check authenticated encryption requirements",
+        "Confidentiality alone does not establish message integrity. Use established authenticated encryption implementations and follow their nonce and key management requirements rather than designing a custom cipher."
       ]
     ],
     "tools": [
@@ -255,6 +263,10 @@ export const articles = [
       [
         "Handle a zero starting value",
         "A percentage change from zero is undefined because the formula divides by the original value. If sales rise from zero to 20 units, report the absolute increase of 20 units rather than inventing a percentage. When the baseline is negative, percentage change can also be misleading; explain the starting and ending values and the business meaning of the movement."
+      ],
+      [
+        "Reconcile rounded totals",
+        "Three equal shares rounded to two decimal places each appear as 33.33%, totaling 99.99%. This is a rounding artifact, not necessarily missing data. Keep full precision during calculations and round only for presentation. If displayed shares must sum to exactly 100%, document the allocation rule and apply it consistently."
       ]
     ],
     "tools": [
@@ -303,6 +315,10 @@ export const articles = [
       [
         "Check spreadsheet formula interpretation",
         "A CSV field containing a leading equals sign may be interpreted as a formula by spreadsheet software. Treat untrusted exports as data, and use the spreadsheet import controls or a documented export policy to prevent formula execution. Verify that any protective transformation does not silently alter identifiers or legitimate text."
+      ],
+      [
+        "Validate record counts after conversion",
+        "Compare the number of parsed records rather than counting physical lines, because quoted fields can contain line breaks. Check totals for numeric columns and compare a sample of identifiers against the source. Preserve the original file until the destination import has been reconciled."
       ]
     ],
     "tools": [
@@ -352,6 +368,10 @@ export const articles = [
       [
         "Test an ambiguous local time",
         "During a daylight saving fall-back transition, a local time such as 01:30 may occur twice. During a spring-forward transition, some local times never occur. A scheduling interface should define whether ambiguous times use the earlier or later offset, and whether nonexistent times are rejected or shifted. Store the named timezone alongside recurring local schedules, and test the policy using a date when that zone actually changes its clocks. An offset alone cannot describe future daylight saving rules."
+      ],
+      [
+        "Check precision at storage boundaries",
+        "A database storing timestamps to the nearest second cannot preserve millisecond ordering. If several events occur within one second, use an additional sequence identifier when ordering matters. Test serialization and database round trips with fractional seconds and document whether the application rounds or truncates them."
       ]
     ],
     "tools": [
