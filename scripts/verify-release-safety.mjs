@@ -17,5 +17,7 @@ for(const repository of [
  'https://github.com/owner/project?ref=main',
  'https://github.com/owner/project#main',
  'https://github.com/owner/project@evil.test',
+ 'http://github.com/owner/project',
+ 'https://user:pass@github.com/owner/project',
 ]) assert(validateLaunch({...validSite,repository},sampleConfig,sampleEnv).length>0,'Unsafe repo URL accepted: '+repository);
 console.log('Release safety: all checks passed');
