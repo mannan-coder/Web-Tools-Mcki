@@ -521,16 +521,48 @@ export const articles = [
         "The emoji 😀 is one Unicode code point, two UTF-16 code units and four UTF-8 bytes. A family emoji can contain several code points while appearing as one grapheme. A database byte limit, JavaScript string length and visible character limit therefore need different checks. Use the metric specified by the destination system."
       ],
       [
-        "Test a multi-unit character",
-        "The emoji 😀 occupies one Unicode code point, two UTF-16 code units and four UTF-8 bytes. A family emoji can contain several code points while appearing as one grapheme cluster. Determine which metric the destination uses before enforcing a limit. Do not truncate UTF-8 bytes in the middle of a character."
-      ],
-      [
         "Build an acceptance fixture for a text field",
         "Use a synthetic input that exposes more than one counting rule: \"Aé🙂\" contains three visible symbols, four UTF-16 code units and seven UTF-8 bytes. This is why a JavaScript string length, a file-size limit and a user-facing character count can disagree. A combining accent introduces another dimension: an e followed by a combining acute accent may look like a single é while containing two code points. Inspect the exact representation with the Unicode utility rather than trusting what the rendered text looks like.\n\nFor an API that imposes a byte limit, create examples just below, exactly at and just above the documented boundary. Try ASCII and multilingual input, as well as a trailing line break. Record the expected accept or reject result and check the destination itself. Do not truncate in the middle of a UTF-8 sequence or blindly slice a string to a visual-character budget. If the receiving system specifies normalization, apply that explicitly and document which version is transmitted."
       ],
       [
         "Review an editorial change without silently changing the text",
         "Imagine editing copy that contains a name, an emoji and a paragraph break. Keep the original in one side of the Text Diff tool and enter the cleaned copy on the other. Compare differences after each operation so that a space cleanup cannot hide an accidental punctuation change. Word-frequency counts can identify repeated terms, but they do not determine whether the words are appropriate or needed. Use the output as a diagnostic, then read the sentence in context. If you are pasting into a form with a live counter, compare its displayed count with your sample before relying on any local count."
+      ],
+      [
+        "Count words according to the destination",
+        "Word counting is not simply a matter of splitting a string at spaces. Consider a headline containing a hyphenated adjective, a decimal number and a web address. Different editors may count each of these as one word or several tokens. Languages such as Chinese and Japanese do not consistently separate words with spaces, so a whitespace-based counter is particularly unsuitable for linguistic analysis. For a school assignment or publishing submission, use the destination's stated counting convention. If none is supplied, report the counter and convention used rather than presenting the result as universal. In a software application, define whether punctuation-only tokens count and whether headings, footnotes and captions belong in the total. Test these decisions using a short fixture whose expected count has been reviewed manually."
+      ],
+      [
+        "Understand line endings in imported documents",
+        "A Windows text file commonly uses carriage return followed by line feed, while Unix-style files commonly use a single line feed. A document with three lines and two line breaks can therefore have different byte and code-unit counts even when it looks identical in an editor. A final newline introduces another difference. Some line counters report the number of separators; others count the last empty line as a line. Before comparing exported text, establish whether line endings are part of the required format. If an API expects LF, normalize CRLF deliberately and verify the resulting text. Do not apply that transformation to data whose exact bytes must be preserved, such as signed messages or files used for checksum verification."
+      ],
+      [
+        "Work through a multilingual database field",
+        "Suppose an API accepts a maximum of 12 UTF-8 bytes for a short label. Twelve ASCII letters fit, but twelve occurrences of é in its precomposed form require 24 bytes. The label Café contains five UTF-8 bytes, while the same visible label written using a combining accent contains six. Adding an emoji can increase the byte count by four or more depending on the sequence. Use the Unicode inspector to identify the code points and a byte-aware encoder to measure the transmitted representation. If the application also imposes a visible-character limit, enforce the two rules independently. A user should receive a useful error explaining which limit was exceeded, not a generic invalid-input message. Test the server response because client-side validation can be bypassed or implemented differently."
+      ],
+      [
+        "Truncate at an appropriate boundary",
+        "A preview field may need to display the first 20 visible characters without damaging the underlying text. In JavaScript, slicing by string index can split a surrogate pair. Iterating over code points avoids that particular problem but may still split a combining sequence or a joined emoji. For a visual preview, a grapheme-aware segmenter such as Intl.Segmenter is more appropriate where supported. For a storage byte budget, accumulate complete segments while measuring their UTF-8 representation and stop before the next segment exceeds the budget. Decide whether an ellipsis counts toward the limit. Keep the full original value separately when the preview is only a display concern. Test empty strings, very short strings, combining marks and emoji sequences before releasing the truncation logic."
+      ],
+      [
+        "Recognize invisible characters and meaningful spacing",
+        "Text copied from a website, PDF or messaging application can contain nonbreaking spaces, zero-width characters and directional controls. These may explain why a search or exact comparison fails even though two strings appear identical. Inspect suspicious text before deleting anything. A nonbreaking space can be intentional in a formatted number, and a joiner may be necessary for correct rendering in some writing systems. A cleanup policy appropriate for a machine identifier may be inappropriate for a person's name. Use a text diff after any replacement and keep a copy of the original. For security-sensitive identifiers, follow the application's documented character policy rather than trying to remove every unfamiliar Unicode character."
+      ],
+      [
+        "Decide when normalization is appropriate",
+        "Unicode normalization can make canonically equivalent sequences comparable. NFC is often suitable for ordinary text comparison when both systems agree to use it. Compatibility normalization, such as NFKC, can also change distinctions between characters that have similar presentation or historical usage. That may be useful for a deliberately defined search index but undesirable for faithful document storage. Never normalize a password, signed payload or checksum input unless the relevant protocol explicitly requires that transformation. Test normalization using both a precomposed accent and a combining sequence. Compare the original and normalized values at the code-point level so that the effect is visible and reproducible."
+      ],
+      [
+        "Build a repeatable quality check for a publishing form",
+        "Start with a short ASCII title, then create versions containing an accented name, a joined emoji, a nonbreaking space and a trailing newline. Record the displayed count, UTF-8 byte count and server acceptance result for each case. Repeat the test when the form is updated or when its backend changes. For a title limited to 60 visible characters, include samples containing exactly 59, 60 and 61 grapheme clusters. Check whether the interface prevents typing, reports a validation error or truncates the text. A useful interface explains the rule before submission and preserves the user's input when validation fails. For a content editor, verify that saving and reopening the draft does not unexpectedly change the representation."
+      ],
+      [
+        "Use text tools without exposing private material",
+        "Character inspection is often possible using a synthetic sample that reproduces the issue. Replace real customer names, account numbers and confidential text with invented values that retain the relevant accent, whitespace or emoji pattern. When processing sensitive text, review the tool's actual data handling and your organization's policy rather than assuming that a browser interface guarantees privacy. A local counter can help identify the counting rule, but the receiving application remains the authority on acceptance. Keep a small set of non-sensitive fixtures for future debugging so colleagues can reproduce the problem without exchanging production records."
+      ],
+      [
+        "Frequently asked questions about text measurement",
+        "Why does a word counter disagree with a document editor? The tools may tokenize hyphens, punctuation, URLs or multilingual text differently. Which result is correct? Use the metric required by the receiving system. Does an emoji always occupy four bytes? A single supplementary code point often uses four UTF-8 bytes, but a displayed emoji may consist of multiple code points. Can two identical-looking names have different lengths? Yes, canonical composition and invisible characters can change the underlying representation. Does removing whitespace always improve data quality? No, spaces and line breaks can carry meaning. Before submitting text, verify the applicable counting convention, inspect unusual characters and test the destination with a representative sample."
       ]
     ],
     "tools": [
