@@ -190,5 +190,8 @@ export const articleReferences: Record<string, [string,string][]> = {
     ]
   ],
   "understand-percentages": [["OpenStax prealgebra: percent", "https://openstax.org/books/prealgebra-2e/pages/6-1-understand-percent"]],
-  "loan-estimate-comparison": [["Consumer Financial Protection Bureau: loan estimate explainer", "https://www.consumerfinance.gov/owning-a-home/loan-estimate/"]]
+  "loan-estimate-comparison": [["Consumer Financial Protection Bureau: loan estimate explainer", "https://www.consumerfinance.gov/owning-a-home/loan-estimate/"]],
+  "seo-metadata-before-publishing": [["Google Search Central: supported meta tags","https://developers.google.com/search/docs/crawling-indexing/special-tags"],["Google Search Central: canonical URLs","https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls"],["Open Graph protocol","https://ogp.me/"]],
+  "robots-and-indexing-checklist": [["Robots Exclusion Protocol (RFC 9309)","https://datatracker.ietf.org/doc/html/rfc9309"],["Google Search Central: robots meta directives","https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag"]],
+  "xml-sitemap-release-checklist": [["Sitemaps protocol","https://www.sitemaps.org/protocol.html"],["Google Search Central: crawling and indexing FAQ","https://developers.google.com/search/help/crawling-index-faq"]]
 };

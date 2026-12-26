@@ -89,7 +89,8 @@
     "verify:cms-security": "node --experimental-strip-types scripts/verify-cms-security.mjs",
     "audit:malware": "node scripts/audit-malware.mjs",
     "check:launch:worker": "node scripts/check-launch.mjs --worker",
-    "verify:developer-enhancements": "node --experimental-strip-types scripts/verify-developer-enhancements.mts"
+    "verify:developer-enhancements": "node --experimental-strip-types scripts/verify-developer-enhancements.mts",
+    "verify:seo-tools": "node --experimental-strip-types scripts/verify-seo-tools.mts"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.0",

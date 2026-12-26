@@ -702,6 +702,36 @@ const faqByTool: Record<string, string[][]> = {
       "Does PDF metadata prove document authenticity?",
       "No. Metadata can be edited and is not a substitute for signature verification."
     ]
+  ],
+  "seo-meta-generator": [
+    [
+      "Does the SEO metadata generator guarantee my preferred search title?",
+      "No. Search engines may select other text based on page content and query context."
+    ],
+    [
+      "Where should generated canonical and Open Graph tags be placed?",
+      "Use the HTML head or the equivalent CMS metadata fields. Remove conflicting duplicate tags."
+    ]
+  ],
+  "robots-txt-generator": [
+    [
+      "Can robots.txt hide confidential documents from visitors?",
+      "No. Crawlers may ignore robots rules and users can access public URLs. Use actual access control."
+    ],
+    [
+      "Does this robots generator support several user-agent groups at once?",
+      "It generates one rule group per export. Review and combine distinct groups manually if you need several."
+    ]
+  ],
+  "xml-sitemap-generator": [
+    [
+      "Does the XML sitemap generator discover pages automatically?",
+      "No. It uses the URLs you supply without making network requests."
+    ],
+    [
+      "Why are ampersands escaped in sitemap locations?",
+      "The XML representation must escape markup-sensitive characters. XML readers decode the entity back into the URL character."
+    ]
   ]
 };
 const faqs = faqByTool[tool.slug] ?? [];

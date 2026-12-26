@@ -1386,5 +1386,119 @@ export const articles = [
       "text-diff",
       "slug-generator"
     ]
+  },
+  {
+    "slug": "seo-metadata-before-publishing",
+    "title": "Prepare page metadata and social cards before publishing",
+    "category": "SEO",
+    "intro": "Create consistent page titles, canonical links and social sharing metadata, then verify the deployed HTML without treating metadata as a ranking guarantee.",
+    "sections": [
+      [
+        "Start with page intent",
+        "A page about coffee brewing should describe its recipe, measurements or method in its title and summary rather than list unrelated search keywords. Read the page first, identify its distinct purpose, and write a useful sentence that matches the material. Reusing a generic site-wide description makes it harder to distinguish individual pages."
+      ],
+      [
+        "Choose one preferred page URL",
+        "Suppose a product guide can be reached at /coffee/ and /coffee/?utm_source=newsletter. If both show the same content, use the stable preferred address in the canonical field. Do not canonicalize distinct language versions or genuinely different pages solely because their titles resemble each other. Canonical hints should agree with the sitemap and internal links."
+      ],
+      [
+        "Generate and inspect the HTML snippet",
+        "Enter the title, description and complete canonical URL in the metadata generator. Add an image URL if the page has a suitable share image. A title containing A & B becomes A &amp; B in the generated markup: the escaped form preserves the text without interpreting it as HTML. Use the resulting snippet in the document head, or populate corresponding CMS fields if a template generates the tags."
+      ],
+      [
+        "Review crawler and sharing settings",
+        "Leave the indexing option enabled for a normal public page intended for search discovery. Turn it off only when exclusion is intentional. Check that the published social image returns the intended image rather than an access-denied page. Sharing previews may be cached and vary by service; the generator cannot verify image availability or reproduce a platform's final card."
+      ],
+      [
+        "Inspect the actual deployed page",
+        "After deployment, view the resulting source or rendered head and look for duplicate titles, descriptions, canonical references and robots directives. Compare the canonical with the URL supplied to the sitemap generator. Use a crawler or the relevant webmaster console to check indexing behavior instead of assuming generated tags are sufficient. Search engines may select different snippets based on the query."
+      ],
+      [
+        "Keep a release record",
+        "Save the previous metadata before updating a template and test a few pages that have different types of content. Check very short and long headlines, quotes inside descriptions and URLs containing query strings. This makes it easier to identify a template-wide mistake and roll back the change without altering established page paths."
+      ]
+    ],
+    "tools": [
+      "seo-meta-generator",
+      "xml-sitemap-generator",
+      "text-counter",
+      "url-params"
+    ]
+  },
+  {
+    "slug": "robots-and-indexing-checklist",
+    "title": "Review robots.txt without accidentally blocking a website",
+    "category": "SEO",
+    "intro": "Build a small crawler rule group, distinguish crawling from indexing and validate the published file before changing a site's discovery settings.",
+    "sections": [
+      [
+        "Separate access from crawler preferences",
+        "Robots.txt communicates preferences to crawlers that follow the protocol; it does not protect a file on a public server. A private customer document must be secured by the application or server, regardless of its robots rules. Avoid placing sensitive identifiers in public crawler rule files merely to discourage discovery."
+      ],
+      [
+        "Work through a minimal example",
+        "If a test site contains /public/ and /private/, start by entering * as the user-agent and /private/ under Disallow. Generate the file and inspect the exact character sequence. An accidental Disallow: / has much broader effects, so review the generator warning and confirm whether blocking the whole site was intentional."
+      ],
+      [
+        "Understand exceptions and groups",
+        "Allow and Disallow entries can interact when they match paths of different lengths. Avoid conflicting rules until you understand the matching behavior of the intended crawler. The MCKI generator produces a single group, which is useful for a small configuration but does not automatically merge existing groups. Preserve any crawler-specific policy that is still needed."
+      ],
+      [
+        "Do not confuse crawling and indexing",
+        "A URL blocked from crawling may still be known to a search engine from links. A noindex directive in a page's HTML generally needs to be visible to the crawler, so blocking discovery and requesting noindex at the same time can prevent the directive from being read. Decide whether the goal is crawl efficiency, index exclusion or actual confidentiality."
+      ],
+      [
+        "Validate deployment at the root",
+        "Place robots.txt at the root of the relevant scheme and host. Open the deployed URL directly and check that it returns the intended plain-text configuration rather than a login screen or the application's generic HTML fallback. Verify sitemap addresses independently; adding a Sitemap directive does not itself prove the file exists."
+      ],
+      [
+        "Review changes before launch",
+        "Compare the new file with the previous version and review broad path patterns, root-level rules and sitemap entries. Test representative public, intentionally excluded and restricted URLs separately. If you use multiple crawler groups, manage them explicitly and check the behavior in the search provider's diagnostic tools."
+      ]
+    ],
+    "tools": [
+      "robots-txt-generator",
+      "xml-sitemap-generator",
+      "seo-meta-generator",
+      "http-status"
+    ]
+  },
+  {
+    "slug": "xml-sitemap-release-checklist",
+    "title": "Generate and verify an XML sitemap from a URL inventory",
+    "category": "SEO",
+    "intro": "Turn an existing list of public page addresses into valid sitemap XML, remove duplicate entries and check the file against the deployed website.",
+    "sections": [
+      [
+        "Build a deliberate URL inventory",
+        "Export or collect the routes you intend users and search engines to reach. A sitemap should not be a dump of every possible filter, session identifier or account URL. Start with the primary content pages, choose the preferred canonical address for each, and remove URLs that should not appear in normal search results."
+      ],
+      [
+        "Validate and generate the list",
+        "Paste the addresses into the XML sitemap generator one per line. It checks absolute HTTP(S) URLs, rejects fragments and credentials, and keeps one origin per export. If a list mixes https://example.com/ with https://shop.example.com/, separate them. The generator does not inspect the application or discover URLs beyond your inventory."
+      ],
+      [
+        "Inspect duplicate handling and escaping",
+        "Try entering https://example.com/ twice and https://example.com/guide/?a=1&b=2 once. The generated file should contain two entries, with the ampersand encoded as &amp; in the XML. The decoded URL still contains its original query separator. Do not automatically remove trailing slashes or query strings, because distinct variants may mean different things to your server."
+      ],
+      [
+        "Choose the published location",
+        "Save the file as sitemap.xml and normally place it at the site's root so its location does not unnecessarily restrict the paths it covers. The generator supports up to 5,000 unique URLs per file, a conservative application limit rather than the full protocol maximum. Large inventories may need several files and a sitemap index, which this tool does not generate."
+      ],
+      [
+        "Verify the files and destination pages",
+        "Open the deployed sitemap and inspect the XML for parser errors or unexpected HTML. Compare a sample of its links against real HTTP responses, canonical declarations and indexing directives. Remove redirects and missing pages from the intended inventory where possible. A sitemap that parses correctly can still list pages that should not be indexed."
+      ],
+      [
+        "Submit and monitor",
+        "Add the sitemap address to robots.txt where appropriate or submit it through your webmaster console. Discovery and indexing take place separately from sitemap generation, so watch for reported access problems or unexpected exclusions after publishing. Maintain the URL inventory when content changes rather than fabricating modification dates or generating thousands of near-identical addresses."
+      ]
+    ],
+    "tools": [
+      "xml-sitemap-generator",
+      "robots-txt-generator",
+      "seo-meta-generator",
+      "url-parser"
+    ]
   }
 ];

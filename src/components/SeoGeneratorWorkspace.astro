@@ -1,0 +1,86 @@
+---
+import type { Locale, Tool } from '../data/tools';
+import '../styles/special-tools.css';
+const { tool } = Astro.props as { locale: Locale; tool: Tool };
+const mode = tool.slug;
+const metadata = mode === 'seo-meta-generator';
+const robots = mode === 'robots-txt-generator';
+const filename = metadata ? 'head-tags.html' : robots ? 'robots.txt' : 'sitemap.xml';
+---
+<section class="sp seo-generator" data-seo-generator={mode} data-filename={filename}>
+  <div class="sp-panel">
+    <form data-seo-form>
+      {metadata ? <div class="seo-fields">
+        <label class="sp-field"><span>Page title</span><input class="sp-input" name="title" maxlength="1000" required value="Coffee brewing guide" /></label>
+        <label class="sp-field"><span>Meta description</span><textarea class="sp-input" name="description" maxlength="3000" rows="3" required>Learn a simple way to brew coffee and adjust the recipe to your taste.</textarea></label>
+        <label class="sp-field"><span>Canonical page URL</span><input class="sp-input" name="canonical" type="url" maxlength="2047" required value="https://example.com/coffee/" /></label>
+        <label class="sp-field"><span>Social image URL (optional)</span><input class="sp-input" name="image" type="url" maxlength="2047" placeholder="https://example.com/coffee.jpg" /></label>
+        <label class="seo-check"><input name="index" type="checkbox" checked /> Request that search engines index this page</label>
+      </div> : robots ? <div class="seo-fields">
+        <label class="sp-field"><span>User-agent</span><input class="sp-input" name="agent" maxlength="100" required value="*" /></label>
+        <label class="sp-field"><span>Allow paths (one per line)</span><textarea class="sp-input" rows="4" name="allow" maxlength="100000" placeholder="/public/"></textarea></label>
+        <label class="sp-field"><span>Disallow paths (one per line)</span><textarea class="sp-input" rows="4" name="disallow" maxlength="100000">/private/</textarea></label>
+        <label class="sp-field"><span>Sitemap URLs (optional, one per line)</span><textarea class="sp-input" name="sitemaps" maxlength="100000" rows="3">https://example.com/sitemap.xml</textarea></label>
+      </div> : <label class="sp-field"><span>Absolute page URLs (one per line, same origin)</span><textarea class="sp-input seo-list" name="urls" rows="10" maxlength="1000000" required>https://example.com/&#10;https://example.com/about/&#10;https://example.com/guide/?topic=coffee&amp;format=all</textarea></label>}
+      <div class="sp-actions seo-actions">
+        <button class="button-secondary" type="submit">Generate {metadata ? 'tags' : robots ? 'robots.txt' : 'sitemap'}</button>
+        <button class="text-button" type="reset">Reset sample</button>
+      </div>
+    </form>
+    <p class="sp-hint">Generated locally in your browser. No URLs are visited or submitted.</p>
+    <p role="status" aria-live="polite" data-seo-status></p>
+    <ul data-seo-warnings hidden></ul>
+    <label class="sp-field"><span>Generated output</span><textarea class="sp-input seo-result" data-seo-output rows="12" readonly spellcheck="false"></textarea></label>
+    <div class="sp-actions">
+      <button type="button" class="button-secondary" data-seo-copy disabled>Copy output</button>
+      <button type="button" class="button-secondary" data-seo-download disabled>Download {filename}</button>
+    </div>
+  </div>
+</section>
+<style>
+.seo-fields{display:grid;gap:14px}
+.seo-generator textarea{box-sizing:border-box;width:100%;resize:vertical;min-height:100px;white-space:pre-wrap}
+.seo-generator .seo-result,.seo-generator .seo-list{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;min-height:210px}
+.seo-check{display:flex;gap:8px;align-items:center}
+.seo-actions{margin-top:16px}
+[data-seo-status]{overflow-wrap:anywhere}
+[data-seo-warnings]{padding-inline-start:22px;line-height:1.6}
+</style>
+<script>
+import { generateMetadata, generateRobots, generateSitemap, type SeoResult } from '../lib/seo-tools';
+for (const root of document.querySelectorAll<HTMLElement>('[data-seo-generator]')) {
+  const form = root.querySelector<HTMLFormElement>('[data-seo-form]')!;
+  const output = root.querySelector<HTMLTextAreaElement>('[data-seo-output]')!;
+  const status = root.querySelector<HTMLElement>('[data-seo-status]')!;
+  const warnings = root.querySelector<HTMLUListElement>('[data-seo-warnings]')!;
+  const copy = root.querySelector<HTMLButtonElement>('[data-seo-copy]')!;
+  const download = root.querySelector<HTMLButtonElement>('[data-seo-download]')!;
+  const clear = () => { output.value=''; copy.disabled=true; download.disabled=true; warnings.replaceChildren(); warnings.hidden=true; };
+  const run = () => {
+    clear();
+    try {
+      const data = new FormData(form);
+      const get = (key:string) => String(data.get(key) ?? '');
+      let result: SeoResult;
+      if (root.dataset.seoGenerator === 'seo-meta-generator') result=generateMetadata({title:get('title'),description:get('description'),canonical:get('canonical'),image:get('image'),index:data.has('index')});
+      else if (root.dataset.seoGenerator === 'robots-txt-generator') result=generateRobots({agent:get('agent'),allow:get('allow'),disallow:get('disallow'),sitemaps:get('sitemaps')});
+      else result=generateSitemap(get('urls'));
+      output.value=result.output;
+      status.textContent=result.summary;
+      for(const warning of result.warnings){ const li=document.createElement('li'); li.textContent=warning; warnings.append(li); }
+      warnings.hidden=!result.warnings.length;
+      copy.disabled=download.disabled=false;
+    } catch(error) { status.textContent=error instanceof Error ? error.message : String(error); }
+  };
+  form.addEventListener('submit',event=>{event.preventDefault();run();});
+  form.addEventListener('input',()=>{clear();status.textContent='Inputs changed. Generate again to update the result.';});
+  form.addEventListener('reset',()=>{clear();status.textContent='Sample restored. Generate again to update the result.';});
+  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='Output copied.';}catch{output.focus();output.select();status.textContent='Clipboard unavailable. Copy the selected output manually.';}});
+  download.addEventListener('click',()=>{
+    const blob = new Blob([output.value],{type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const link=document.createElement('a'); link.href=url; link.download=root.dataset.filename||'output.txt';
+    document.body.append(link);link.click();link.remove(); window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+}
+</script>

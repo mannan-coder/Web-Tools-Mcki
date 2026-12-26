@@ -859,6 +859,9 @@ export const tools: Tool[] = [
     },
     keywords: ['pdf info', 'pdf metadata', 'pdf page size', 'pdf 信息', 'pdf 元数据', 'pdf 页数', 'pdf 尺寸']
   },
+  { slug: 'seo-meta-generator', category: 'developer', icon: 'file-code', title: {en: "SEO Meta Tag Generator", zh: "SEO 元标签生成器"}, description: {en: "Generate escaped HTML title, description, canonical, robots, Open Graph and social card tags from page details.", zh: "Generate escaped HTML title, description, canonical, robots, Open Graph and social card tags from page details."}, keywords: ["seo meta tag generator","canonical tag","open graph generator","social card metadata"] },
+  { slug: 'robots-txt-generator', category: 'developer', icon: 'bot', title: {en: "Robots.txt Generator", zh: "Robots.txt 生成器"}, description: {en: "Create a single crawler rule group with Allow and Disallow paths, optional sitemap URLs, duplicate removal and rule warnings.", zh: "Create a single crawler rule group with Allow and Disallow paths, optional sitemap URLs, duplicate removal and rule warnings."}, keywords: ["robots txt generator","crawler rules","robots allow disallow","sitemap directive"] },
+  { slug: 'xml-sitemap-generator', category: 'developer', icon: 'layout-grid', title: {en: "XML Sitemap Generator", zh: "XML 网站地图生成器"}, description: {en: "Convert up to 5,000 unique absolute page URLs on one origin into an escaped UTF-8 XML sitemap, with validation and duplicate removal.", zh: "Convert up to 5,000 unique absolute page URLs on one origin into an escaped UTF-8 XML sitemap, with validation and duplicate removal."}, keywords: ["xml sitemap generator","url list sitemap","generate sitemap xml","sitemap duplicate urls"] },
 ];
 
 export const getTool = (slug: string) => tools.find((tool) => tool.slug === slug);

@@ -104,6 +104,7 @@ import FontConverterWorkspace from '../../components/FontConverterWorkspace.astr
 import ToolIcon from '../../components/ToolIcon.astro';
 import AdSlot from '../../components/AdSlot.astro';
 
+import SeoGeneratorWorkspace from '../../components/SeoGeneratorWorkspace.astro';
 import ToolInfo from '../../components/ToolInfo.astro';
 import { categories, getTool, tools, type Locale } from '../../data/tools';
 import { brands, copy, homePath, supportedLocales } from '../../lib/i18n';
@@ -125,6 +126,9 @@ const related = tools.filter((item) => item.category === tool.category && item.s
 
 /** Tools that ship their own workspace; everything else uses the generic shell. */
 const dedicatedWorkspaces: Record<string, typeof DiffWorkspace> = {
+  'seo-meta-generator': SeoGeneratorWorkspace,
+  'robots-txt-generator': SeoGeneratorWorkspace,
+  'xml-sitemap-generator': SeoGeneratorWorkspace,
   crontab: CrontabWorkspace,
   timestamp: TimestampWorkspace,
   'http-status': HttpStatusWorkspace,
