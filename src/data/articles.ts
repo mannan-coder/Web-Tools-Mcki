@@ -563,6 +563,10 @@ export const articles = [
       [
         "Frequently asked questions about text measurement",
         "Why does a word counter disagree with a document editor? The tools may tokenize hyphens, punctuation, URLs or multilingual text differently. Which result is correct? Use the metric required by the receiving system. Does an emoji always occupy four bytes? A single supplementary code point often uses four UTF-8 bytes, but a displayed emoji may consist of multiple code points. Can two identical-looking names have different lengths? Yes, canonical composition and invisible characters can change the underlying representation. Does removing whitespace always improve data quality? No, spaces and line breaks can carry meaning. Before submitting text, verify the applicable counting convention, inspect unusual characters and test the destination with a representative sample."
+      ],
+      [
+        "Record the counting convention",
+        "Include the counting method alongside validation results so another editor or developer can reproduce the same measurement."
       ]
     ],
     "tools": [
