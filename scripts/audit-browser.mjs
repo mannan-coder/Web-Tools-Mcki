@@ -2,8 +2,8 @@ import { chromium } from 'playwright';
 import { sitemapPaths } from '../server/lib/dynamic-sitemap.ts';
 import { writeFileSync, mkdirSync } from 'node:fs';
 const base='http://127.0.0.1:8082';
-// Cover every static indexable route, including articles and topic hubs. Retain the locale landing-page smoke test.
-const routes=[...new Set(['/en/','/en/tools/',...sitemapPaths([],[]).map(path=>path.endsWith('/')?path:path+'/')])];
+// Audit real HTML routes. The /en/ alias is a production redirect, not an HTML page.
+const routes=[...new Set(sitemapPaths([],[]).map(path=>path.endsWith('/')?path:path+'/'))];
 const browser=await chromium.launch({headless:true});
 const results=[];
 const performance=[];
@@ -94,7 +94,16 @@ try {
    {slug:'url-encoder',input:'#ue-input',output:'#ue-output',action:'.ue .wk-segment [data-action="1"]',value:'a%20b',expected:'a b'},
    {slug:'base64',input:'#b64-input',output:'#b64-output',action:'.b64 [data-mode="encode"]',value:'hello',expected:'aGVsbG8='},
    {slug:'base64',input:'#b64-input',output:'#b64-output',action:'.b64 [data-mode="decode"]',value:'aGVsbG8=',expected:'hello'},
-   {slug:'whitespace-cleaner',input:'#wc-input',output:'#wc-output',action:'.wc [data-action="0"]',value:'  hello  ',expected:'hello'}
+   {slug:'whitespace-cleaner',input:'#wc-input',output:'#wc-output',action:'.wc [data-action="0"]',value:'  hello  ',expected:'hello'},
+   {"slug":"rot13","input":"#r13-input","output":"#r13-output","action":".r13 [data-run]","value":"Hello, World!","expected":"Uryyb, Jbeyq!"},
+   {"slug":"morse-code","input":"#mc-input","output":"#mc-output","action":".mc [data-run]","value":"SOS","expected":"... --- ..."},
+   {"slug":"morse-code","input":"#mc-input","output":"#mc-output","action":".mc [data-run]","value":"... --- ...","expected":"SOS"},
+   {"slug":"html-entities","input":"#he-input","output":"#he-output","action":".he [data-run]","value":"<a & b>","expected":"&lt;a &amp; b&gt;"},
+   {"slug":"unicode","input":"#uc-input","output":"#uc-output","action":".uc [data-run]","value":"Aé😀","expected":"A\\u00e9\\u{1f600}"},
+   {"slug":"text-sorter","input":"#ts-input","output":"#ts-output","action":"[data-slug=\"text-sorter\"] [data-action=\"0\"]","value":"banana\napple\nbanana","expected":"apple\nbanana"},
+   {"slug":"line-numberer","input":"#ln-input","output":"#ln-output","action":"[data-slug=\"line-numberer\"] [data-run]","value":"alpha\nbeta","expected":"1. alpha\n2. beta"},
+   {"slug":"text-repeater","input":"#tr-input","output":"#tr-output","action":"[data-slug=\"text-repeater\"] [data-action=\"0\"]","value":"hello","expected":"hello\nhello\nhello"},
+   {"slug":"json-escape","input":"#je-input","output":"#je-output","action":"[data-slug=\"json-escape\"] [data-action=\"0\"]","value":"a\"b\nc","expected":"a\\\"b\\nc"}
   ];
   for(const t of cases){
    const errors=[];
@@ -105,6 +114,40 @@ try {
     await page.waitForFunction(({selector,expected})=>document.querySelector(selector)?.value===expected,{selector:t.output,expected:t.expected},{timeout:5000});
    }catch(e){errors.push(String(e));}
    results.push({path:'/en/'+t.slug+'/ functional',viewport:viewport.width,errors});
+  }
+  {
+   const errors=[];
+   const onError=e=>errors.push(e.message);
+   page.on('pageerror',onError);
+   try{
+    await page.goto(base+'/en/unicode/',{waitUntil:'networkidle'});
+    const input=page.locator('#uc-input'),output=page.locator('#uc-output');
+    const original='Literal \\u0041 and &#65; 😀';
+    await input.fill(original);
+    await page.locator('.uc [data-run]').click();
+    await page.waitForFunction(()=>document.querySelector('#uc-output')?.value.includes('\\\\u0041'),undefined,{timeout:5000});
+    const encoded=await output.inputValue();
+    await page.locator('.uc [data-dir="1"]').click();
+    await input.fill(encoded);
+    await page.locator('.uc [data-run]').click();
+    await page.waitForFunction(expected=>document.querySelector('#uc-output')?.value===expected,original,{timeout:5000});
+    await input.fill('<>&');
+    if(await page.locator('[data-codepoints-list] .uc-cp').count()!==3)throw Error('Code point display lost a character');
+    await page.goto(base+'/en/pinyin-converter/',{waitUntil:'networkidle'});
+    if(await page.locator('[data-pinyin] [data-input]').inputValue())throw Error('Pinyin starts with a conversion input');
+    if(await page.locator('[data-pinyin] [data-output]').textContent())throw Error('Pinyin ran before interaction');
+    // Use the decoded resource size instead of transfer size so a warm cache cannot hide a large load.
+    if(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/\.js(?:$|\?)/.test(r.name)&&r.decodedBodySize>250000)))throw Error('Large conversion dictionary loaded before interaction');
+    await page.locator('[data-pinyin] [data-input]').fill('重庆');
+    await page.locator('[data-pinyin] [data-mode="plain"]').click();
+    await page.waitForFunction(()=>document.querySelector('[data-pinyin] [data-output]')?.textContent==='chong qing');
+    await page.locator('[data-pinyin] [data-fill-sample]').click();
+    await page.waitForFunction(()=>!!document.querySelector('[data-pinyin] [data-output]')?.textContent);
+    await page.locator('[data-pinyin] [data-clear]').click();
+    if((await page.locator('[data-pinyin] [data-output]').textContent())!==''||await page.locator('[data-pinyin] [data-copy]').isEnabled())throw Error('Clearing Pinyin left a stale result');
+   }catch(e){errors.push(String(e));}
+   finally{page.off('pageerror',onError);}
+   results.push({path:'Unicode and Pinyin functional checks',viewport:viewport.width,errors});
   }
   {
    const errors=[];

@@ -29,6 +29,8 @@ if (root) {
 
   type PinyinFn = (text: string, options: unknown) => unknown;
   let engine: PinyinFn | null = null;
+  let engineRequest: Promise<PinyinFn> | null = null;
+  let revision = 0;
   let mode: PinyinMode = DEFAULT_MODE;
   let result = '';
   let timer: number | undefined;
@@ -39,13 +41,27 @@ if (root) {
     if (status) status.textContent = message;
   };
 
-  /** The dictionary is about 1 MB, so it is only fetched once something is typed. */
+  /** Fetch the conversion dictionary only after an input or sample is requested. */
   const loadEngine = async (): Promise<PinyinFn> => {
     if (engine) return engine;
-    setStatus(zh ? '加载词典…' : 'loading dictionary…');
-    const module = await import('pinyin-pro');
-    engine = (module.pinyin ?? (module as { default?: { pinyin: PinyinFn } }).default?.pinyin) as PinyinFn;
-    return engine;
+    if (!engineRequest) {
+      engineRequest = import('pinyin-pro').then(module => {
+        engine = (module.pinyin ?? (module as { default?: { pinyin: PinyinFn } }).default?.pinyin) as PinyinFn;
+        return engine;
+      }).catch(error => {
+        engineRequest = null;
+        throw error;
+      });
+    }
+    return engineRequest;
+  };
+
+  const clearResult = () => {
+    result = '';
+    if (output) output.textContent = '';
+    if (rowsHost) rowsHost.textContent = '';
+    if (summary) summary.textContent = '';
+    if (copyButton) copyButton.disabled = true;
   };
 
   const writeRows = (items: PinyinItem[]) => {
@@ -76,28 +92,29 @@ if (root) {
   };
 
   const render = async () => {
+    window.clearTimeout(timer);
+    const request = ++revision;
     const text = input?.value ?? '';
     const separator = separatorSelect?.value ?? DEFAULT_SEPARATOR;
-
+    const selectedMode = mode;
+    clearResult();
     if (text.trim() === '') {
-      result = '';
-      if (output) output.textContent = '';
-      if (rowsHost) rowsHost.textContent = '';
-      if (summary) summary.textContent = '';
       setStatus('');
-      if (copyButton) copyButton.disabled = true;
       return;
     }
+    setStatus(engine ? (zh ? '转换中…' : 'Converting…') : (zh ? '加载词典…' : 'Loading dictionary…'));
 
     let convert: PinyinFn;
     try {
       convert = await loadEngine();
     } catch {
-      setStatus(zh ? '词典加载失败' : 'dictionary failed to load');
+      if (request === revision) setStatus(zh ? '词典加载失败' : 'Dictionary failed to load. Try again.');
       return;
     }
+    // A clear or new input may have happened while the dictionary was loading.
+    if (request !== revision || text !== input?.value) return;
 
-    const readings = convert(text, optionsFor(mode, separator)) as string[];
+    const readings = convert(text, optionsFor(selectedMode, separator)) as string[];
     result = tidySpacing(readings.join(separator));
     if (output) {
       output.textContent = result;
@@ -133,6 +150,9 @@ if (root) {
 
   const schedule = () => {
     window.clearTimeout(timer);
+    ++revision;
+    clearResult();
+    setStatus(input?.value.trim() ? (zh ? '等待转换…' : 'Updating…') : '');
     timer = window.setTimeout(() => void render(), 200);
   };
 
@@ -148,6 +168,10 @@ if (root) {
   onlyPolyphonic?.addEventListener('change', () => void render());
   input?.addEventListener('input', schedule);
 
+  root.querySelector<HTMLButtonElement>('[data-fill-sample]')?.addEventListener('click', () => {
+    if (input) input.value = input.dataset.sample ?? '';
+    void render();
+  });
   clearButton?.addEventListener('click', () => {
     if (input) input.value = '';
     void render();
@@ -157,7 +181,7 @@ if (root) {
     void navigator.clipboard.writeText(result);
   });
 
-  void render();
+  // Leave the initial workspace empty: do not load the dictionary without user interaction.
 }
 
 export {};

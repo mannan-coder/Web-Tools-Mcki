@@ -24,6 +24,7 @@
     "verify:photo": "node scripts/verify-photo-spec.mts",
     "verify:inpaint": "node scripts/verify-inpaint.mts",
     "verify:char-info": "node scripts/verify-char-info.mts",
+    "verify:unicode-escape": "node scripts/verify-unicode-escape.mts",
     "verify:ua": "node scripts/verify-user-agent.mts",
     "verify:age": "node scripts/verify-age.mts",
     "verify:gitignore": "node scripts/verify-gitignore.mts",

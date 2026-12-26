@@ -15,7 +15,7 @@ const zh = locale === 'zh';
     <div class="sp-fields">
       <label class="sp-field is-wide">
         <span>{zh ? '中文文本' : 'Chinese text'}</span>
-        <textarea class="sp-textarea" data-input spellcheck="false" placeholder={zh ? '粘贴中文，拼音会实时生成…' : 'Paste Chinese text…'}>{SAMPLE_TEXT}</textarea>
+        <textarea class="sp-textarea" data-input data-sample={SAMPLE_TEXT} spellcheck="false" placeholder={zh ? '粘贴中文，拼音会实时生成…' : 'Paste Chinese text…'}></textarea>
       </label>
     </div>
 
@@ -37,6 +37,7 @@ const zh = locale === 'zh';
         </select>
       </label>
       <div class="py-actions">
+        <button class="button-secondary" type="button" data-fill-sample>{zh ? '载入示例' : 'Load sample'}</button>
         <button class="button-secondary" type="button" data-copy disabled>{zh ? '复制结果' : 'Copy'}</button>
         <button class="text-button" type="button" data-clear>{zh ? '清空' : 'Clear'}</button>
       </div>
@@ -44,9 +45,9 @@ const zh = locale === 'zh';
 
     <div class="py-output-head">
       <span>{zh ? '拼音结果' : 'Pinyin'}</span>
-      <em data-status></em>
+      <em data-status role="status" aria-live="polite"></em>
     </div>
-    <pre class="py-output" data-output></pre>
+    <pre class="py-output" data-output data-empty={zh ? '输入中文后这里显示拼音。' : 'Pinyin appears here.'}></pre>
 
     <div class="py-detail-head">
       <span>{zh ? '逐字对照' : 'Per character'}</span>

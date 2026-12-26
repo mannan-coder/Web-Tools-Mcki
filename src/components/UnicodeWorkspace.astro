@@ -91,16 +91,25 @@ const escaped = '\\u4f60\\u597d\\uff0cToolstack';
   const render = () => {
     if (!list || !input) return;
     const chars = Array.from(input.value).slice(0, 12);
-    list.innerHTML = chars.length
-      ? chars
-          .map((char) => {
-            const point = char.codePointAt(0) ?? 0;
-            const hex = point.toString(16).toUpperCase().padStart(4, '0');
-            const visible = char === ' ' ? '␠' : char === '\n' ? '␊' : char;
-            return `<span class="uc-cp"><b>${visible}</b><code>U+${hex}</code></span>`;
-          })
-          .join('')
-      : `<span class="uc-cp-empty">${zh ? '输入后显示每个字符的码点' : 'Code points appear as you type'}</span>`;
+    list.replaceChildren();
+    if (!chars.length) {
+      const empty = document.createElement('span');
+      empty.className = 'uc-cp-empty';
+      empty.textContent = zh ? '输入后显示每个字符的码点' : 'Code points appear as you type';
+      list.append(empty);
+      return;
+    }
+    for (const char of chars) {
+      const point = char.codePointAt(0) ?? 0;
+      const chip = document.createElement('span');
+      chip.className = 'uc-cp';
+      const visible = document.createElement('b');
+      visible.textContent = char === ' ' ? '␠' : char === '\n' ? '␊' : char;
+      const code = document.createElement('code');
+      code.textContent = 'U+' + point.toString(16).toUpperCase().padStart(4, '0');
+      chip.append(visible, code);
+      list.append(chip);
+    }
   };
 
   input?.addEventListener('input', render);

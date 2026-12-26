@@ -1,4 +1,5 @@
 import { csvToJson } from '../lib/csv';
+import { unicodeEncode, unicodeDecode } from '../lib/unicode-escape';
 import { CodeEditor } from '../lib/code-editor';
 import type { HighlightLanguage } from '../lib/highlight';
 import { editorLanguages } from '../data/editor-languages';
@@ -156,23 +157,6 @@ if (workspace) {
     node.innerHTML = value;
     return node.value;
   };
-  /*
-   * 只转义**非 ASCII**（以及反斜杠），可打印 ASCII 原样保留。
-   * 2026-10 修：早先连 ASCII 也转义（`Toolstack` → `\u0054\u006f…`），输出既读不了
-   * 又长十倍，而页面自带的示例本来就是 `\u4f60\u597d\uff0cToolstack` —— 实现和示例
-   * 自相矛盾。反斜杠必须转，否则 `\u` 开头的内容还原时会被二次解码。
-   */
-  const unicodeEncode = (value: string) => Array.from(value).map((character) => {
-    const point = character.codePointAt(0)!;
-    if (point === 0x5c) return '\\\\';
-    if (point >= 0x20 && point <= 0x7e) return character;
-    return point <= 0xffff ? `\\u${point.toString(16).padStart(4, '0')}` : `\\u{${point.toString(16)}}`;
-  }).join('');
-  const unicodeDecode = (value: string) => value
-    .replace(/\\u\{([\da-fA-F]+)\}/g, (_, code) => String.fromCodePoint(parseInt(code, 16)))
-    .replace(/\\u([\da-fA-F]{4})/g, (_, code) => String.fromCharCode(parseInt(code, 16)))
-    .replace(/&#x([\da-fA-F]+);?/g, (_, code) => String.fromCodePoint(parseInt(code, 16)))
-    .replace(/&#(\d+);?/g, (_, code) => String.fromCodePoint(parseInt(code, 10)));
   const splitWords = (value: string) => value.trim().replace(/([a-z\d])([A-Z])/g, '$1 $2').split(/[\s_\-.\/]+/).filter(Boolean);
   const capitalize = (word: string) => word ? word[0].toUpperCase() + word.slice(1).toLowerCase() : word;
   const decodeBase64Url = (value: string) => base64ToUtf8(value.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(value.length / 4) * 4, '='));
