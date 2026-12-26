@@ -739,3 +739,35 @@ body{font-size:14px;line-height:1.6}
 @media(max-width:600px){.editorial-reading,.tool-info.prose{padding:16px 4px;font-size:14px}.editorial-reading p,.tool-info.prose p{font-size:14px;line-height:1.75}.editorial-reading h3,.tool-info.prose h3{margin-top:24px;padding-top:18px}.editorial-reading h2,.tool-info.prose h2{font-size:23px}}
 
 .workspace-premium{padding:20px clamp(16px,3vw,40px) 40px}.workspace-crumb{font-size:13px;margin:0 auto 16px;max-width:1160px}.workspace-premium .info-hero{max-width:1160px;margin:0 auto 20px;padding:28px 20px;box-sizing:border-box}.workspace-premium .info-hero p{margin-inline:auto;text-align:center;max-width:70ch}.workspace-premium .info-hero h1{font-size:clamp(27px,3vw,38px)}.workspace-premium .info-body{display:block;max-width:1160px;margin:auto;width:100%}.workspace-panel{padding:clamp(16px,3vw,32px);border:1px solid var(--line);border-radius:12px;background:var(--surface);display:grid;gap:14px;min-width:0}.workspace-panel h2{font-size:21px;margin:0;text-align:left}.workspace-panel>p{margin:0;max-width:85ch}.workspace-panel>label{font-weight:600;margin:0}.workspace-panel>input,.workspace-panel>textarea{width:100%;box-sizing:border-box}.workspace-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 10px}.workspace-steps li{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:13px}.workspace-steps span{color:var(--accent);font-weight:700}.workspace-premium .workspace-reading{max-width:none;margin:20px 0;padding:clamp(16px,3vw,32px);border:1px solid var(--line);border-radius:12px;background:var(--surface)}.workspace-premium .workspace-reading section{background:none;border:0;padding:0;margin:0 0 24px;box-shadow:none}.workspace-premium .workspace-reading h2{text-align:left;font-size:21px;margin:24px 0 12px}.workspace-premium .workspace-reading p{max-width:85ch;margin:0 0 14px}.workspace-premium .workspace-reading details{padding:12px;border:1px solid var(--line);border-radius:8px}.workspace-premium .workspace-reading summary{cursor:pointer;font-weight:600}.workspace-panel .assembly-actions,.workspace-panel .workspace-actions,.workspace-panel .batch-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.workspace-panel button{min-height:44px}@media(max-width:600px){.workspace-steps{grid-template-columns:1fr;gap:6px}.workspace-premium{padding:12px}.workspace-panel .batch-controls>label{flex:1 1 140px}.workspace-panel .workspace-actions select{max-width:100%}}
+
+/* MCKI final public design hierarchy: shared spacing and readable typography. */
+:root {
+  --rs-read: 1320px;
+  --rs-page: 1440px;
+  --rs-gutter: clamp(16px, 3vw, 40px);
+  --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mcki-gap: 20px;
+  --mcki-panel: clamp(20px, 3vw, 40px);
+}
+body { font-size: 16px; line-height: 1.65; }
+.header-inner, .footer-inner, .seo-breadcrumbs { width: min(var(--rs-page), calc(100% - 2 * var(--rs-gutter))); margin-inline: auto; padding-inline: 0; }
+.header-inner { min-height: 72px; gap: clamp(12px, 2vw, 28px); }
+.brand { font-size: 1.25rem; letter-spacing: -.04em; }
+.desktop-nav { margin-inline: auto; gap: 4px; }
+.desktop-nav a, .desktop-nav summary { font-size: 14px; font-weight: 600; padding: 10px 12px; }
+.header-actions { margin-left: 0; }
+.home-hero, .home-section, .tool-page-shell, .info-page, .knowledge-shell, .legal-page { width: min(var(--rs-read), calc(100% - 2 * var(--rs-gutter))); max-width: var(--rs-read); margin-inline: auto; }
+.home-hero { margin-block: 24px; border-radius: 18px; padding: clamp(40px, 6vw, 88px) var(--mcki-panel); }
+.home-hero h1 { font-size: clamp(34px, 5vw, 64px); line-height: 1.08; letter-spacing: -.045em; max-width: 24ch; }
+.home-hero .hero-lead { font-size: clamp(16px, 1.4vw, 19px); line-height: 1.65; max-width: 64ch; }
+.home-section:not(.studio-library) { margin-block: 20px; border-radius: 14px; padding: var(--mcki-panel); }
+.home-section .section-heading h2, .knowledge-shell > h2 { font-size: clamp(24px, 2.5vw, 34px); line-height: 1.2; }
+.tool-card, .knowledge-grid .knowledge-card, .workspace-directory-card, .task-card { padding: 20px; border-radius: 12px; }
+.tool-card-title, .knowledge-grid .knowledge-card h2, .knowledge-grid .knowledge-card h3, .task-card h3 { font-size: 17px; line-height: 1.35; }
+.tool-card p, .task-card p, .knowledge-grid .knowledge-card p { font-size: 15px; line-height: 1.6; }
+.editorial-reading, .tool-info.prose { max-width: 900px; font-size: 17px; line-height: 1.8; }
+.editorial-reading p, .tool-info.prose p { font-size: 17px; line-height: 1.8; max-width: 75ch; }
+.editorial-reading h2, .tool-info.prose h2 { font-size: clamp(24px, 2.5vw, 32px); }
+.editorial-reading h3, .tool-info.prose h3 { font-size: 21px; }
+@media(max-width: 1100px) { .header-inner { gap: 10px; } .header-actions { margin-left: auto; } .desktop-nav a, .desktop-nav summary { padding-inline: 6px; } }
+@media(max-width: 760px) { :root { --mcki-gap: 12px; } .header-inner { min-height: 60px; } .home-hero { margin-block: 12px; padding: 36px 16px; } .home-section:not(.studio-library) { padding: 20px 16px; } .editorial-reading, .tool-info.prose { padding-inline: 4px; } .editorial-reading p, .tool-info.prose p { font-size: 16px; } }
