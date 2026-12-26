@@ -55,7 +55,7 @@ const topicPage=readFileSync(new URL('../src/pages/learn/topic/[topic].astro',im
 assert(topicPage.includes("'@type':'CollectionPage'"));
 console.log('Structured data source checks passed');
 
-const expectedPaths=['/','/learn/','/editorial-standards/','/workspaces/','/text-workspace/','/image-workspace/','/pdf-workspace/',...topics.map(t=>'/learn/topic/'+t.slug+'/')];
+const expectedPaths=['/','/learn/','/editorial-standards/','/workspaces/','/text-workspace/','/image-workspace/','/pdf-workspace/','/seo-workspace/',...topics.map(t=>'/learn/topic/'+t.slug+'/')];
 for(const path of expectedPaths)assert(paths.includes(path),'Missing sitemap route: '+path);
 unique(paths.map(p=>p.replace(/\/$/, '')||'/'),'Duplicate normalized sitemap routes');
 for(const path of paths){assert(path.startsWith('/')&&!path.startsWith('//')&&!/[?#]/.test(path),'Invalid sitemap path: '+path);}

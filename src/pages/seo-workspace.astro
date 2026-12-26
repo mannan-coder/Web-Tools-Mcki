@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/special-tools.css';
+---
+<BaseLayout locale="en" title="SEO Release Workspace – Metadata, robots and sitemap | MCKI" description="Create a coordinated metadata snippet, robots.txt and XML sitemap for one website, check consistency and download a local release ZIP." pathname="/seo-workspace/">
+<section class="info-page workspace-premium seo-release">
+<nav class="workspace-crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/workspaces/">Workspaces</a> / SEO Release</nav>
+<header class="info-hero"><p class="premium-kicker">MCKI / PRODUCTIVITY</p><h1>SEO Release Workspace</h1><p>Prepare a coordinated discovery package for a page and its website. The canonical URL, sitemap inventory and crawler configuration are checked together.</p></header>
+<div class="info-body">
+ <div class="workspace-panel sp-panel" data-seo-release>
+  <form data-release-form>
+   <h2>Page metadata</h2>
+   <div class="release-fields">
+    <label class="sp-field"><span>Title</span><input class="sp-input" name="title" required maxlength="1000" value="Coffee brewing guide" /></label>
+    <label class="sp-field"><span>Canonical URL</span><input class="sp-input" name="canonical" type="url" required maxlength="2047" value="https://example.com/coffee/" /></label>
+    <label class="sp-field release-wide"><span>Description</span><textarea class="sp-input" name="description" required maxlength="3000" rows="3">Learn a simple way to brew coffee and adjust the recipe to your taste.</textarea></label>
+    <label class="sp-field release-wide"><span>Social image URL (optional)</span><input class="sp-input" name="image" type="url" maxlength="2047" /></label>
+    <label class="release-toggle release-wide"><input name="index" type="checkbox" checked /> Request indexing for this canonical page</label>
+   </div>
+   <h2>Sitemap inventory</h2>
+   <label class="sp-field"><span>Absolute public URLs on the same origin (one per line)</span><textarea class="sp-input" name="urls" required maxlength="1000000" rows="7">https://example.com/&#10;https://example.com/coffee/</textarea></label>
+   <h2>Crawler rules for all agents</h2>
+   <div class="release-fields">
+    <label class="sp-field"><span>Allow paths (one per line)</span><textarea class="sp-input" name="allow" maxlength="100000" rows="4"></textarea></label>
+    <label class="sp-field"><span>Disallow paths (one per line)</span><textarea class="sp-input" name="disallow" maxlength="100000" rows="4">/private/</textarea></label>
+   </div>
+   <p class="sp-hint">The workspace uses the canonical origin to build a root sitemap.xml address and inserts that address in robots.txt automatically.</p>
+   <div class="sp-actions"><button class="button-primary" type="submit">Generate release package</button><button type="reset" class="button-secondary">Restore example</button></div>
+  </form>
+  <p role="status" aria-live="polite" data-release-status></p>
+  <ul data-release-warnings hidden></ul>
+  <section data-release-results hidden>
+   <h2>Generated files</h2>
+   <div class="release-fields">
+    <label class="sp-field release-wide"><span>head-tags.html (snippet for page head)</span><textarea class="sp-input" data-release-metadata rows="10" readonly spellcheck="false"></textarea></label>
+    <label class="sp-field"><span>robots.txt</span><textarea class="sp-input" data-release-robots rows="8" readonly spellcheck="false"></textarea></label>
+    <label class="sp-field"><span>sitemap.xml</span><textarea class="sp-input" data-release-sitemap rows="8" readonly spellcheck="false"></textarea></label>
+   </div>
+   <div class="sp-actions"><button type="button" class="button-primary" data-release-zip disabled>Download ZIP</button></div>
+  </section>
+ </div>
+ <div class="workspace-reading editorial-reading">
+  <section><h2>Check consistency before release</h2><p>Suppose you publish a guide at https://example.com/coffee/. Use that as the canonical address and include it in the sitemap inventory if you intend it to be indexed. The workspace rejects a canonical URL on a different origin or a noindex page included in the inventory. You receive a page-specific head snippet, a sitemap for your supplied pages, and a crawler policy referencing that sitemap.</p></section>
+  <section><h2>What to do with the ZIP</h2><p>Merge the HTML snippet into the existing page template; it is not a complete HTML document. Review the generated crawler rules against any existing robots.txt policy. Publish robots.txt and sitemap.xml at the relevant origin root, then verify their actual responses. Do not overwrite a complex crawler policy without checking its other groups.</p></section>
+  <section><h2>Limits and privacy</h2><p>All processing happens in the browser without fetching the provided addresses. The workspace checks syntax and the supplied inventory, but does not test HTTP responses, actual canonical declarations, crawling permissions or indexing. A broad disallow rule can conflict with publishing goals: check crawler diagnostics before releasing.</p><p>Explore the <a href="/en/seo-meta-generator">meta tag generator</a>, <a href="/en/robots-txt-generator">robots.txt generator</a> and <a href="/en/xml-sitemap-generator">XML sitemap generator</a> independently, or review our <a href="/learn/topic/technical-seo/">technical SEO guides</a>.</p></section>
+ </div>
+</div>
+</section>
+</BaseLayout>
+<style>
+.release-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.release-wide{grid-column:1/-1}
+.release-toggle{display:flex;align-items:center;gap:8px}
+.seo-release textarea{box-sizing:border-box;width:100%;min-height:90px;resize:vertical;overflow-wrap:anywhere}
+.seo-release [data-release-status]{overflow-wrap:anywhere}
+.seo-release [data-release-warnings]{padding-inline-start:22px}
+.seo-release h2{margin-top:20px}
+@media(max-width:640px){.release-fields{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>
+import {generateDiscoveryPackage} from '../lib/seo-tools';
+import {downloadBlob} from '../lib/image';
+const panel=document.querySelector<HTMLElement>('[data-seo-release]');
+if(panel){
+ const form=panel.querySelector<HTMLFormElement>('form')!;
+ const status=panel.querySelector<HTMLElement>('[data-release-status]')!;
+ const warnings=panel.querySelector<HTMLUListElement>('[data-release-warnings]')!;
+ const results=panel.querySelector<HTMLElement>('[data-release-results]')!;
+ const zipButton=panel.querySelector<HTMLButtonElement>('[data-release-zip]')!;
+ const metadata=panel.querySelector<HTMLTextAreaElement>('[data-release-metadata]')!;
+ const robots=panel.querySelector<HTMLTextAreaElement>('[data-release-robots]')!;
+ const sitemap=panel.querySelector<HTMLTextAreaElement>('[data-release-sitemap]')!;
+ let revision=0;
+ const clear=()=>{revision++;results.hidden=true;zipButton.disabled=true;warnings.hidden=true;warnings.replaceChildren();metadata.value=robots.value=sitemap.value='';};
+ form.addEventListener('input',()=>{clear();status.textContent='Inputs changed. Generate again to update all files.';});
+ form.addEventListener('reset',()=>{clear();status.textContent='Example restored. Generate again to update all files.';});
+ form.addEventListener('submit',event=>{
+  event.preventDefault();clear();
+  try{
+   const values=new FormData(form);const get=(key:string)=>String(values.get(key)??'');
+   const files=generateDiscoveryPackage({title:get('title'),description:get('description'),canonical:get('canonical'),image:get('image'),index:values.has('index'),urls:get('urls'),allow:get('allow'),disallow:get('disallow')});
+   metadata.value=files.metadata.output;robots.value=files.robots.output;sitemap.value=files.sitemap.output;
+   for(const issue of [...files.metadata.warnings,...files.robots.warnings,...files.sitemap.warnings]){const li=document.createElement('li');li.textContent=issue;warnings.append(li);}
+   warnings.hidden=false;results.hidden=false;zipButton.disabled=false;status.textContent='Package ready for '+files.origin+' · '+files.sitemap.summary+'. Review warnings before publishing.';
+  }catch(error){status.textContent=error instanceof Error?error.message:String(error);}
+ });
+ zipButton.addEventListener('click',async()=>{
+  const ticket=revision;zipButton.disabled=true;
+  try{
+   const {zipSync,strToU8}=await import('fflate');
+   if(ticket!==revision)return;
+   const bytes=zipSync({'head-tags.html':strToU8(metadata.value),'robots.txt':strToU8(robots.value),'sitemap.xml':strToU8(sitemap.value),'README.txt':strToU8('Review the files before deployment. The HTML is a head snippet, not a full page. Place robots.txt and sitemap.xml at the intended origin root. This package has not contacted or verified any URL.\n')});
+   downloadBlob(new Blob([new Uint8Array(bytes).buffer],{type:'application/zip'}),'mcki-seo-release.zip');
+   status.textContent='ZIP generated. Review each file before deployment.';
+  }catch(error){if(ticket===revision)status.textContent=error instanceof Error?error.message:String(error);}
+  finally{if(ticket===revision)zipButton.disabled=false;}
+ });
+}
+</script>

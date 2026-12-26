@@ -109,3 +109,25 @@ export function generateSitemap(input: string): SeoResult {
   const output = ['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',...[...urls].map(url=>'  <url><loc>'+xmlEscape(url)+'</loc></url>'),'</urlset>',''].join('\n');
   return {output,summary:urls.size+' unique URLs · '+duplicates+' duplicates removed',warnings:['Only include canonical, public, indexable pages. This tool does not fetch URLs or verify their status.']};
 }
+
+/** Connected release preview: all three outputs share the canonical origin. */
+export function generateDiscoveryPackage(fields:{
+ title:string;description:string;canonical:string;image:string;index:boolean;
+ urls:string;allow:string;disallow:string;
+}){
+ const canonical=publicPageUrl(fields.canonical,'Canonical URL');
+ const metadata=generateMetadata(fields);
+ const sitemap=generateSitemap(fields.urls);
+ let included=false;
+ for (const row of fields.urls.split(/\r?\n/)){
+  if(!row.trim())continue;
+  const url=publicPageUrl(row);
+  if(url.origin!==canonical.origin)throw new Error('Sitemap inventory must match the canonical URL origin.');
+  if(url.href===canonical.href)included=true;
+ }
+ if(fields.index&&!included)throw new Error('Include the indexable canonical page in the sitemap inventory.');
+ if(!fields.index&&included)throw new Error('Remove the noindex canonical page from the sitemap inventory.');
+ const sitemapUrl=new URL('/sitemap.xml',canonical.origin).href;
+ const robots=generateRobots({agent:'*',allow:fields.allow,disallow:fields.disallow,sitemaps:sitemapUrl});
+ return {metadata,sitemap,robots,sitemapUrl,origin:canonical.origin};
+}

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { generateMetadata, generateRobots, generateSitemap, publicPageUrl } from '../src/lib/seo-tools.ts';
+import { generateDiscoveryPackage, generateMetadata, generateRobots, generateSitemap, publicPageUrl } from '../src/lib/seo-tools.ts';
 const fields={title:'A < B & "C"',description:'Useful "description"',canonical:'https://example.com/?a=1&b=2',image:'https://example.com/img.jpg',index:true};
 const metadata=generateMetadata(fields);
 assert(metadata.output.includes('<title>A &lt; B &amp; &quot;C&quot;</title>'));
@@ -31,4 +31,12 @@ assert.throws(()=>generateSitemap('https://example.com/\nhttps://other.example/'
 assert.throws(()=>generateSitemap(''),/at least one/);
 assert.throws(()=>generateSitemap('x'.repeat(1000001)),/exceeds/);
 assert.throws(()=>generateSitemap(Array.from({length:5001},(_,i)=>'https://example.com/'+i).join('\n')),/5,000/);
-console.log('SEO generators: all checks passed');
+const plan={...fields,canonical:'https://example.com/a',urls:'https://example.com/a\nhttps://example.com/b',allow:'',disallow:'/private/'};
+const release=generateDiscoveryPackage(plan);
+assert.equal(release.sitemapUrl,'https://example.com/sitemap.xml');
+assert(release.robots.output.includes('Sitemap: https://example.com/sitemap.xml'));
+assert.throws(()=>generateDiscoveryPackage({...plan,urls:'https://example.net/a'}),/origin/);
+assert.throws(()=>generateDiscoveryPackage({...plan,urls:'https://example.com/b'}),/Include the indexable/);
+assert.throws(()=>generateDiscoveryPackage({...plan,index:false}),/Remove the noindex/);
+assert(generateDiscoveryPackage({...plan,index:false,urls:'https://example.com/b'}).metadata.output.includes('noindex'));
+console.log('SEO generators and connected release: all checks passed');

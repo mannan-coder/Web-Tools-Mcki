@@ -10,7 +10,7 @@ const privacy=[];
 try {
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
   const page=await browser.newPage({viewport});
-  for(const path of ['/en/',...tools.map(t=>'/en/'+t.slug+'/'),'/workspaces/','/text-workspace/','/image-workspace/','/pdf-workspace/']){
+  for(const path of ['/en/',...tools.map(t=>'/en/'+t.slug+'/'),'/workspaces/','/text-workspace/','/image-workspace/','/pdf-workspace/','/seo-workspace/']){
    const errors=[];
    const onError=e=>errors.push(e.message);
    page.on('pageerror',onError);
@@ -150,6 +150,30 @@ try {
     if(await page.locator('#assembly-download').isVisible())errors.push('Invalid range exposed output');
    }catch(e){errors.push(String(e));}
    results.push({path:'Image and PDF workspace functional checks',viewport:viewport.width,errors});
+  }
+
+  {
+   const errors=[];
+   const onError=e=>errors.push(e.message);
+   page.on('pageerror',onError);
+   try{
+    await page.goto(base+'/seo-workspace/',{waitUntil:'networkidle'});
+    await page.locator('[data-release-form] [name="canonical"]').fill('https://example.invalid/a');
+    await page.locator('[data-release-form] [name="urls"]').fill('https://example.invalid/a\nhttps://example.invalid/b');
+    await page.locator('[data-release-form] button[type="submit"]').click();
+    await page.locator('[data-release-results]').waitFor({state:'visible'});
+    if(!(await page.locator('[data-release-robots]').inputValue()).includes('https://example.invalid/sitemap.xml'))throw Error('Sitemap URL was not connected');
+    const promise=page.waitForEvent('download');await page.locator('[data-release-zip]').click();
+    const stream=await(await promise).createReadStream();const chunks=[];for await(const chunk of stream)chunks.push(chunk);
+    const {unzipSync,strFromU8}=await import('fflate');const files=unzipSync(Buffer.concat(chunks));
+    if(!strFromU8(files['sitemap.xml']).includes('https://example.invalid/b')||!strFromU8(files['head-tags.html']).includes('https://example.invalid/a'))throw Error('ZIP contains incorrect files');
+    await page.locator('[data-release-form] [name="index"]').uncheck();
+    await page.locator('[data-release-form] button[type="submit"]').click();
+    if(await page.locator('[data-release-results]').isVisible())throw Error('Conflicting index settings left a stale release');
+    await page.waitForFunction(()=>document.querySelector('[data-release-status]')?.textContent?.includes('Remove the noindex'));
+   }catch(e){errors.push(String(e));}
+   finally{page.off('pageerror',onError);}
+   results.push({path:'/seo-workspace/ connected release',viewport:viewport.width,errors});
   }
   // Exercise each new developer panel independently on both viewport sizes.
   const enhancedCases = [
