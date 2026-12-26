@@ -1,8 +1,9 @@
 // Deliberately limited POSIX-style curl parser; never executes a command.
 export function curlToFetch(source:string):string{
  if(source.length>50000)throw Error('Command too large');
+ source=source.trim();
  const tokens:string[]=[];let word='',quote='',started=false;
- for(let i=0;i<source.length;i++){const c=source[i];if(c==='\\'&&quote!=="'"){const n=source[++i];if(n===undefined)throw Error('Incomplete escape');if(n==='\n')continue;if(quote==='"'&&!['"','\\','$','`'].includes(n))word+='\\';word+=n;started=true;continue;}if(quote){if(c===quote)quote='';else word+=c;continue;}if(c==="'"||c==='"'){quote=c;started=true;continue;}if(/\s/.test(c)){if(started){tokens.push(word);word='';started=false;}continue;}if(/[;&|<>`$]/.test(c))throw Error('Shell operators and expansions are unsupported');word+=c;started=true;}
+ for(let i=0;i<source.length;i++){const c=source[i];if(c==='\\'&&quote!=="'"){const n=source[++i];if(n===undefined)throw Error('Incomplete escape');if(n==='\n')continue;if(quote==='"'&&!['"','\\','$','`'].includes(n))word+='\\';word+=n;started=true;continue;}if(quote){if(c===quote)quote='';else{if(quote==='"'&&(c==='$'||c==='`'))throw Error('Shell expansions in double quotes are unsupported');word+=c;}continue;}if(c==="'"||c==='"'){quote=c;started=true;continue;}if(c==='\n'||c==='\r')throw Error('Unescaped line breaks are unsupported');if(/\s/.test(c)){if(started){tokens.push(word);word='';started=false;}continue;}if(/[;&|<>`$]/.test(c))throw Error('Shell operators and expansions are unsupported');word+=c;started=true;}
  if(quote)throw Error('Unclosed quote');if(started)tokens.push(word);
  if(tokens.shift()!=='curl')throw Error('Expected curl command');
  let url='',method='',body:string|undefined;const headers:[string,string][]=[];
