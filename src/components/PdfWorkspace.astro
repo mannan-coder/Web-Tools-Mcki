@@ -454,6 +454,8 @@ const accept = mode === 'from-images' ? 'image/*' : 'application/pdf';
     {mode === 'info' && (
       <>
         <section class="pdf-info" data-info></section>
+        <div class="pdf-actions"><button class="button-primary" type="button" data-inspection-report disabled>{zh ? '下载 JSON 报告' : 'Download page inspection JSON'}</button></div>
+        <p class="pdf-hint">{zh ? '报告包含文件名、尺寸和旋转信息。请谨慎分享。' : 'The report includes the filename, page measurements and rotation. It does not include page text. Review before sharing.'}</p>
         <section class="pdf-info pdf-placeholder" aria-hidden="true">
           {[
             { zh: '文件', en: 'File' },
@@ -484,8 +486,8 @@ const accept = mode === 'from-images' ? 'image/*' : 'application/pdf';
     <details>
       <summary>{zh ? '技术细节与已知限制' : 'Technical notes and known limits'}</summary>
       <p>{zh
-        ? '文档改写由 pdf-lib（MIT）、渲染与文字抽取由 PDF.js（Apache-2.0）完成，两者都在你开始处理时才加载。图标与运行时的 cmap、标准字体从 jsDelivr 取用。中文页码与水印改用 canvas 绘制后以位图贴入，因为嵌入中文字体意味着数兆下载。加密 PDF 会被忽略限制打开，能否成功取决于加密方式。'
-        : 'pdf-lib (MIT) rewrites documents; PDF.js (Apache-2.0) renders and extracts text. Both load only when you start. Icons plus runtime cmaps and standard fonts come from jsDelivr. Chinese page numbers and watermarks are drawn on a canvas because embedding a CJK font would mean a multi-megabyte download. Encrypted PDFs are opened with the restriction ignored; whether that works depends on the encryption.'}</p>
+        ? '文档改写由 pdf-lib（MIT）、渲染与文字抽取由 PDF.js（Apache-2.0）完成，两者都在你开始处理时才加载。图标与运行时的 cmap、标准字体从 jsDelivr 取用。中文页码与水印改用 canvas 绘制后以位图贴入，因为嵌入中文字体意味着数兆下载。不支持受密码保护或加密的 PDF。'
+        : 'pdf-lib (MIT) rewrites documents; PDF.js (Apache-2.0) renders and extracts text. Both load only when you start. Icons plus runtime cmaps and standard fonts come from jsDelivr. Chinese page numbers and watermarks are drawn on a canvas because embedding a CJK font would mean a multi-megabyte download. Password-protected or encrypted PDFs are not supported.'}</p>
     </details>
   </div>
 </section>

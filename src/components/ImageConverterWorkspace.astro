@@ -45,6 +45,11 @@ const zh = locale === 'zh';
           <small class="ip-note" data-quality-note hidden></small>
         </label>
         <label class="ip-control">
+          <span>{zh ? '最大边长（像素）' : 'Maximum edge (pixels)'}</span>
+          <input class="sp-input" type="number" data-max-edge min="0" max="16384" step="1" value="0" />
+          <small class="ip-note">{zh ? '0 保留原始尺寸；不会放大。' : '0 keeps original dimensions; never upscales.'}</small>
+        </label>
+        <label class="ip-control">
           <span>{zh ? '透明区域填充色' : 'Fill colour for transparency'}</span>
           <input class="sp-input" type="color" data-background value="#ffffff" />
         </label>

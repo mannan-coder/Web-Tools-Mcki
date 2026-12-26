@@ -153,6 +153,81 @@ try {
   }
   // Exercise each new developer panel independently on both viewport sizes.
   const enhancedCases = [
+
+   ['seo-meta-generator','SEO tag generation',async()=>{
+    await page.locator('[name="title"]').fill('A < B & C');
+    await page.locator('[name="canonical"]').fill('https://example.invalid/?a=1&b=2');
+    await page.locator('[data-seo-form] button[type="submit"]').click();
+    const output=await page.locator('[data-seo-output]').inputValue();
+    if(!output.includes('<title>A &lt; B &amp; C</title>')||!output.includes('a=1&amp;b=2'))throw Error('Metadata escaping failed');
+    await page.locator('[name="index"]').uncheck();
+    if(await page.locator('[data-seo-download]').isEnabled())throw Error('Old metadata output remains downloadable');
+    await page.locator('[data-seo-form] button[type="submit"]').click();
+    if(!(await page.locator('[data-seo-output]').inputValue()).includes('noindex, follow'))throw Error('Indexing option ignored');
+   }],
+   ['robots-txt-generator','Robots rules',async()=>{
+    await page.locator('[name="disallow"]').fill('/private/\n/');
+    await page.locator('[data-seo-form] button[type="submit"]').click();
+    if(!(await page.locator('[data-seo-output]').inputValue()).includes('Disallow: /private/'))throw Error('Missing rule');
+    await hasText('[data-seo-warnings]','blocks crawling');
+    await page.locator('[name="allow"]').fill('invalid path');
+    await page.locator('[data-seo-form] button[type="submit"]').click();
+    await hasValue('[data-seo-output]','');
+    if(await page.locator('[data-seo-download]').isEnabled())throw Error('Invalid robots remains downloadable');
+   }],
+   ['xml-sitemap-generator','XML sitemap validation',async()=>{
+    await page.locator('[name="urls"]').fill('https://example.invalid/\nhttps://example.invalid/\nhttps://example.invalid/a?x=1&y=2');
+    await page.locator('[data-seo-form] button[type="submit"]').click();
+    const value=await page.locator('[data-seo-output]').inputValue();
+    if((value.match(/<loc>/g)||[]).length!==2||!value.includes('x=1&amp;y=2'))throw Error('Sitemap XML incorrect');
+    await hasText('[data-seo-status]','1 duplicates removed');
+    await page.locator('[name="urls"]').fill('https://example.invalid/\nhttps://different.invalid/');
+    await page.locator('[data-seo-form] button[type="submit"]').click();
+    await hasText('[data-seo-status]','different origin');
+    await hasValue('[data-seo-output]','');
+   }],
+   ['image-converter','Image resize export',async()=>{
+    const png=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=8;c.height=4;return c.toDataURL('image/png').split(',')[1];}),'base64');
+    await page.locator('[data-image-converter] [data-format]').selectOption('image/png');
+    await page.locator('[data-image-converter] [data-max-edge]').fill('4');
+    await page.locator('[data-image-converter] [data-max-edge]').press('Tab');
+    await page.locator('[data-image-converter] [data-file]').setInputFiles({name:'test.png',mimeType:'image/png',buffer:png});
+    await hasText('[data-image-converter] [data-summary]','4 × 2');
+    const downloadPromise=page.waitForEvent('download');
+    await page.locator('[data-image-converter] [data-download]').click();
+    const stream=await (await downloadPromise).createReadStream();const chunks=[];for await(const chunk of stream)chunks.push(chunk);
+    const bytes=Buffer.concat(chunks);
+    if(bytes.readUInt32BE(16)!==4||bytes.readUInt32BE(20)!==2)throw Error('Downloaded image has incorrect dimensions');
+    await page.locator('[data-image-converter] [data-max-edge]').fill('99999');
+    await page.locator('[data-image-converter] [data-max-edge]').press('Tab');
+    if(await page.locator('[data-image-converter] [data-download]').isEnabled())throw Error('Invalid resize keeps old result');
+   }],
+   ['pdf-info','PDF page inspection download',async()=>{
+    const {PDFDocument,degrees}=await import('pdf-lib');
+    const pdf=await PDFDocument.create();pdf.addPage([595,842]).setRotation(degrees(90));
+    await page.locator('[data-pdf] [data-file]').setInputFiles({name:'test.pdf',mimeType:'application/pdf',buffer:Buffer.from(await pdf.save())});
+    await hasText('[data-info]','Display orientation');
+    const promise=page.waitForEvent('download');
+    await page.locator('[data-inspection-report]').click();
+    const stream=await(await promise).createReadStream();const chunks=[];for await(const chunk of stream)chunks.push(chunk);
+    const report=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    if(report.pageCount!==1||report.pages[0].displayOrientation!=='landscape'||report.pages[0].rotation!==90)throw Error('Wrong page report');
+    await page.locator('[data-pdf] [data-file]').setInputFiles({name:'bad.pdf',mimeType:'application/pdf',buffer:Buffer.from('not a PDF')});
+    await hasText('[data-pdf] [data-error]','Could not open');
+    if(await page.locator('[data-inspection-report]').isEnabled())throw Error('Stale PDF report after invalid input');
+   }],
+   ['csv-json','CSV data cleaning',async()=>{
+    await page.locator('[data-clean-input]').fill('id,name\n001,Pen\n001,Other\n002,Book');
+    await page.locator('[data-clean-key]').fill('id');
+    await page.locator('[data-clean-run]').click();
+    await hasText('[data-clean-status]','1 duplicates removed');
+    const output=await page.locator('[data-clean-output]').inputValue();
+    if(!output.includes('001,Pen')||output.includes('Other'))throw Error('Duplicate cleaning failed');
+    await page.locator('[data-clean-input]').fill('a,b\n1');
+    await page.locator('[data-clean-run]').click();
+    await hasValue('[data-clean-output]','');
+    if(await page.locator('[data-clean-download]').isEnabled())throw Error('Invalid CSV remains downloadable');
+   }],
    ['json-to-code','C# model generation',async()=>{
     await page.locator('#cg-json').fill('{"id":1,"name":"Sample"}');
     await page.locator('[data-codegen] [data-root]').fill('Product');

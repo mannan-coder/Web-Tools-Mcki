@@ -20,6 +20,7 @@ import {
   formatPageNumber,
   groupTextLines,
   hexToRgb01,
+  inspectionPageRows,
   linesToMarkdown,
   linesToPlainText,
   mmToPt,
@@ -1440,6 +1441,13 @@ if (root) {
 
   modes['info'] = (): Handlers => {
     const table = pick<HTMLElement>('[data-info]');
+    const reportButton = pick<HTMLButtonElement>('[data-inspection-report]');
+    let report: { name: string; data: unknown } | null = null;
+    let reading = false;
+    reportButton?.addEventListener('click', () => {
+      if (!report || reading) return;
+      downloadBlob(new Blob([JSON.stringify(report.data,null,2)+'\n'],{type:'application/json'}), report.name);
+    });
 
     const row = (host: HTMLElement, label: string, value: string) => {
       const wrap = document.createElement('div');
@@ -1454,36 +1462,18 @@ if (root) {
       host.append(wrap);
     };
 
-    return singleFileMode(async (ready) => {
+    const shell = singleFileMode(async (ready) => {
       if (!table) return;
-      table.textContent = '';
-
       const { PDFDocument } = await loadPdfLib();
-      let encrypted = false;
-      let pdfLib: PdfLibDocument;
-      try {
-        pdfLib = await PDFDocument.load(ready.bytes, { updateMetadata: false });
-      } catch {
-        // 加密文档在没忽略限制时会抛错，能忽略打开说明只是「有保护」而非损坏。
-        encrypted = true;
-        pdfLib = await PDFDocument.load(ready.bytes, { ignoreEncryption: false, updateMetadata: false });
-      }
-
-      const summary = summarisePages(
-        pdfLib.getPages().map((page) => {
-          const { width, height } = page.getSize();
-          return { width, height, rotation: page.getRotation().angle };
-        })
-      );
-
+      const pdfLib = await PDFDocument.load(ready.bytes, { ignoreEncryption:false, updateMetadata:false });
+      if (pdfLib.getPageCount() > 10000) throw new Error('PDF inspector supports up to 10,000 pages.');
+      const measurements = pdfLib.getPages().map(page => ({...page.getSize(),rotation:page.getRotation().angle}));
+      const summary = summarisePages(measurements);
+      const pageRows = inspectionPageRows(measurements);
       row(table, text('File', '文件'), ready.file.name);
       row(table, text('Size', '大小'), formatBytes(ready.file.size));
       row(table, text('Pages', '页数'), String(summary.count));
-      row(
-        table,
-        text('Encrypted', '加密'),
-        encrypted ? text('Yes — opened with the restriction ignored', '是（已忽略限制打开）') : text('No', '否')
-      );
+      row(table, text('Encrypted', '加密'), text('No', '否'));
       row(
         table,
         text('Page sizes', '页面尺寸'),
@@ -1491,11 +1481,14 @@ if (root) {
       );
       row(
         table,
-        text('Orientation', '方向'),
+        text('Media box orientation', '页面框方向'),
         summary.orientations
           .map((entry) => `${zh ? { portrait: '纵向', landscape: '横向', square: '方形' }[entry.id] : entry.id} × ${entry.count}`)
           .join('；')
       );
+      const display = new Map<string,number>();
+      for (const page of pageRows) display.set(page.displayOrientation, (display.get(page.displayOrientation) ?? 0) + 1);
+      row(table,text('Display orientation','显示方向'),[...display].map(([key,count])=>key+' × '+count).join('; '));
       if (summary.hasRotation) {
         row(table, text('Rotation', '旋转'), text('Some pages carry a rotation.', '部分页面带有旋转角。'));
       }
@@ -1515,10 +1508,22 @@ if (root) {
       if (created) row(table, text('Created', '创建时间'), created.toISOString());
       if (modified) row(table, text('Modified', '修改时间'), modified.toISOString());
 
+      report = {name:safeBaseName(ready.file.name)+'-inspection.json', data:{file:ready.file.name, sizeBytes:ready.file.size,pageCount:summary.count,encrypted:false,mediaBoxSummary:summary,pages:pageRows}};
       setHint(text('Read entirely in the browser.', '全部在浏览器内读取。'));
       // 行都写完了再收起占位行，否则读元数据的那一小段时间里会是一片空白。
       setHasContent(true);
     });
+    return {accept: async files => {
+      if (reading) { setError(text('Wait until the current PDF is read.','请等待当前 PDF 读取完毕。')); return; }
+      reading=true;
+      report=null;
+      if (reportButton) reportButton.disabled=true;
+      table?.replaceChildren();
+      setHasContent(false);
+      setHint('');
+      try { await shell.accept?.(files); }
+      finally { reading=false; if(reportButton) reportButton.disabled=!report; }
+    }};
   };
 
   /* -------------------------------------------------------------------- wiring */

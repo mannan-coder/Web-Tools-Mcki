@@ -8,6 +8,7 @@
 import type { Locale, Tool } from '../data/tools';
 import { copy } from '../lib/i18n';
 import '../styles/converters.css';
+import '../styles/special-tools.css';
 
 const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
 const zh = locale === 'zh';
@@ -116,4 +117,55 @@ function renderPreview(){
 let timer=0;
 const schedule=()=>{window.clearTimeout(timer);timer=window.setTimeout(renderPreview,250);};
 root?.addEventListener('click',schedule);input?.addEventListener('input',schedule);schedule();
+</script>
+
+<section class="sp csv-clean" data-csv-clean aria-labelledby="csv-clean-title">
+  <div class="sp-panel">
+    <h2 id="csv-clean-title">CSV Data Cleaner</h2>
+    <p class="sp-hint">Paste a CSV table with headers. Remove duplicate records by all fields or one exact column, and optionally trim whitespace. The first matching record is retained.</p>
+    <label class="sp-field"><span>CSV input</span><textarea class="sp-input" data-clean-input rows="7" maxlength="500000" spellcheck="false">id,name&#10;001,Notebook&#10;001,Notebook&#10;002,Pen</textarea></label>
+    <label class="sp-field"><span>Duplicate key (leave blank to compare whole records)</span><input class="sp-input" data-clean-key placeholder="id" /></label>
+    <div class="csv-clean-options">
+      <label><input type="checkbox" data-clean-trim /> Trim cell whitespace</label>
+      <label><input type="checkbox" data-clean-case /> Case-insensitive duplicate comparison</label>
+      <label><input type="checkbox" data-clean-formula /> Prefix potential spreadsheet formulas with an apostrophe (changes values)</label>
+    </div>
+    <div class="sp-actions"><button class="button-primary" type="button" data-clean-run>Clean CSV</button></div>
+    <p role="status" data-clean-status></p>
+    <label class="sp-field"><span>Clean CSV output</span><textarea class="sp-input" data-clean-output rows="7" readonly spellcheck="false"></textarea></label>
+    <div class="sp-actions"><button class="button-secondary" type="button" data-clean-copy disabled>Copy CSV</button><button class="button-secondary" type="button" data-clean-download disabled>Download CSV</button></div>
+  </div>
+</section>
+<style>
+.csv-clean{margin-top:24px}
+.csv-clean .sp-field{margin-top:12px}
+.csv-clean textarea{width:100%;box-sizing:border-box;resize:vertical}
+.csv-clean-options{display:grid;gap:8px;margin-top:12px}
+.csv-clean-options label{display:flex;gap:8px;align-items:baseline}
+</style>
+<script>
+import {cleanCsv} from '../lib/csv';
+import {downloadBlob} from '../lib/image';
+const panel=document.querySelector<HTMLElement>('[data-csv-clean]');
+if(panel){
+ const field=(key:string)=>panel.querySelector<HTMLInputElement>('[data-clean-'+key+']')!;
+ const input=panel.querySelector<HTMLTextAreaElement>('[data-clean-input]')!;
+ const output=panel.querySelector<HTMLTextAreaElement>('[data-clean-output]')!;
+ const status=panel.querySelector<HTMLElement>('[data-clean-status]')!;
+ const copy=panel.querySelector<HTMLButtonElement>('[data-clean-copy]')!;
+ const download=panel.querySelector<HTMLButtonElement>('[data-clean-download]')!;
+ const clear=()=>{output.value='';copy.disabled=download.disabled=true;};
+ panel.addEventListener('input',()=>{clear();status.textContent='Options changed. Clean again to refresh output.';});
+ panel.querySelector('[data-clean-run]')?.addEventListener('click',()=>{
+  clear();
+  try{
+   const result=cleanCsv(input.value,{key:field('key').value,trim:field('trim').checked,ignoreCase:field('case').checked,neutraliseFormulas:field('formula').checked});
+   output.value=result.csv;
+   status.textContent=result.inputRecords+' records → '+result.outputRecords+' records; '+result.duplicates+' duplicates removed; '+result.trimmed+' cells trimmed.'+(result.formulaCells?' '+result.formulaCells+' potential formula cells '+(field('formula').checked?'prefixed with an apostrophe.':'retained; review before opening in a spreadsheet.'):'');
+   copy.disabled=download.disabled=false;
+  }catch(error){status.textContent=error instanceof Error?error.message:String(error);}
+ });
+ copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='CSV copied.';}catch{output.select();status.textContent='Select and copy the output manually.';}});
+ download.addEventListener('click',()=>downloadBlob(new Blob([output.value],{type:'text/csv;charset=utf-8'}),'cleaned.csv'));
+}
 </script>

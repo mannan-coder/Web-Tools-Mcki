@@ -1,4 +1,4 @@
-import { canvasToBlob, downloadBlob, formatBytes, loadImageFile, type LoadedImage } from '../lib/image';
+import { canvasToBlob, downloadBlob, formatBytes, fitWithin, loadImageFile, type LoadedImage } from '../lib/image';
 
 const root = document.querySelector<HTMLElement>('[data-image-converter]');
 
@@ -13,12 +13,16 @@ if (root) {
   const quality = root.querySelector<HTMLInputElement>('[data-quality]');
   const qualityLabel = root.querySelector<HTMLElement>('[data-quality-value]');
   const background = root.querySelector<HTMLInputElement>('[data-background]');
+  const maxEdge = root.querySelector<HTMLInputElement>('[data-max-edge]');
   const summary = root.querySelector<HTMLElement>('[data-summary]');
   const downloadButton = root.querySelector<HTMLButtonElement>('[data-download]');
   const error = root.querySelector<HTMLElement>('[data-error]');
 
   let loaded: LoadedImage | null = null;
   let result: Blob | null = null;
+  let revision = 0;
+  let fileRevision = 0;
+  const invalidate = () => { revision++; result = null; if (downloadButton) downloadButton.disabled = true; };
 
   const showError = (message: string) => {
     if (!error) return;
@@ -54,14 +58,26 @@ if (root) {
   const extensionFor = (type: string) => (type === 'image/jpeg' ? 'jpg' : type === 'image/webp' ? 'webp' : 'png');
 
   const convert = async () => {
-    if (!loaded) return;
+    invalidate();
+    const currentRevision = revision;
+    const source = loaded;
+    if (!source) return;
     syncQualityControl();
+    const limit = Number(maxEdge?.value ?? 0);
+    if (!Number.isInteger(limit) || limit < 0 || limit > 16384 || maxEdge?.value === '') {
+      if (summary) summary.textContent = '';
+      return showError(zh ? '请输入 0 至 16384 的整数。' : 'Enter a whole-number maximum edge from 0 to 16384.');
+    }
+    const dimensions = fitWithin(source.width, source.height, limit);
+    clearError();
+    if (summary) summary.textContent = zh ? '正在转换…' : 'Converting…';
     const type = formatSelect?.value ?? 'image/png';
     const ratio = Number(quality?.value ?? '92') / 100;
 
+    try {
     const canvas = document.createElement('canvas');
-    canvas.width = loaded.width;
-    canvas.height = loaded.height;
+    canvas.width = dimensions.width;
+    canvas.height = dimensions.height;
     const context = canvas.getContext('2d');
     if (!context) return showError(zh ? '无法创建画布。' : 'Could not create a canvas.');
     if (type === 'image/jpeg') {
@@ -69,11 +85,14 @@ if (root) {
       context.fillRect(0, 0, canvas.width, canvas.height);
     }
     context.imageSmoothingQuality = 'high';
-    context.drawImage(loaded.element, 0, 0);
+    context.drawImage(source.element, 0, 0, dimensions.width, dimensions.height);
 
-    try {
-      result = await canvasToBlob(canvas, type, type === 'image/png' ? undefined : ratio);
+      const converted = await canvasToBlob(canvas, type, type === 'image/png' ? undefined : ratio);
+      if (currentRevision !== revision) return;
+      result = converted;
     } catch (cause) {
+      if (currentRevision !== revision) return;
+      if (summary) summary.textContent = '';
       const message = cause instanceof Error ? cause.message : String(cause);
       return showError(zh ? `该浏览器不支持导出此格式：${message}` : `This browser cannot export that format: ${message}`);
     }
@@ -82,12 +101,12 @@ if (root) {
     if (downloadButton) downloadButton.disabled = false;
     if (summary) {
       const rows: Array<[string, string]> = [
-        [zh ? '源格式' : 'Source format', loaded.type || (zh ? '未知' : 'unknown')],
+        [zh ? '源格式' : 'Source format', source.type || (zh ? '未知' : 'unknown')],
         [zh ? '目标格式' : 'Target format', type],
-        [zh ? '尺寸' : 'Dimensions', `${loaded.width} × ${loaded.height}`],
-        [zh ? '源大小' : 'Source size', formatBytes(loaded.size)],
-        [zh ? '输出大小' : 'Output size', formatBytes(result.size)],
-        [zh ? '是否支持' : 'Browser support', document.createElement('canvas').toDataURL(type).startsWith(`data:${type}`) ? (zh ? '支持' : 'supported') : (zh ? '不支持' : 'not supported')]
+        [zh ? '源尺寸' : 'Source dimensions', `${source.width} × ${source.height}`],
+        [zh ? '输出尺寸' : 'Output dimensions', `${dimensions.width} × ${dimensions.height}`],
+        [zh ? '源大小' : 'Source size', formatBytes(source.size)],
+        [zh ? '输出大小' : 'Output size', formatBytes(result!.size)]
       ];
       summary.textContent = '';
       for (const [label, value] of rows) {
@@ -104,10 +123,18 @@ if (root) {
   };
 
   const handle = async (file: File) => {
+    invalidate();
+    loaded = null;
+    const fileTicket = ++fileRevision;
+    if (summary) summary.textContent = '';
+    if (sourceCaption) sourceCaption.textContent = '';
+    if (preview) preview.replaceChildren();
     clearError();
     if (!file.type.startsWith('image/')) return showError(zh ? '请选择图片文件。' : 'Choose an image file.');
     try {
-      loaded = await loadImageFile(file);
+      const imageSource = await loadImageFile(file);
+      if (fileTicket !== fileRevision) return;
+      loaded = imageSource;
       if (preview) {
         const image = document.createElement('img');
         image.src = loaded.dataUrl;
@@ -118,8 +145,9 @@ if (root) {
         sourceCaption.textContent = `${file.name} · ${loaded.width} × ${loaded.height} · ${formatBytes(file.size)}`;
       }
       await convert();
-    } catch {
-      showError(zh ? '无法读取这张图片。' : 'That image could not be read.');
+    } catch (cause) {
+      if (fileTicket !== fileRevision) return;
+      showError(cause instanceof Error ? cause.message : (zh ? '无法读取这张图片。' : 'That image could not be read.'));
     }
   };
 
@@ -146,13 +174,18 @@ if (root) {
 
   quality?.addEventListener('input', () => {
     if (qualityLabel) qualityLabel.textContent = `${quality.value}%`;
-    void convert();
+    invalidate();
+    if (summary) summary.textContent = zh ? '等待转换…' : 'Waiting to convert…';
   });
+  quality?.addEventListener('change', () => { void convert(); });
+  maxEdge?.addEventListener('input', () => { invalidate(); if (summary) summary.textContent = zh ? '等待转换…' : 'Waiting to convert…'; });
+  maxEdge?.addEventListener('change', () => { void convert(); });
   formatSelect?.addEventListener('change', () => {
     syncQualityControl();
     void convert();
   });
-  background?.addEventListener('input', () => { void convert(); });
+  background?.addEventListener('input', () => { invalidate(); if (summary) summary.textContent = zh ? '等待转换…' : 'Waiting to convert…'; });
+  background?.addEventListener('change', () => { void convert(); });
 
   downloadButton?.addEventListener('click', () => {
     if (!result || !loaded) return;

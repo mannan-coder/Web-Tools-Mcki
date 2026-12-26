@@ -670,6 +670,20 @@ export const summarisePages = (pages: Array<{ width: number; height: number; rot
   };
 };
 
+
+/** Per-page media-box measurements, with display orientation accounting for /Rotate. */
+export function inspectionPageRows(pages: ReadonlyArray<{width:number;height:number;rotation:number}>) {
+  return pages.map((page, index) => {
+    const rotation = normaliseRotation(page.rotation);
+    const swapped = rotation === 90 || rotation === 270;
+    return {page:index+1, widthPt:page.width, heightPt:page.height, rotation,
+      displayWidthPt:swapped ? page.height : page.width,
+      displayHeightPt:swapped ? page.width : page.height,
+      displayOrientation:pageOrientationOf(swapped ? page.height : page.width, swapped ? page.width : page.height),
+      approximatePaperSize:identifyPageSize(page.width,page.height)};
+  });
+}
+
 /* -------------------------------------------------------------------------- */
 /* 输出预览                                                                    */
 /* -------------------------------------------------------------------------- */
