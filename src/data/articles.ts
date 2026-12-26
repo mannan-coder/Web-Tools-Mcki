@@ -114,6 +114,14 @@ export const articles = [
       [
         "Frequently asked questions",
         "Does resizing always reduce quality? Reducing dimensions discards pixels, but a properly resized image may still look excellent at its intended display size. Enlarging a small image cannot reliably recover missing detail.\n\nIs WebP always better than JPEG? No. Compare actual files and consider compatibility and visual requirements. Can I compress a logo without losing transparency? Choose a format that supports alpha transparency and inspect the exported result. What is the best compression percentage? There is no universal setting. Start with the destination's requirements and compare visible quality against actual file size.\n\nThe goal is to deliver an image that serves its purpose without unnecessary weight. MCKI's related tools let you practice each decision separately, while the image workspace helps organize repeated operations. Keep your original, compare your exports and choose the result that works for your audience."
+      ],
+      [
+        "Build a responsive image set",
+        "Consider a product photograph displayed at 360 CSS pixels on a phone and 720 CSS pixels on a desktop. A single 2400 pixel file may transfer unnecessary data to both devices. Export several widths, such as 480, 960 and 1440 pixels, from the original rather than repeatedly resizing a compressed derivative. In HTML, use srcset with width descriptors and a sizes attribute that reflects the actual layout. The browser can then select a candidate using the available display width and pixel density. Inspect the network panel at different viewport sizes to confirm which file was downloaded. Do not assume the smallest candidate is always selected, because browser caching and device characteristics influence the decision."
+      ],
+      [
+        "Protect color and transparency during export",
+        "A transparent logo exported to JPEG loses its alpha channel. Choose PNG or a suitable WebP variant when transparency is necessary, and preview the result against both light and dark backgrounds. For photographs intended for ordinary web display, an sRGB workflow is a useful starting point. Test images containing saturated colors and subtle gradients after conversion, since compression artifacts may appear differently across displays. Preserve a separate original with its useful metadata when the published copy must omit location information. Record the final dimensions, file size and format so future replacements can be evaluated against the same requirements."
       ]
     ],
     "tools": [
@@ -160,6 +168,14 @@ export const articles = [
       [
         "Frequently asked questions",
         "Does merging PDFs reduce their file size? Not necessarily. Combining files and compressing their contents are different operations. Can I remove a blank page? Yes, if it is not required and you are working on a copy, but check whether it is part of an official document that must remain intact. Will merging preserve digital signatures? Do not assume so; verify the signed original and the recipient's requirements. Can I check a package by counting pages alone? No, because the wrong pages can still produce the expected total.\n\nThe most useful approach is to plan, assemble and verify. MCKI's merge and split tools support individual operations, while its PDF workspace helps connect those operations for a document package. The final decision about what to submit remains yours and should be guided by the recipient's requirements. Keep your originals and use the verified output for submission."
+      ],
+      [
+        "Verify accessibility and searchable text",
+        "A scanned PDF can look readable while containing no selectable text. Try searching for a known phrase and selecting a sentence. If the recipient requires searchable documents, use optical character recognition and review the result against the scan, especially names, dates and reference numbers. OCR alone does not create an accessible document: reading order, meaningful headings and alternative text may require separate remediation. Check the submission requirements before assuming a visually correct PDF is sufficient."
+      ],
+      [
+        "Handle redaction and document properties",
+        "Covering sensitive text with a black rectangle is not reliable redaction because the underlying text may remain selectable or extractable. Use a dedicated redaction feature that removes the underlying content, then inspect the exported copy by searching and copying text around the affected area. Review attachments, comments, form values and document metadata as well. Keep the unmodified original in a restricted location and share only the verified derivative. When a document is digitally signed, check whether modifications invalidate its signature and obtain a new signed version if the recipient requires one."
       ]
     ],
     "tools": [
@@ -417,6 +433,10 @@ export const articles = [
       [
         "Frequently asked questions and print approval",
         "Can I change a printed static QR code? You cannot change the encoded symbol, but you may be able to update content or redirects at a destination you control. Is there one minimum size that works everywhere? No. The module count, print quality, scanning distance and environment all matter. Can a logo be placed inside the symbol? It can interfere with readability, so preserve essential patterns and test the actual design rather than assuming error correction will compensate.\n\nThe final workflow is straightforward: choose a stable destination, generate a clean symbol, preserve its geometry, decode the exported file, test a physical proof and verify the customer experience. MCKI's related utilities help with the digital preparation stages. Physical testing and destination maintenance remain essential parts of a reliable printed QR campaign."
+      ],
+      [
+        "Check the quiet zone after layout export",
+        "A QR symbol needs a clear surrounding margin. For a standard QR code, preserve a quiet zone at least four modules wide on every side. Inspect the final artwork rather than only the original generator preview, because cropping, decorative frames and nearby text can reduce this margin. Test the exported print proof before ordering a large quantity."
       ]
     ],
     "tools": [
@@ -462,6 +482,10 @@ export const articles = [
       [
         "Frequently asked questions and final checks",
         "Can I trust a token because a decoder displays valid JSON? No. Readable JSON is not proof of authenticity. Is a signed JWT encrypted? Not necessarily; ordinary signed JWT claims are generally readable. Does a future expiration prove validity? No, the receiving application must enforce all applicable verification requirements. Should I share a live token with a colleague to debug an error? Prefer sanitized diagnostics and synthetic examples instead.\n\nMCKI's JWT Decoder, Base64 utility and Timestamp Converter help you understand token representation and investigate claim-related problems. They do not replace the authentication and authorization controls of the receiving application. A reliable debugging workflow identifies the expected credential, inspects safe test data, verifies the configured trust rules and confirms the outcome through controlled application tests."
+      ],
+      [
+        "Test key rotation without weakening verification",
+        "A service may receive tokens signed by an older key during a planned rotation. Use the issuer's trusted key configuration and an explicit algorithm policy to select the verification key. Treat an unfamiliar key identifier as a verification problem, not permission to skip signature checks. Test both accepted and retired keys."
       ]
     ],
     "tools": [
