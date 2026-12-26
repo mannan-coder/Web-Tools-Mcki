@@ -73,7 +73,7 @@ writeFileSync(
 );
 
 // Public discovery summary; robots.txt remains the authoritative crawl policy.
-writeFileSync(join(outDir, 'llms.txt'), `# MCKI\n\n> Browser-based utilities for text, data, images, PDFs and calculations. Some lookup tools use external services.\n\n## Public resources\n- [Tools](${siteUrl}/en/)\n- [Workspaces](${siteUrl}/workspaces/)\n- [Knowledge Center](${siteUrl}/learn/)\n- [Editorial standards](${siteUrl}/editorial-standards/)\n- [Privacy](${siteUrl}/en/privacy/)\n- [Sitemap](${siteUrl}/sitemap.xml)\n`);
+writeFileSync(join(outDir, 'llms.txt'), `# MCKI\n\n> Browser-based utilities for text, data, images, PDFs and calculations. Some lookup tools use external services.\n\n## Public resources\n- [All tools](${siteUrl}/en/tools/)\n- [Editable templates](${siteUrl}/templates/)\n- [API Response Inspector](${siteUrl}/api-response-inspector/)\n- [Workspaces](${siteUrl}/workspaces/)\n- [Knowledge Center](${siteUrl}/learn/)\n- [Editorial standards](${siteUrl}/editorial-standards/)\n- [Privacy](${siteUrl}/en/privacy/)\n- [Sitemap](${siteUrl}/sitemap.xml)\n`);
 
 // --- __SITE_URL__ placeholders in HTML -------------------------------------
 let replaced = 0;

@@ -1,136 +1,77 @@
-<p align="center">
-  <img src="./public/icon.svg" width="104" height="104" alt="Toolstack" />
-</p>
+# MCKI — Free online tools and practical guides
 
-<h1 align="center">Toolstack · 工具栈</h1>
+[**Open MCKI**](https://mcki.site/) · [All tools](https://mcki.site/en/tools/) · [Knowledge Center](https://mcki.site/learn/) · [Workspaces](https://mcki.site/workspaces/)
 
-<p align="center">
-  <a href="./README.zh-CN.md">🇨🇳 中文</a> · <b>🇺🇸 English</b>
-</p>
+MCKI is a static-first toolbox for development, text editing, images, PDFs and calculations. The repository contains 114 tools and 36 practical articles with worked examples, troubleshooting advice and technical references. No public account is required.
 
-<p align="center">
-  A free, bilingual online toolbox with <b>111 browser-side tools</b> across JSON, encoding, text,
-  calculators, developer utilities, images, and PDF.<br />
-  Tool inputs stay in your browser — <b>what you paste or upload is never sent to a server</b>.
-</p>
+This project is based on **Toolstack** by [Martin (onblog)](https://github.com/onblog/toolstack). The original license and attribution are retained.
 
-<p align="center">
-  <a href="https://tools.wordtk.com">Live demo</a> ·
-  <a href="#what-it-does">What it does</a> ·
-  <a href="#screens">Screens</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#deploy-to-cloudflare">Deploy</a> ·
-  <a href="#project-layout">Project layout</a> ·
-  <a href="#license">License</a>
-</p>
+## Choose a tool or workflow
 
-<p align="center">
-  <img alt="license" src="https://img.shields.io/badge/license-AGPL--3.0--only-6b7280?style=flat-square">
-  <img alt="runtime" src="https://img.shields.io/badge/runtime-Cloudflare_Workers-f38020?style=flat-square">
-  <img alt="database" src="https://img.shields.io/badge/database-D1-2f7d52?style=flat-square">
-  <img alt="tools" src="https://img.shields.io/badge/tools-111-0b7a68?style=flat-square">
-</p>
+| Task | MCKI resource |
+| --- | --- |
+| Debug an API or compare structured data | [API Response Inspector](https://mcki.site/api-response-inspector/), [JSON Formatter](https://mcki.site/en/json-formatter) |
+| Clean, format and transform text | [Text Workspace](https://mcki.site/text-workspace/) |
+| Resize or convert a batch of images | [Image Workspace](https://mcki.site/image-workspace/) |
+| Assemble a submission or scan package | [PDF Workspace](https://mcki.site/pdf-workspace/) |
+| Prepare metadata, robots rules and a sitemap | [SEO Workspace](https://mcki.site/seo-workspace/) |
+| Start from editable examples | [Templates](https://mcki.site/templates/) |
 
-<p align="center">
-  <a href="https://tools.wordtk.com">
-    <img
-      src="./docs/assets/home-en.webp"
-      alt="Toolstack home page — the search box, popular tools and the 111-tool directory in a light theme"
-      width="880"
-    />
-  </a>
-</p>
+Many transformations execute in your browser. Some lookup utilities contact external providers, and some media tools download processing resources. See the [privacy policy](https://mcki.site/en/privacy) before entering data. Use fictional examples rather than live credentials or confidential documents.
 
-<p align="center"><sub>The live home page — <a href="https://tools.wordtk.com">try it now</a>, no sign-up required.</sub></p>
+The [editorial standards](https://mcki.site/editorial-standards/) explain the scope of the guides, limitations, references and how to report an error.
 
----
+## Development and verification
 
-## What it does
+The public release uses Astro static pages. The Worker backend is retained for deployment modes that deliberately configure its database and authentication. The `development` branch runs production verification via GitHub Actions.
 
-Toolstack is a **static-first** toolbox. Almost every tool is plain browser-side JavaScript: formatting, converting, hashing, image editing, PDF work and everyday calculations all finish locally. The only networked features are the optional comment section, the anonymous page-view counter, and the admin console for the site owner.
-
-| Category | Tools | Examples |
-| --- | ---: | --- |
-| JSON | 11 | JSON Formatter, JSON Diff, JSON to TypeScript / Go / Python / Java |
-| Encoding | 13 | Base64, URL encoder, Unicode escape, fonts |
-| Text | 17 | Case converter, text diff, Markdown to HTML, regex tester |
-| Calculator | 16 | Units, tax, loans, dates, holidays, number bases, colors |
-| Developer | 25 | SQL formatter, Crontab, JWT, UUID, `.gitignore`, User-Agent, WHOIS |
-| Image | 20 | Compressor, cropper, slicer, QR, barcode, watermark, favicon, cutout |
-| PDF | 9 | Merge, split, organize, watermark, page numbers, images ↔ PDF, text extraction |
-
-## Screens
-
-<p align="center">
-  <img
-    src="./docs/assets/json-formatter.webp"
-    alt="JSON Formatter & Validator — input and formatted output side by side, with the Format / Minify / Validate actions above"
-    width="880"
-  />
-</p>
-
-<p align="center"><sub>Every tool gets its own workspace, not a generic textarea shell.</sub></p>
-
-## Highlights
-
-- **Local-first tools** — no upload API for tool inputs; refresh the page and the data is gone.
-- **Bilingual by design** — Chinese is the default, English lives under `/en/`, and the switch never creates a duplicate SEO route.
-- **Static-first Worker** — `astro build` output is served by Workers Static Assets without running the Worker script; only `/api/*` and `/admin*` enter the backend.
-- **Comments** — GitHub OAuth sign-in, per-page threads, physical delete within 24 hours, and a sensitive-word list maintained from `/admin`.
-- **Lightweight page views** — one D1 row per tool; the Chinese and English pages share the same counter.
-- **No third-party analytics by default** — Cloudflare Web Analytics and Google AdSense are opt-in only at build time.
-
-## Quick start
-
-Requirements: Node.js 22.19.0 or newer 22.x (or Node.js 24+), npm 10+, and a Cloudflare account for deployment.
+Requirements: Node.js 24 (or Node.js 22.23.4+ within 22.x), npm 10+, and an appropriate Cloudflare account for deployment.
 
 ```bash
 npm ci --ignore-scripts
-npm run dev                    # wrangler dev, http://127.0.0.1:8787
-SITE_URL=https://example.com npm run build
-npm run check                  # site guards + Astro/TypeScript checks
-npm run verify:all             # all pure assertion scripts
+npm run dev
 ```
 
-The full self-hosting guide covers D1, GitHub OAuth, secrets, build commands and custom domains:
-
-- [Self-hosting (English)](./docs/en/self-hosting.md)
-- [Self-hosting (中文)](./docs/zh-CN/self-hosting.md)
-
-## Deploy to Cloudflare
-
-Production deploys through **Cloudflare Workers Builds** on pushes to `master`; there is no GitHub Actions workflow.
+For a production-canonical build and test on MCKI:
 
 ```bash
-# build command in Workers Builds
-npm run check:server && npm run build
+SITE_URL=https://mcki.site npm run build
+npm run check:all
+npm run audit:seo
 ```
 
-Set `SITE_URL` in the build environment (for example `https://example.com`), bind the custom domain in the Cloudflare dashboard, and configure the Worker secrets with `wrangler secret put`. `workers_dev` and `preview_urls` are disabled in `wrangler.toml` so no duplicate `workers.dev` origin is exposed.
+PowerShell:
+
+```powershell
+$env:SITE_URL = 'https://mcki.site'
+npm run release:verify
+```
+
+The release gate includes regression checks, dependency and secret checks, a production build and rendered SEO verification. The GitHub workflow additionally performs browser smoke and selected functional checks on a local preview. Passing automated checks does not replace manual accessibility, live deployment or privacy verification.
+
+For static deployment, use the verified `dist` output. A Worker deployment additionally requires a real D1 database identifier and the relevant secrets; do not deploy the placeholder database configuration. Advertising and optional analytics are disabled in this release. Follow the launch checks before changing those settings.
 
 ## Project layout
 
 ```text
-src/                 Astro pages, browser-side tool logic, bilingual UI
-public/              Static assets: icons, fonts, wasm/data files, redirects
-server/              Worker API: comments, OAuth, page views, admin
-shared/              Constants shared by the browser and the Worker
-scripts/             Pure assertion scripts, smoke tests and build helpers
-docs/{en,zh-CN}/     Documentation, design notes and screenshots
-site.json            Single source of truth for public site metadata
-wrangler.toml        Worker configuration: assets, D1 binding, observability
+src/           Astro pages, tools, browser logic and editorial content
+public/        Static assets, redirects and headers
+server/        Retained Worker API, CMS, database and authentication logic
+shared/        Shared browser and Worker constants
+scripts/       Build, audit, regression and release checks
+docs/          Upstream documentation and project notes
+site.json      Public site metadata
+wrangler.toml  Worker configuration
 ```
 
-## Privacy
+## Feedback and contributions
 
-Tool inputs stay in the browser. The comment section stores your GitHub login, optional primary email (used only for account identification and operational contact; never displayed or returned by the API), comment content, and IP/geo information used for rate limiting. See the in-app privacy page (`/zh/privacy` or `/en/privacy`) for the full policy.
+Report reproducible errors, accessibility issues, broken downloads or corrections via the [MCKI contact page](https://mcki.site/en/contact). Include a non-sensitive example, expected output and actual output.
 
-## Contributing
+Please read [CONTRIBUTING.md](./CONTRIBUTING.md) and [SECURITY.md](./SECURITY.md) before contributing. Existing upstream self-hosting documentation ([English](./docs/en/self-hosting.md), [Chinese](./docs/zh-CN/self-hosting.md)) may describe an earlier configuration; follow the current MCKI release checks and privacy documentation.
 
-Issues and pull requests are welcome in Chinese or English. Please read [CONTRIBUTING.md](./CONTRIBUTING.md) and [SECURITY.md](./SECURITY.md) first.
+## License and attribution
 
-## License
+The project retains the upstream [AGPL-3.0-only license](./LICENSE). See the upstream [COMMERCIAL.md](./COMMERCIAL.md) for the upstream author's commercial licensing terms. This README does not grant additional licenses or permissions.
 
-[AGPL-3.0-only](./LICENSE) with a commercial dual license. See [COMMERCIAL.md](./COMMERCIAL.md) for commercial licensing.
-
-Free for personal and open-source use. For closed-source commercial distribution or a commercial service, contact the author for a commercial license.
+Original project: [onblog/toolstack](https://github.com/onblog/toolstack).

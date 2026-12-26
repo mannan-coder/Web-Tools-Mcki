@@ -23,6 +23,23 @@ for(const file of files.filter(f=>f.endsWith('.html'))){
  pages.set(path,{path,title,description,noindex,canon,links,ids,lang:tags('html')[0]?.lang,missingAlt,h1:tags('h1').length,html});
 }
 const expected=sitemapPaths([],[]);
+const expectedSet=new Set(expected.map(normalize));
+const sitemapFile=join(root,'sitemap.xml');
+if(!existsSync(sitemapFile))report('/sitemap.xml','missing-sitemap','Build did not produce sitemap.xml');
+else {
+ const submitted=new Set();
+ for(const [,loc] of readFileSync(sitemapFile,'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)){
+  try{
+   const url=new URL(decode(loc));
+   if(url.origin!==origin||url.search||url.hash){report('/sitemap.xml','invalid-sitemap-url',loc);continue;}
+   const path=normalize(decodeURIComponent(url.pathname));
+   if(submitted.has(path))report('/sitemap.xml','duplicate-sitemap-url',loc);
+   submitted.add(path);
+   if(!expectedSet.has(path))report('/sitemap.xml','unexpected-static-sitemap-url',loc);
+  }catch{report('/sitemap.xml','invalid-sitemap-url',loc);}
+ }
+ for(const path of expectedSet)if(!submitted.has(path))report('/sitemap.xml','missing-static-sitemap-url',path);
+}
 const titles=new Map(), descriptions=new Map(), graph=new Map();
 for(const raw of expected){
  const path=normalize(raw), p=pages.get(path);
