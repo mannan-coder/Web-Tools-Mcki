@@ -45,6 +45,13 @@ console.log('Editorial coverage and duplicate section checks passed');
 
 for(const t of tools){const g=studioGuides[t.slug];for(const key of ['steps','example','caution','detail'])assert(typeof g[key]==='string'&&g[key].trim().length>0,'Missing guide '+key+': '+t.slug);}
 unique(tools.map(t=>studioGuides[t.slug].example),'Duplicate practical examples');
+assert.deepEqual(Object.keys(studioGuides).sort(),tools.map(t=>t.slug).sort(),'Guide registry mismatch');
+for(const field of ['steps','caution','detail']) unique(tools.map(t=>studioGuides[t.slug][field]),'Duplicate guide '+field);
+for(const t of tools){
+ const g=studioGuides[t.slug];
+ assert(new Set([g.steps,g.example,g.caution,g.detail].map(normalize)).size===4,'Repeated guide fields: '+t.slug);
+}
+console.log('Guide registry and exact duplicate field checks passed');
 console.log('Guide completeness and example uniqueness verified');
 
 const toolPage=readFileSync(new URL('../src/pages/[locale]/[tool].astro',import.meta.url),'utf8');
