@@ -20,7 +20,6 @@ const algorithms = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
 
 <section
   class="ps hs wk"
-  data-tool-workspace
   data-tool="hash-generator"
   data-slug="hash-generator"
   data-locale={locale}
@@ -35,7 +34,7 @@ const algorithms = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
           <option value="SHA-512">SHA-512</option>
         </select>
       </label>
-      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '计算哈希' : 'Hash it'}</button>
+      <button class="wk-btn wk-btn-active" type="button" data-run>{zh ? '计算哈希' : 'Hash it'}</button>
     </div>
     <div class="wk-actions">
       <button class="wk-link ps-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
@@ -51,61 +50,76 @@ const algorithms = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
       <div class="hs-row" data-row={name}>
         <span class="hs-name">{name}</span>
         <code class="hs-value" data-value>—</code>
-        <button class="hs-copy" type="button" data-copy-row>复制</button>
+        <button class="hs-copy" type="button" data-copy-row disabled>Copy</button>
       </div>
     ))}
   </div>
 
+  <p role="status" data-status></p>
+  <p>MD5 and SHA-1 are legacy checksums, not suitable for security-sensitive integrity checks. Do not use fast hashes for password storage.</p>
   <textarea class="tool-output ps-engine-output" aria-hidden="true" tabindex="-1" hidden></textarea>
 </section>
 
 <script>
-  import '../scripts/tool-workspace';
-</script>
-
-<script define:vars={{ zh }}>
-  const root = document.querySelector('.hs');
-  const engineOut = root?.querySelector('.ps-engine-output');
-  const rows = Array.from(root?.querySelectorAll('.hs-row') ?? []);
-
-  const render = () => {
-    const lines = (engineOut?.value ?? '').split('\n');
+  import { md5, digest } from '../lib/text-hash';
+  const root = document.querySelector<HTMLElement>('.hs');
+  const input = root?.querySelector<HTMLTextAreaElement>('.tool-input');
+  const select = root?.querySelector<HTMLSelectElement>('.hash-algorithms');
+  const status = root?.querySelector<HTMLElement>('[data-status]');
+  const rows = Array.from(root?.querySelectorAll<HTMLElement>('[data-row]') ?? []);
+  let generation = 0;
+  const invalidate = () => {
+    generation++;
     for (const row of rows) {
-      const name = row.dataset.row ?? '';
-      const line = lines.find((entry) => entry.startsWith(`${name}:`));
       const value = row.querySelector('[data-value]');
-      if (!value) continue;
-      value.textContent = line ? line.slice(name.length + 1).trim() : '—';
+      if (value) value.textContent = '—';
+      const button = row.querySelector<HTMLButtonElement>('[data-copy-row]');
+      if (button) button.disabled = true;
+    }
+    if (status) status.textContent = 'Ready to calculate';
+  };
+  const run = async () => {
+    invalidate();
+    const current = generation;
+    const source = input?.value ?? '';
+    const selected = select?.value ?? 'all';
+    if (status) status.textContent = 'Calculating…';
+    try {
+      const results = await Promise.all(rows.map(async row => {
+        const name = row.dataset.row;
+        if (selected !== 'all' && selected !== name) return '';
+        if (name === 'MD5') return md5(source);
+        if (name === 'SHA-1' || name === 'SHA-256' || name === 'SHA-512') return digest(name, source);
+        return '';
+      }));
+      if (current !== generation) return;
+      rows.forEach((row, index) => {
+        const value = row.querySelector('[data-value]');
+        if (value) value.textContent = results[index] || '—';
+        const button = row.querySelector<HTMLButtonElement>('[data-copy-row]');
+        if (button) button.disabled = !results[index];
+      });
+      if (status) status.textContent = 'Calculation complete';
+    } catch {
+      if (current === generation && status) status.textContent = 'Hash calculation failed';
     }
   };
-
-  root?.querySelectorAll('[data-copy-row]').forEach((button, index) => {
-    button.addEventListener('click', () => {
-      const value = rows[index]?.querySelector('[data-value]')?.textContent ?? '';
-      if (!value || value === '—') return;
-      void navigator.clipboard.writeText(value).then(() => {
-        button.textContent = zh ? '已复制' : 'Copied';
-        window.setTimeout(() => { button.textContent = zh ? '复制' : 'Copy'; }, 1200);
-      });
-    });
-  });
-
-  root?.querySelectorAll('[data-action]').forEach((button) => {
-    button.addEventListener('click', () => window.setTimeout(render, 120));
-  });
-  root?.querySelectorAll('.hash-algorithms').forEach((select) => {
-    select.addEventListener('change', () => {
-      root?.querySelector('[data-action]')?.click();
-      window.setTimeout(render, 220);
-    });
-  });
+  input?.addEventListener('input', invalidate);
+  select?.addEventListener('change', () => void run());
+  root?.querySelector('[data-run]')?.addEventListener('click', () => void run());
   root?.querySelector('.ps-sample')?.addEventListener('click', () => {
-    const input = root?.querySelector('.tool-input');
-    if (!input) return;
-    input.value = input.dataset.sample ?? '';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    root?.querySelector('[data-action]')?.click();
+    if (input) input.value = input.dataset.sample ?? '';
+    void run();
   });
-  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(render, 60));
-  window.setTimeout(render, 220);
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => {
+    if (input) input.value = '';
+    invalidate();
+  });
+  rows.forEach(row => row.querySelector('[data-copy-row]')?.addEventListener('click', async () => {
+    const value = row.querySelector('[data-value]')?.textContent;
+    if (!value || value === '—') return;
+    try { await navigator.clipboard.writeText(value); if (status) status.textContent = 'Copied'; }
+    catch { if (status) status.textContent = 'Clipboard unavailable'; }
+  }));
+  void run();
 </script>
