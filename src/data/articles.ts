@@ -19,7 +19,7 @@ export const articles = [
       ],
       [
         "Worked example",
-        "Compare {\"id\":\"0012\",\"active\":true} with {\"id\":12,\"active\":\"true\"}. Both are syntactically valid JSON, but the identifier and Boolean have changed type. A JSON diff can reveal the changes; a schema check must enforce the intended types."
+        "Compare {\"id\":\"0012\",\"active\":true} with {\"id\":12,\"active\":\"true\"}. Both are syntactically valid JSON, but the identifier and Boolean have changed type. A JSON diff can reveal the changes; a schema with explicit string and Boolean constraints can detect these type changes when validated."
       ],
       [
         "Check the failing boundary",
@@ -346,7 +346,7 @@ export const articles = [
       ],
       [
         "Check spreadsheet formula interpretation",
-        "A CSV field containing a leading equals sign may be interpreted as a formula by spreadsheet software. Treat untrusted exports as data, and use the spreadsheet import controls or a documented export policy to prevent formula execution. Verify that any protective transformation does not silently alter identifiers or legitimate text."
+        "A CSV field containing a leading equals sign or, depending on the spreadsheet and import settings, other prefixes such as plus, minus or at-sign may be interpreted as a formula by spreadsheet software. Treat untrusted exports as data, and use the spreadsheet import controls or a documented export policy to prevent formula execution. Verify that any protective transformation does not silently alter identifiers or legitimate text."
       ],
       [
         "Validate record counts after conversion",
@@ -407,7 +407,7 @@ export const articles = [
       ],
       [
         "Check precision at storage boundaries",
-        "A database storing timestamps to the nearest second cannot preserve millisecond ordering. If several events occur within one second, use an additional sequence identifier when ordering matters. Test serialization and database round trips with fractional seconds and document whether the application rounds or truncates them."
+        "A database storing timestamps to the nearest second cannot preserve millisecond ordering within the same stored second. If several events occur within one second, use an additional sequence identifier when ordering matters. Test serialization and database round trips with fractional seconds and document whether the application rounds or truncates them."
       ],
       [
         "Additional acceptance check",
@@ -625,7 +625,7 @@ export const articles = [
       ],
       [
         "Check boundaries",
-        "The pattern ^[A-Z]{2}[0-9]{3}$ expresses the basic shape. Test leading spaces and trailing newlines separately because anchor behavior varies by engine and flags."
+        "The pattern ^[A-Z]{2}[0-9]{3}$ expresses the basic shape. In engines where $ can match before a final newline, use a whole-string matching API or explicitly verify that the match consumes the entire input. Test leading spaces and trailing newlines separately because anchor behavior varies by engine and flags."
       ],
       [
         "Inspect escaping",
@@ -813,7 +813,7 @@ export const articles = [
       ],
       [
         "Interpret status codes in context",
-        "Use the HTTP status reference to distinguish the broad response classes before investigating a particular failure. A 200 response can still contain an application-level error or an unexpected document. A 201 commonly accompanies resource creation, while a 204 has no response content to parse. A 400 suggests that the server considers the request invalid; a 403 indicates refusal to fulfill it, and a 405 indicates that the method is not supported for the target resource. A 429 signals rate limiting and may include Retry-After. A 502 or 504 may originate from a gateway rather than the application itself. Record the exact status and any relevant sanitized headers instead of treating every non-success response as a network outage. Do not automatically retry a request that changes state: the original operation might already have succeeded despite a lost response."
+        "Use the HTTP status reference to distinguish the broad response classes before investigating a particular failure. A 200 response can still contain an application-level error or an unexpected document. A 201 commonly accompanies resource creation, while a 204 has no response content to parse. A 400 suggests that the server considers the request invalid; a 403 indicates refusal to fulfill it, and a 405 indicates that the method is not supported for the target resource. A 429 signals rate limiting and may include Retry-After. A 502 or 504 may originate from a gateway rather than the application itself. Record the exact status and any relevant sanitized headers instead of treating every non-success response as a network outage. Do not automatically retry a request that changes state without checking its idempotency semantics or a supported idempotency key: the original operation might already have succeeded despite a lost response."
       ],
       [
         "Follow redirects without losing the original evidence",
@@ -957,7 +957,7 @@ export const articles = [
       ],
       [
         "Know what cannot round-trip",
-        "Comments, anchors, formatting and ordering may not survive conversion. Properties files also lack a universal representation for nested arrays. Agree on a mapping convention before converting a production configuration. Keep the original file and validate the output using the parser that your application actually uses."
+        "Comments, anchors, formatting and ordering may not survive conversion. YAML scalar resolution also differs between versions and schemas; test values such as yes, on and quoted numeric identifiers with the actual target parser. Properties files also lack a universal representation for nested arrays. Agree on a mapping convention before converting a production configuration. Keep the original file and validate the output using the parser that your application actually uses."
       ],
       [
         "Test ambiguous scalar values",
@@ -1319,7 +1319,7 @@ export const articles = [
       ],
       [
         "Build a transparent tax illustration",
-        "Tax calculations depend on the jurisdiction, tax year, taxable base and applicable rules. A simple percentage calculation can illustrate a flat tax but does not reproduce a progressive tax system unless the brackets and other relevant rules are modeled. Suppose a fictional system charges ten percent on the first ten thousand units of taxable income and twenty percent on the next portion. For taxable income of fifteen thousand units, the illustrative tax is one thousand plus one thousand, or two thousand units. Applying twenty percent to the entire income would give a different and incorrect result under those assumptions. The effective rate in this example is approximately 13.33 percent. Actual obligations may depend on deductions, credits, exemptions, filing status and other factors. Verify that a tax calculator supports the applicable rules and date before using it for planning. Keep fictional examples distinct from official rates and obtain qualified assistance when a filing decision requires it."
+        "Tax calculations depend on the jurisdiction, tax year, taxable base and applicable rules. A simple percentage calculation can illustrate a flat tax but does not reproduce a progressive tax system unless the brackets and other relevant rules are modeled. Suppose a fictional system charges ten percent on the first ten thousand units of taxable income and twenty percent on the next portion. For taxable income of fifteen thousand units, the illustrative tax is one thousand plus one thousand, or two thousand units. Applying twenty percent to the entire income would give a different and incorrect result under those assumptions. The effective rate in this example is approximately 13.33 percent, while the marginal rate on the next taxable unit is 20 percent under the stated fictional brackets. Actual obligations may depend on deductions, credits, exemptions, filing status and other factors. Verify that a tax calculator supports the applicable rules and date before using it for planning. Keep fictional examples distinct from official rates and obtain qualified assistance when a filing decision requires it."
       ],
       [
         "Compare loan estimates on consistent assumptions",
@@ -1673,7 +1673,7 @@ export const articles = [
       ],
       [
         "Worked example: fixing a broken supplier catalog import",
-        "Suppose a warehouse team imports a supplier CSV and notices three bugs: SKU 00419 turns into 419, product notes containing commas spill into the price column, and the first header id fails validation even though it reads id on screen.\n\nTo diagnose safely, an engineer builds a three-row synthetic CSV with headers id,note,price and rows 00419,\"Cable, 2m\",12.50. Running the header text through the Character Encoding Inspector reveals a hidden UTF-8 BOM before the i in id, explaining why the importer's exact header lookup missed it. Next, converting the broken supplier sample (with fictional product names) in the CSV to JSON Converter and reading it in the JSON Formatter shows that the supplier's new export dropped double quotes around notes containing commas, shifting price values one column to the right.\n\nFinally, comparing the old and new sample headers in Text Diff confirms that the supplier also switched from UTF-8 without BOM to UTF-8 with BOM and changed semicolon delimiters in one regional sheet. The fix is straightforward: strip any leading BOM in the import pipeline, enforce RFC 4180 quoting on the supplier export, and configure the importer to keep the id column as a string."
+        "Suppose a warehouse team imports a supplier CSV and notices three bugs: SKU 00419 turns into 419, product notes containing commas spill into the price column, and the first header id fails validation even though it reads id on screen.\n\nTo diagnose safely, an engineer builds a three-row synthetic CSV with headers id,note,price and rows 00419,\"Cable, 2m\",12.50. Inspecting the original file bytes for EF BB BF reveals a UTF-8 BOM before the i in id; a pasted text sample may already have lost that marker, explaining why the importer's exact header lookup missed it. Next, converting the broken supplier sample (with fictional product names) in the CSV to JSON Converter and reading it in the JSON Formatter shows that the supplier's new export dropped double quotes around notes containing commas, shifting price values one column to the right.\n\nFinally, comparing the original file bytes confirms the supplier switched from UTF-8 without BOM to UTF-8 with BOM; Text Diff can help compare decoded header text and changed semicolon delimiters in one regional sheet. The fix is straightforward: handle a UTF-8 BOM at the beginning of the decoded file according to the parser's documented behavior, enforce RFC 4180 quoting on the supplier export, and configure the importer to keep the id column as a string."
       ],
       [
         "Common mistakes and troubleshooting",
@@ -1689,7 +1689,7 @@ export const articles = [
       ],
       [
         "Frequently asked questions",
-        "Why did my first column name fail to match even though it looks identical? A UTF-8 byte order mark (BOM) at the start of the file attaches invisible bytes to the first header name unless the parser strips it.\n\nHow do I keep leading zeros in CSV files? Store the raw CSV without opening it in a spreadsheet editor, or configure your importer to treat identifier columns as text strings rather than numbers.\n\nWhat if a field contains both a comma and a double quote? Enclose the entire field in double quotes and double any internal quote characters, following RFC 4180 conventions.\n\nShould I clean CSV files in a browser tool before uploading to production? Use browser tools on small fictional samples to diagnose syntax and encoding bugs, then apply deterministic fixes in your automated import pipeline. Keeping the repair logic in version-controlled code ensures every future import behaves identically and avoids manual editing errors.\n\nHow do I verify that a repaired CSV will not break downstream systems? Run your three-row acceptance fixture—including leading zeros, quoted commas, accented characters and empty cells—through both the staging importer and the downstream report or API consumer before importing the full file."
+        "Why did my first column name fail to match even though it looks identical? A UTF-8 byte order mark (BOM) at the start of the file attaches invisible bytes to the first header name unless the parser strips it.\n\nHow do I keep leading zeros in CSV files? Store the raw CSV without opening it in a spreadsheet editor, or configure your importer to treat identifier columns as text strings rather than numbers.\n\nWhat if a field contains both a comma and a double quote? Enclose the entire field in double quotes and double any internal quote characters, following RFC 4180 conventions.\n\nShould I clean CSV files in a browser tool before uploading to production? Use browser tools on small fictional samples to diagnose syntax and encoding bugs, then apply deterministic fixes in your automated import pipeline. Keeping the repair logic in version-controlled code and testing it against representative fixtures improves reproducibility and avoids manual editing errors.\n\nHow do I verify that a repaired CSV will not break downstream systems? Run your three-row acceptance fixture—including leading zeros, quoted commas, accented characters and empty cells—through both the staging importer and the downstream report or API consumer before importing the full file."
       ],
       [
         "Check repeated records with the same identifier",
@@ -1889,7 +1889,7 @@ export const articles = [
       ],
       [
         "Test ambiguous local times",
-        "A local clock time can occur twice during a daylight-saving transition or not occur at all. Include an explicit offset or timezone identifier according to the API contract. Test both transition cases in the actual application rather than assuming a timestamp converter resolves ambiguity."
+        "A local clock time can occur twice during a daylight-saving transition or not occur at all. Include an explicit offset for an unambiguous instant, or a named timezone plus a documented ambiguity-resolution policy for local scheduling, according to the API contract. Test both transition cases in the actual application rather than assuming a timestamp converter resolves ambiguity."
       ],
       [
         "Step-by-step verification workflow with MCKI date and JSON tools",
