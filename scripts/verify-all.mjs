@@ -13,7 +13,7 @@
  */
 
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const scripts = Object.keys(pkg.scripts ?? {})
@@ -45,8 +45,11 @@ const run = (name) =>
 
 const started = Date.now();
 const failures = [];
+const results = [];
 for (const name of scripts) {
+  const testStarted = Date.now();
   const result = await run(name);
+  results.push({name, ok:result.ok, exitCode:result.code, durationMs:Date.now()-testStarted, summary:result.tail.slice(0,500)});
   // 每个脚本只回显最后一行：单个脚本的输出可能很长，全量扫描时反而看不清哪个红了
   console.log(`  ${result.ok ? 'ok  ' : 'FAIL'} ${name.padEnd(28)} ${result.tail.slice(0, 80)}`);
   if (!result.ok) {
@@ -57,6 +60,9 @@ for (const name of scripts) {
 
 const seconds = ((Date.now() - started) / 1000).toFixed(1);
 console.log(`\n共 ${scripts.length} 个断言脚本，用时 ${seconds}s`);
+
+mkdirSync('release-report', {recursive:true});
+writeFileSync('release-report/regression.json', JSON.stringify({timestamp:new Date().toISOString(), total:results.length, passed:results.filter(r=>r.ok).length, failed:failures.length, results}, null, 2));
 
 if (failures.length > 0) {
   console.log('\n失败的脚本：');
