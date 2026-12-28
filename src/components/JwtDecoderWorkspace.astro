@@ -40,28 +40,23 @@ const sample = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0b29sc3RhY2siLCJ
   </div>
 </section>
 
-<script define:vars={{ zh }}>
+<script>
+  import { inspectJwt, numericDateStatus } from "../lib/jwt-inspection";
+  const zh = document.querySelector("[data-jwt]")?.getAttribute("data-locale") === "zh";
   const root = document.querySelector('[data-jwt]');
-  const input = root?.querySelector('.jw-input');
+  const input = root?.querySelector<HTMLTextAreaElement>('.jw-input');
   const header = root?.querySelector('[data-header]');
   const payload = root?.querySelector('[data-payload]');
   const signature = root?.querySelector('[data-signature]');
   const claims = root?.querySelector('[data-claims]');
-  const error = root?.querySelector('[data-error]');
+  const error = root?.querySelector<HTMLElement>('[data-error]');
 
-  const decode = (segment) => {
-    const padded = segment.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(segment.length / 4) * 4, '=');
-    const binary = atob(padded);
-    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  };
-
-  const when = (seconds) => new Date(seconds * 1000).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
+  const when = (seconds: number) => new Date(seconds * 1000).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
 
   const render = () => {
     const raw = (input?.value ?? '').trim();
     const parts = raw.split('.');
-    const fail = (message) => {
+    const fail = (message: string) => {
       if (error) { error.hidden = message === ''; error.textContent = message; }
       if (header) header.textContent = '';
       if (payload) payload.textContent = '';
@@ -70,16 +65,14 @@ const sample = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0b29sc3RhY2siLCJ
     };
 
     if (raw === '') return fail('');
-    if (parts.length !== 3 || !parts[0] || !parts[1] || parts.some(part => !/^[A-Za-z0-9_-]*$/.test(part) || part.length % 4 === 1)) return fail(zh ? 'JWT 格式无效' : 'Expected three Base64URL segments (header.payload.signature).');
-
     let head;
     let body;
     try {
-      head = JSON.parse(decode(parts[0]));
-      body = JSON.parse(decode(parts[1]));
-      if (!head || typeof head !== 'object' || Array.isArray(head) || !body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Expected JSON objects');
+      const decoded = inspectJwt(raw);
+      head = decoded.header;
+      body = decoded.payload;
     } catch {
-      return fail(zh ? 'Base64URL 解码或 JSON 解析失败，请检查 token 是否完整' : 'Base64URL or JSON decoding failed — check that the token is complete');
+      return fail(zh ? 'JWT 格式无效' : 'Invalid JWT structure, Base64URL or JSON.');
     }
     fail('');
 
@@ -88,31 +81,32 @@ const sample = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0b29sc3RhY2siLCJ
     if (signature) signature.textContent = parts[2] ?? (zh ? '（无签名）' : '(none)');
 
     const now = Date.now() / 1000;
-    const addClaim = (label, tone) => {
+    const addClaim = (label: string, tone?: string) => {
       const row = document.createElement('span');
       row.className = 'jw-claim';
       if (tone) row.dataset.tone = tone;
       row.textContent = label;
       claims?.appendChild(row);
     };
-    for (const key of ['exp', 'iat', 'nbf']) {
+    for (const key of ['exp', 'iat', 'nbf'] as const) {
       if (!Object.prototype.hasOwnProperty.call(body, key)) continue;
       const seconds = body[key];
-      if (typeof seconds !== 'number' || !Number.isFinite(seconds) || !Number.isFinite(new Date(seconds * 1000).getTime())) {
+      const state = numericDateStatus(seconds, now, key);
+      if (state === 'invalid') {
         addClaim(key + ': ' + (zh ? '无效时间' : 'Invalid NumericDate'), 'bad');
         continue;
       }
       if (key === 'exp') {
-        const expired = seconds <= now;
-        addClaim((expired ? (zh ? '已过期' : 'Expired') : (zh ? '尚未过期' : 'Not expired')) + ' · exp ' + when(seconds), expired ? 'bad' : undefined);
-      } else if (key === 'nbf' && seconds > now) {
+        const expired = state === 'expired';
+        addClaim((expired ? (zh ? '已过期' : 'Expired') : (zh ? '尚未过期' : 'Not expired')) + ' · exp ' + when(seconds as number), expired ? 'bad' : undefined);
+      } else if (state === 'not-active') {
         addClaim((zh ? '尚未生效' : 'Not yet active') + ' · nbf ' + when(seconds), 'bad');
       } else addClaim(key + ' ' + when(seconds));
     }
     if (typeof head.alg === 'string') addClaim('alg ' + head.alg);
   };
 
-  root?.querySelectorAll('[data-copy]').forEach((button) => {
+  root?.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
     button.addEventListener('click', () => {
       const target = root?.querySelector(`[data-${button.dataset.copy}]`);
       const value = target?.textContent ?? '';
