@@ -1,4 +1,4 @@
-import type { Locale } from '../data/tools';
+import { tools, type Locale } from '../data/tools';
 
 export const supportedLocales: Locale[] = ['en'];
 
@@ -44,7 +44,7 @@ export const copy = {
     backHome: 'Back to tools',
     source: 'Input', result: 'Result', secondInput: 'Compare with', query: 'JSONPath query', mode: 'Mode',
     generate: 'Generate', currentTime: 'Use current time', errorPrefix: 'Could not process input: ',
-    popular: 'Popular tools', byViews: 'sorted by visits', allToolsTitle: 'All 111 tools', homeLead: 'Format, convert, compare and generate — Explore 100+ tools for everyday work. Many process your inputs directly in your browser; some features require a network connection.',
+    popular: 'Popular tools', byViews: 'sorted by visits', allToolsTitle: `All ${tools.length} tools`, homeLead: 'Format, convert, compare and generate — Explore 100+ tools for everyday work. Many process your inputs directly in your browser; some features require a network connection.',
     langLabel: 'Language',
     /* Footer credit prefix. Keep the English phrase in both locales. */
     poweredBy: 'Powered by'
@@ -59,7 +59,7 @@ export const copy = {
     backHome: '返回工具首页',
     source: '输入内容', result: '处理结果', secondInput: '对比内容', query: 'JSONPath 查询', mode: '模式',
     generate: '生成', currentTime: '使用当前时间', errorPrefix: '无法处理输入：',
-    popular: '热门工具', byViews: '按访问量排序', allToolsTitle: '全部 111 个工具', homeLead: '格式化、互转、比对、编码与生成 —— 100+ 实用工具，许多在浏览器中运行，部分功能需要网络连接。',
+    popular: '热门工具', byViews: '按访问量排序', allToolsTitle: `全部 ${tools.length} 个工具`, homeLead: '格式化、互转、比对、编码与生成 —— 100+ 实用工具，许多在浏览器中运行，部分功能需要网络连接。',
     langLabel: '语言',
     poweredBy: 'Powered by'
   }
