@@ -53,22 +53,23 @@ if (root) {
     if (value === '') return show(zh ? '请粘贴密文。' : 'Paste the ciphertext first.', true);
     try {
       const combined = Uint8Array.from(atob(value.replace(/\s/g, '')), (character) => character.charCodeAt(0));
+      if (combined.length < 44) throw new Error('Invalid ciphertext length');
       const salt = combined.slice(0, 16);
       const iv = combined.slice(16, 28);
       const cipher = combined.slice(28);
       const key = await deriveKey(secret, salt);
       const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
-      show(new TextDecoder().decode(plain));
+      show(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(plain));
     } catch {
       show(zh ? '解密失败：口令不正确，或密文已损坏。' : 'Decryption failed: wrong passphrase or damaged ciphertext.', true);
     }
   };
 
-  root.querySelector('[data-encrypt]')?.addEventListener('click', () => { void encrypt(); });
+  root.querySelector('[data-encrypt]')?.addEventListener('click', () => { void encrypt().catch(() => show('Encryption failed. Check browser crypto support and input size.', true)); });
   root.querySelector('[data-decrypt]')?.addEventListener('click', () => { void decrypt(); });
   root.querySelector('[data-copy]')?.addEventListener('click', () => {
     const value = output?.textContent ?? '';
-    if (value === '') return;
+    if (value === '' || output?.dataset.tone === 'error') return;
     void navigator.clipboard.writeText(value).then(() => {
       if (!toast) return;
       toast.textContent = zh ? '已复制' : 'Copied';
