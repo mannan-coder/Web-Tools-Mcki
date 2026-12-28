@@ -1,3 +1,4 @@
+import { formatJsonLosslessly } from '../lib/json-format-lossless';
 import { escapeJsonText, unescapeJsonText, encodeUrlComponent, decodeUrlComponent } from '../lib/text-escaping';
 import { utf8ToBase64, base64ToUtf8 } from '../lib/base64-text';
 import { csvToJson } from '../lib/csv';
@@ -291,13 +292,13 @@ if (workspace) {
     try {
       const value = input?.value ?? '';
       if (slug === 'json-formatter') {
-        const parsed = JSON.parse(value);
-        if (action === 2) setOutput(text('Valid JSON', 'JSON 格式正确'));
-        else {
-          // 缩进由页面上的下拉框决定（2 空格 / 4 空格 / Tab）；没有那个控件时仍是 2 空格。
+        if (action === 2) {
+          JSON.parse(value);
+          setOutput(text('Valid JSON', 'JSON 格式正确'));
+        } else {
           const choice = workspace.querySelector<HTMLSelectElement>('.json-indent')?.value ?? '2';
-          const indent = choice === 'tab' ? '\t' : Number(choice);
-          setOutput(JSON.stringify(parsed, null, action === 0 ? indent : 0));
+          const indent = choice === 'tab' ? '\t' : choice === '4' ? '    ' : '  ';
+          setOutput(formatJsonLosslessly(value, action === 0 ? indent : ''));
         }
       } else if (slug === 'json-to-xml') {
         const { XMLBuilder, XMLParser, XMLValidator } = await loadXml();
