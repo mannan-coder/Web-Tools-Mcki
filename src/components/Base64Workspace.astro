@@ -133,7 +133,7 @@ const sample = 'MCKI — Free developer tools';
     try { buttons[mode]?.click(); } finally { running = false; }
     window.setTimeout(() => {
       refreshStats();
-      const failed = (output?.value ?? '').startsWith(zh ? '无法处理输入：' : 'Could not process input: ');
+      const failed = output?.dataset.conversionError === 'true';
       setStatus(failed ? 'error' : 'ok', failed
         ? (zh ? '无法转换，请检查输入' : 'Could not convert — check the input')
         : (zh ? '已转换' : 'Done'));
