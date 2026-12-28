@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import { inspectJwt, numericDateStatus } from '../src/lib/jwt-inspection.ts';
+const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
+const token = (header: unknown, payload: unknown) => encode(header) + '.' + encode(payload) + '.';
+const sample = inspectJwt(token({alg:'none'}, {sub:'😀',exp:100}));
+assert.equal(sample.payload.sub, '😀');
+assert.equal(sample.verified, false);
+assert.equal(sample.signature, '');
+for (const bad of ['a.b','a.b.c.d','a.b.c','e30=.e30.','_w.e30.','e30.e30.*',token(null,{}),token({},[]),token({},null)]) assert.throws(() => inspectJwt(bad));
+const markup = '<b>untrusted</b>';
+assert.equal(inspectJwt(token({alg:markup},{})).header.alg, markup);
+assert.equal(numericDateStatus(100,100,'exp'),'expired');
+assert.equal(numericDateStatus(101,100,'exp'),'informational');
+assert.equal(numericDateStatus(101,100,'nbf'),'not-active');
+assert.equal(numericDateStatus(100,100,'nbf'),'informational');
+for (const bad of [null,'100',Infinity,NaN,1e30]) assert.equal(numericDateStatus(bad,100,'exp'),'invalid');
+console.log('JWT inspection checks passed');
