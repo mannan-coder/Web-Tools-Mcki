@@ -1,3 +1,4 @@
+import { utf8ToBase64, base64ToUtf8 } from '../lib/base64-text';
 import { csvToJson } from '../lib/csv';
 import { unicodeEncode, unicodeDecode } from '../lib/unicode-escape';
 import { CodeEditor } from '../lib/code-editor';
@@ -137,16 +138,6 @@ if (workspace) {
     textareaFor(role)?.addEventListener('focus', () => { void editorFor(role)?.render(); });
   });
 
-  const utf8ToBase64 = (value: string) => {
-    const bytes = new TextEncoder().encode(value);
-    let binary = '';
-    bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
-    return btoa(binary);
-  };
-  const base64ToUtf8 = (value: string) => {
-    const binary = atob(value.replace(/\s/g, ''));
-    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Uint8Array.from(binary, (character) => character.charCodeAt(0)));
-  };
   const encodeHtml = (value: string) => {
     const node = document.createElement('span');
     node.textContent = value;
