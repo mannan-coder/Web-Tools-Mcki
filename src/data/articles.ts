@@ -23,7 +23,7 @@ export const articles = [
       ],
       [
         "Check the failing boundary",
-        "If a response contains an array where your client expects an object, formatting will not fix the mismatch. Inspect the HTTP status and content type first: an HTML error page can be mistaken for malformed JSON. Preserve a small fictional fixture and compare it with the documented contract."
+        "Before changing a parser, classify the failure: unexpected HTTP response, invalid JSON syntax or valid JSON with the wrong contract. Use the detailed diagnostic workflow below to isolate the failing layer."
       ],
       [
         "Diagnose a failed response systematically",
@@ -702,7 +702,7 @@ export const articles = [
       ],
       [
         "Verify the delivered asset",
-        "Inspect file dimensions, size and transparency. Test the actual page on a narrow screen and retain the original separately. A 200 KB image is not necessarily faster than a smaller image if its decoding cost or delivery path differs."
+        "Record the intrinsic dimensions, encoded size and transparency of each candidate. The deployed-page checks below explain how to confirm which resource the browser actually requests."
       ],
       [
         "Compare a realistic image budget",
@@ -877,7 +877,7 @@ export const articles = [
       ],
       [
         "Check a mixed-document export",
-        "For a three-page report followed by a two-page attachment, expect five pages. Verify the transition between pages three and four, inspect the smallest labels at normal zoom and test text selection where the source contained searchable text. A scanned page may remain an image without searchable text. If a recipient requires accessible tagged PDF or valid digital signatures, verify those properties separately; successful opening and a correct page count do not establish either."
+        "For a three-page report followed by a two-page attachment, expect five pages. Inspect the join between pages three and four and verify any required tagged-PDF accessibility or digital signatures separately."
       ],
       [
         "Check a mixed-page document with an explicit inventory",
@@ -1739,11 +1739,11 @@ export const articles = [
       ],
       [
         "Check the recipient's requirements",
-        "A portal may specify a maximum file size, accepted page dimensions or a requirement for separate signed documents. Confirm these constraints before merging. Open the downloaded package and check every required attachment against the submission checklist."
+        "Record the portal's maximum file size, accepted page dimensions and signed-original requirements in your submission checklist. If the combined file exceeds the limit, ask whether separate uploads are accepted before reducing scan quality."
       ],
       [
         "Step-by-step workflow using MCKI PDF tools",
-        "First, convert any loose document photographs or scanned certificates into clean PDF pages using MCKI's PDF from Images tool. Check orientation and margins immediately so upside-down or sideways scans do not get buried inside a larger bundle.\n\nSecond, combine your cover sheet, application form and supporting pages in the exact sequence requested by the portal using PDF Merge. Keep a clear inventory of how many pages each source file contributed so you can verify the combined total immediately after export.\n\nThird, if a source PDF contains extra instruction sheets, blank trailing pages or pages in the wrong rotation, clean it up with PDF Organize. Remove unnecessary filler pages and rotate sideways tables before final export.\n\nFourth, audit the finished file before uploading. Open it in PDF Inspector to confirm total page count, page dimensions, rotation angles and document metadata. Then run PDF Extract Text on key pages to verify which sections contain real selectable text versus flat raster images, and check that no hidden text remains where you expected content to be removed."
+        "First, convert any loose document photographs or scanned certificates into clean PDF pages using MCKI's PDF from Images tool. Check orientation and margins immediately so upside-down or sideways scans do not get buried inside a larger bundle.\n\nSecond, combine your cover sheet, application form and supporting pages in the exact sequence requested by the portal using PDF Merge. Keep a clear inventory of how many pages each source file contributed so you can verify the combined total immediately after export.\n\nThird, if a source PDF contains extra instruction sheets, blank trailing pages or pages in the wrong rotation, clean it up with PDF Organize. Remove unnecessary filler pages and rotate sideways tables before final export.\n\nFourth, audit the finished file before uploading. Open it in PDF Inspector to confirm total page count, page dimensions, rotation angles and document metadata. Then run PDF Extract Text on key pages to verify which sections contain real selectable text versus flat raster images. Use a separate dedicated redaction verification workflow for any confidential content that was removed."
       ],
       [
         "Worked example: assembling a six-page grant submission",
@@ -2034,7 +2034,7 @@ export const articles = [
       ],
       [
         "Test missing versus null",
-        "A missing property and a property explicitly set to null are distinct JSON states. Add fixtures for both, along with an empty string and a wrong data type. Check the contract validator and the receiving application because business rules can be stricter than syntax."
+        "For a PATCH request, test omission and explicit null separately: the contract may define omission as leaving a value unchanged and null as clearing it. Assert the stored result, not just the validation response."
       ],
       [
         "Test the distinction between undefined data and the wrong type",
