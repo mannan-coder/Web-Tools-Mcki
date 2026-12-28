@@ -1,23 +1,4 @@
-/**
- * 分类内的展示顺序。
- *
- * 规则（用户定的两条）：
- *
- * 1. 首字符是中文的排在前面 —— 中文读者扫列表时先看到的应该是母语标题；
- * 2. 首字符相同的聚在一起 —— 用「整条标题的拼音」当排序键就能自动满足：首字相同
- *    意味着拼音前缀相同，自然相邻。
- *
- * 首字符非中文的排在后面，按小写原文比（大小写不敏感），所以 AES 与 bcrypt 不会
- * 因为大小写被拆到两段去。
- *
- * 顺序只在模块加载时算一次：107 个条目各调一次拼音，比在每个分类里逐条比较时调用
- * 少了一个数量级。中英文站点共用这一份顺序（数据源只有一个数组），所以两边的排列
- * 完全一致，不会出现「中文站按拼音、英文站按字母」这种不一致。
- *
- * ⚠️ 这里不改 `tools` 数组本身：那个数组的顺序是「按分类连续成块」的，被多处代码
- * 依赖（比如 `dedicatedWorkspaces` 的维护习惯、以及人肉阅读源码）。排序只发生在
- * 渲染层。
- */
+/** Public catalogue ordering uses English titles; registry order is unchanged. */
 
 import { pinyin } from 'pinyin-pro';
 // 带 .ts 扩展名：这个模块会被 Node 直接加载（verify-tool-order.mts），
@@ -48,9 +29,7 @@ export interface ToolSortKey {
 }
 
 export const sortKeyOf = (tool: Tool): ToolSortKey => {
-  const title = tool.title.zh;
-  if (startsWithChinese(title)) return { group: 0, key: pinyinKey(title) };
-  return { group: 1, key: title.toLowerCase() };
+  return { group: 1, key: tool.title.en.trim().toLowerCase() };
 };
 
 /**
