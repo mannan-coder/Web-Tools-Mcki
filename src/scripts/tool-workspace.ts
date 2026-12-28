@@ -1,3 +1,4 @@
+import { encodeBinary, decodeBinary, encodeHex, decodeHex } from '../lib/byte-text';
 import { formatJsonLosslessly } from '../lib/json-format-lossless';
 import { escapeJsonText, unescapeJsonText, encodeUrlComponent, decodeUrlComponent } from '../lib/text-escaping';
 import { utf8ToBase64, base64ToUtf8 } from '../lib/base64-text';
@@ -382,14 +383,7 @@ if (workspace) {
         if (action === 0) setOutput(flattenProperties(yaml.load(value)).join('\n'));
         else setOutput(yaml.dump(parseProperties(value, yaml), { noRefs: true, lineWidth: -1 }));
       } else if (slug === 'text-to-binary') {
-        if (action === 0) setOutput(Array.from(new TextEncoder().encode(value), (byte) => byte.toString(2).padStart(8, '0')).join(' '));
-        else {
-          const bytes = value.trim().split(/[\s,]+/).filter(Boolean).map((item) => {
-            if (!/^[01]{8}$/.test(item)) throw new Error(text('Enter space-separated 8-bit binary bytes.', '请输入以空格分隔的 8 位二进制字节。'));
-            return parseInt(item, 2);
-          });
-          setOutput(new TextDecoder().decode(new Uint8Array(bytes)));
-        }
+        setOutput(action === 0 ? encodeBinary(value) : decodeBinary(value));
       } else if (slug === 'basic-auth') {
         if (!value.includes(':')) throw new Error(text('Use the format username:password.', '请使用 用户名:密码 格式。'));
         setOutput(`Authorization: Basic ${utf8ToBase64(value)}`);
@@ -504,12 +498,9 @@ if (workspace) {
           setOutput(Array.from(trimmed.toUpperCase()).map((character) => morse[character] ?? (character === ' ' ? '/' : '')).filter(Boolean).join(' '));
         }
       } else if (slug === 'text-to-hex') {
-        setOutput(Array.from(new TextEncoder().encode(value), (byte) => byte.toString(16).padStart(2, '0')).join(' '));
+        setOutput(encodeHex(value));
       } else if (slug === 'hex-to-text') {
-        const digits = value.replace(/0x/gi, '').replace(/[^0-9a-f]/gi, '');
-        if (digits.length === 0) throw new Error(text('Enter hexadecimal bytes such as 43 6f 64 65.', '请输入形如 43 6f 64 65 的十六进制字节。'));
-        if (digits.length % 2 !== 0) throw new Error(text('Hexadecimal input needs an even number of digits.', '十六进制输入的位数需要是偶数。'));
-        setOutput(new TextDecoder().decode(Uint8Array.from(digits.match(/../g) ?? [], (pair) => parseInt(pair, 16))));
+        setOutput(decodeHex(value));
       } else if (slug === 'xor-cipher') {
         const newline = value.indexOf('\n');
         if (newline < 1) throw new Error(text('Put the key on the first line and the text below it.', '请在第一行输入密钥，并在一行输入内容。'));
