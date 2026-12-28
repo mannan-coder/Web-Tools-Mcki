@@ -1,3 +1,4 @@
+import { escapeJsonText, unescapeJsonText, encodeUrlComponent, decodeUrlComponent } from '../lib/text-escaping';
 import { utf8ToBase64, base64ToUtf8 } from '../lib/base64-text';
 import { csvToJson } from '../lib/csv';
 import { unicodeEncode, unicodeDecode } from '../lib/unicode-escape';
@@ -314,7 +315,7 @@ if (workspace) {
         const { JSONPath } = await loadJsonPath();
         setOutput(JSONPath({ path: query?.value || '$', json: JSON.parse(value), wrap: true }));
       } else if (slug === 'base64') setOutput(action === 0 ? utf8ToBase64(value) : base64ToUtf8(value));
-      else if (slug === 'url-encoder') setOutput(action === 0 ? encodeURIComponent(value) : decodeURIComponent(value));
+      else if (slug === 'url-encoder') setOutput(action === 0 ? encodeUrlComponent(value) : decodeUrlComponent(value));
       else if (slug === 'html-entities') setOutput(action === 0 ? encodeHtml(value) : decodeHtml(value));
       else if (slug === 'unicode') setOutput(action === 0 ? unicodeEncode(value) : unicodeDecode(value));
       else if (slug === 'case-converter') {
@@ -350,8 +351,7 @@ if (workspace) {
           : [`${selected}: ${await digest(selected as 'SHA-256' | 'SHA-512', value)}`];
         setOutput(lines.join('\n'));
       } else if (slug === 'json-escape') {
-        if (action === 0) setOutput(JSON.stringify(value).slice(1, -1));
-        else setOutput(JSON.parse(value.trim().startsWith('"') ? value : `"${value}"`));
+        setOutput(action === 0 ? escapeJsonText(value) : unescapeJsonText(value));
       } else if (slug === 'url-parser') {
         const parsed = new URL(value);
         setOutput({ protocol: parsed.protocol, host: parsed.host, hostname: parsed.hostname, port: parsed.port, pathname: parsed.pathname, search: parsed.search, hash: parsed.hash, queryParameters: Object.fromEntries(parsed.searchParams) });
