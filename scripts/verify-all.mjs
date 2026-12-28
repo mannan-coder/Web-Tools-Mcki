@@ -9,7 +9,7 @@
  *   npm run verify:all
  *
  * 约定：本脚本自己不在 `verify:` 前缀里（否则会递归调用自己）。
- * 判定成功沿用各脚本的输出（`all checks passed` / `All checks passed.`，大小写不敏感）。
+ * Success is determined by the process exit code, not human-readable output.
  */
 
 import { spawn } from 'node:child_process';
@@ -36,10 +36,10 @@ const run = (name) =>
     child.stdout.on('data', collect);
     child.stderr.on('data', collect);
     child.on('error', (error) => resolve({ok:false, tail:error.message, code:null, output:error.message}));
-    child.on('close', (code) => {
+    child.on('close', (code, signal) => {
       const lines = output.trimEnd().split('\n');
       const tail = lines[lines.length - 1] ?? '';
-      resolve({ ok: code === 0 && /checks passed/i.test(output), tail, code, output });
+      resolve({ ok: code === 0 && !signal, tail, code, output });
     });
   });
 
