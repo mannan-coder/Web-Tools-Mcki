@@ -47,7 +47,7 @@ if (workspace) {
     toast.dataset.state = isError ? 'error' : 'visible';
     window.setTimeout(() => { toast.dataset.state = ''; }, 2400);
   };
-  const setOutput = (value: unknown) => { output.value = typeof value === 'string' ? value : JSON.stringify(value, null, 2); };
+  const setOutput = (value: unknown) => { output.value = typeof value === 'string' ? value : JSON.stringify(value, null, 2); output.dataset.conversionError = 'false'; };
   const setPreview = (source: string, caption: string) => {
     if (!preview || !previewImage || !previewCaption) return;
     previewImage.src = source;
@@ -641,6 +641,7 @@ if (workspace) {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       setOutput(`${text('Could not process input: ', '无法处理输入：')}${message}`);
+      output.dataset.conversionError = 'true';
       notify(text('Check the input and try again.', '请检查输入后重试。'), true);
     } finally {
       refreshEditors();
@@ -684,6 +685,7 @@ if (workspace) {
     if (input) input.value = '';
     if (secondary) secondary.value = '';
     output.value = '';
+    output.dataset.conversionError = 'false';
     try { localStorage.removeItem(storageKey); localStorage.removeItem(secondaryStorageKey); } catch { /* storage unavailable */ }
     refreshEditors();
     input?.focus();
