@@ -53,7 +53,7 @@ const sample = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0b29sc3RhY2siLCJ
     const padded = segment.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(segment.length / 4) * 4, '=');
     const binary = atob(padded);
     const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   };
 
   const when = (seconds) => new Date(seconds * 1000).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
@@ -70,13 +70,14 @@ const sample = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0b29sc3RhY2siLCJ
     };
 
     if (raw === '') return fail('');
-    if (parts.length < 2) return fail(zh ? '这不是一个 JWT：至少需要「头部.载荷」两段' : 'Not a JWT: needs at least header.payload');
+    if (parts.length !== 3 || !parts[0] || !parts[1] || parts.some(part => !/^[A-Za-z0-9_-]*$/.test(part) || part.length % 4 === 1)) return fail(zh ? 'JWT 格式无效' : 'Expected three Base64URL segments (header.payload.signature).');
 
     let head;
     let body;
     try {
       head = JSON.parse(decode(parts[0]));
       body = JSON.parse(decode(parts[1]));
+      if (!head || typeof head !== 'object' || Array.isArray(head) || !body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Expected JSON objects');
     } catch {
       return fail(zh ? 'Base64URL 解码或 JSON 解析失败，请检查 token 是否完整' : 'Base64URL or JSON decoding failed — check that the token is complete');
     }
@@ -86,16 +87,29 @@ const sample = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0b29sc3RhY2siLCJ
     if (payload) payload.textContent = JSON.stringify(body, null, 2);
     if (signature) signature.textContent = parts[2] ?? (zh ? '（无签名）' : '(none)');
 
-    const now = Math.floor(Date.now() / 1000);
-    const rows = [];
-    if (typeof body.exp === 'number') {
-      const expired = body.exp < now;
-      rows.push(`<span class="jw-claim" data-tone="${expired ? 'bad' : 'good'}">${expired ? (zh ? '已过期' : 'Expired') : (zh ? '有效期内' : 'Not expired')} · exp ${when(body.exp)}</span>`);
+    const now = Date.now() / 1000;
+    const addClaim = (label, tone) => {
+      const row = document.createElement('span');
+      row.className = 'jw-claim';
+      if (tone) row.dataset.tone = tone;
+      row.textContent = label;
+      claims?.appendChild(row);
+    };
+    for (const key of ['exp', 'iat', 'nbf']) {
+      if (!Object.prototype.hasOwnProperty.call(body, key)) continue;
+      const seconds = body[key];
+      if (typeof seconds !== 'number' || !Number.isFinite(seconds) || !Number.isFinite(new Date(seconds * 1000).getTime())) {
+        addClaim(key + ': ' + (zh ? '无效时间' : 'Invalid NumericDate'), 'bad');
+        continue;
+      }
+      if (key === 'exp') {
+        const expired = seconds <= now;
+        addClaim((expired ? (zh ? '已过期' : 'Expired') : (zh ? '尚未过期' : 'Not expired')) + ' · exp ' + when(seconds), expired ? 'bad' : undefined);
+      } else if (key === 'nbf' && seconds > now) {
+        addClaim((zh ? '尚未生效' : 'Not yet active') + ' · nbf ' + when(seconds), 'bad');
+      } else addClaim(key + ' ' + when(seconds));
     }
-    if (typeof body.iat === 'number') rows.push(`<span class="jw-claim">iat ${when(body.iat)}</span>`);
-    if (typeof body.nbf === 'number') rows.push(`<span class="jw-claim">nbf ${when(body.nbf)}</span>`);
-    if (typeof head.alg === 'string') rows.push(`<span class="jw-claim">alg ${head.alg}</span>`);
-    if (claims) claims.innerHTML = rows.join('');
+    if (typeof head.alg === 'string') addClaim('alg ' + head.alg);
   };
 
   root?.querySelectorAll('[data-copy]').forEach((button) => {
