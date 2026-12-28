@@ -92,8 +92,8 @@ const sample = 'https://example.com/zh/json-formatter?format=pretty text&x=1';
   const refresh = () => {
     if (chars) chars.textContent = String((input?.value ?? '').length);
     if (!status) return;
-    const raw = (output?.value ?? '').trim();
-    const failed = raw === '' || raw.startsWith(zh ? '无法处理输入' : 'Could not process input');
+    const raw = output?.value ?? '';
+    const failed = output?.dataset.conversionError === 'true';
     status.dataset.status = failed ? 'error' : 'ok';
     status.textContent = failed
       ? (zh ? '无法转换，请检查输入' : 'Could not convert — check the input')
