@@ -1,3 +1,4 @@
+import { hmacSha256 } from '../lib/hmac-sha256';
 import { encodeBinary, decodeBinary, encodeHex, decodeHex } from '../lib/byte-text';
 import { formatJsonLosslessly } from '../lib/json-format-lossless';
 import { escapeJsonText, unescapeJsonText, encodeUrlComponent, decodeUrlComponent } from '../lib/text-escaping';
@@ -429,10 +430,8 @@ if (workspace) {
         setOutput(`${match[1]}@${match[2].toLowerCase()}`);
       } else if (slug === 'hmac-generator') {
         const separator = value.indexOf('\n');
-        if (separator < 1 || separator === value.length - 1) throw new Error(text('Put the secret on the first line and the message below it.', '请在第一行输入密钥，并在下一行输入消息。'));
-        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(value.slice(0, separator)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-        const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(value.slice(separator + 1)));
-        setOutput(Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, '0')).join(''));
+        if (separator < 1) throw new Error('Enter a non-empty secret.');
+        setOutput(await hmacSha256(value.slice(0, separator), value.slice(separator + 1)));
       } else if (slug === 'ulid-generator') {
         setOutput(generateUlid());
       } else if (slug === 'code-beautifier') {
