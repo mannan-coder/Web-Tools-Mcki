@@ -122,7 +122,8 @@ const sample = 'MCKI — Free developer tools';
 
   /** 让引擎跑当前方向；引擎的入口就是按钮的 click。 */
   const run = () => {
-    if (!input?.value.trim()) {
+    if (!input?.value.length) {
+      if (output) { output.value = ''; output.dispatchEvent(new Event('input', { bubbles: true })); }
       setStatus('idle', zh ? '等待输入' : 'Waiting for input');
       refreshStats();
       return;
@@ -132,7 +133,7 @@ const sample = 'MCKI — Free developer tools';
     try { buttons[mode]?.click(); } finally { running = false; }
     window.setTimeout(() => {
       refreshStats();
-      const failed = !output?.value;
+      const failed = (output?.value ?? '').startsWith(zh ? '无法处理输入：' : 'Could not process input: ');
       setStatus(failed ? 'error' : 'ok', failed
         ? (zh ? '无法转换，请检查输入' : 'Could not convert — check the input')
         : (zh ? '已转换' : 'Done'));
