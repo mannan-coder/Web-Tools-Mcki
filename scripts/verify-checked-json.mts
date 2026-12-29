@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { checkedJson } from '../src/lib/checked-json.ts';
+assert.deepEqual(JSON.parse(checkedJson({id:'00123', enabled:false, amount:0})),{id:'00123',enabled:false,amount:0});
+for(const value of [NaN,Infinity,-Infinity,9007199254740992,undefined,1n,new Map()]) assert.throws(()=>checkedJson(value));
+const circular: Record<string,unknown>={}; circular.self=circular;
+assert.throws(()=>checkedJson(circular),/Circular/);
+const shared={id:'001'}; assert.deepEqual(JSON.parse(checkedJson([shared,shared])),[shared,shared]);
+let nested:unknown=null; for(let i=0;i<102;i++) nested=[nested];
+assert.throws(()=>checkedJson(nested),/complexity/);
+assert.throws(()=>checkedJson(Array(100001).fill(0)),/complexity/);
+console.log('Checked JSON checks passed');
