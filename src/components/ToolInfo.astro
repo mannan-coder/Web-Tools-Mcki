@@ -112,7 +112,7 @@ const faqByTool: Record<string, string[][]> = {
   "yaml-json": [
     [
       "Why did a quoted number become text?",
-      "Quoted scalars can represent strings; inspect the converted type before deploying configuration."
+      "Quoted scalars can represent strings. MCKI uses the YAML core schema for YAML-to-JSON and rejects unsafe integers and non-finite numbers. Inspect converted types before deploying configuration."
     ]
   ],
   "csv-json": [
@@ -124,7 +124,7 @@ const faqByTool: Record<string, string[][]> = {
   "toml-json": [
     [
       "Can TOML dates round-trip through JSON?",
-      "JSON has no native date type, so inspect how dates are represented."
+      "JSON has no native date type, so inspect how dates are represented. TOML-to-JSON also rejects unsafe integers and non-finite numbers rather than silently changing them."
     ]
   ],
   "properties-yaml": [
@@ -238,7 +238,7 @@ const faqByTool: Record<string, string[][]> = {
   "whitespace-cleaner": [
     [
       "Is removing indentation safe for code?",
-      "Not always. Python and YAML use indentation structurally."
+      "Not always. Python and YAML use indentation structurally. Trim mode removes surrounding whitespace on each line; standard cleanup also collapses spaces and tabs and removes blank lines."
     ]
   ],
   "text-repeater": [
@@ -256,7 +256,7 @@ const faqByTool: Record<string, string[][]> = {
   "line-numberer": [
     [
       "Can I paste numbered output directly into code?",
-      "Only if the destination expects numbers; inserted prefixes can invalidate source code."
+      "Only if the destination expects numbers; inserted prefixes can invalidate source code. The removal mode recognizes decimal prefixes followed by a period and a space or tab."
     ]
   ],
   "text-diff": [
@@ -274,7 +274,7 @@ const faqByTool: Record<string, string[][]> = {
   "markdown-table": [
     [
       "How do I include a pipe in a table cell?",
-      "Escape it according to the Markdown renderer's table syntax."
+      "MCKI encodes literal pipes in CSV cells as HTML character references so they do not become column separators. Check the result in your Markdown renderer."
     ]
   ],
   "markdown-resume": [
@@ -292,7 +292,7 @@ const faqByTool: Record<string, string[][]> = {
   "slug-generator": [
     [
       "Can two titles produce the same slug?",
-      "Yes. Check for collisions before assigning permanent URLs."
+      "Yes. The generator retains Unicode letters and numbers, and different titles may normalize to the same slug. Check for collisions before assigning permanent URLs."
     ]
   ],
   "nato-alphabet": [
@@ -322,7 +322,7 @@ const faqByTool: Record<string, string[][]> = {
   "email-normalizer": [
     [
       "Can dots always be removed from email addresses?",
-      "No. Provider-specific alias rules must not be applied universally."
+      "No. Provider-specific alias rules must not be applied universally. MCKI preserves local-part case and lowercases the domain; it does not verify mailbox ownership."
     ]
   ],
   "web-calculator": [
