@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { countText } from '../src/lib/text-count.ts';
+assert.equal(countText('').words,0);
+assert.equal(countText('Hello world').words,2);
+assert.equal(countText('سلام دنیا').words,2);
+assert.equal(countText('café').words,1);
+assert.equal(countText('😀').chars,1);
+assert.equal(countText('😀').bytes,4);
+assert.equal(countText('😀').words,0);
+assert.equal(countText('a\r\n \r\nb').paragraphs,2);
+assert.equal(countText('a\rb\nc').lines,3);
+assert.equal(countText('a b').nospace,2);
+assert.equal(countText('漢字').cjk,2);
+console.log('Text counting checks passed');
