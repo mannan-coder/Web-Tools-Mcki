@@ -35,13 +35,13 @@ void tool;
       <button class="wk-link" type="button" data-copy-header>{zh ? '复制' : 'Copy'}</button>
     </div>
     <output class="ba-header" data-header></output>
-    <p class="ba-state" data-state></p>
+    <p class="ba-state" data-state role="status"></p>
   </div>
 
   <p class="ba-warn">
     {zh
       ? 'Base64 只是编码，不是加密：任何人都能把它还原成「用户名:密码」。只在 HTTPS 下使用，别把它提交进仓库。'
-      : 'Base64 is encoding, not encryption — anyone can decode it back to "user:password". Use it over HTTPS only, and never commit it.'}
+      : 'Base64 is encoding, not encryption — anyone can decode it back to "user:password". Use it over HTTPS only, and never commit it. UTF-8 credentials require compatible server support; use test credentials here.'}
   </p>
 </section>
 
@@ -65,11 +65,19 @@ void tool;
     const name = user?.value ?? '';
     const secret = pass?.value ?? '';
     const empty = name === '' && secret === '';
+    const invalid = name.includes(':') || /[\u0000-\u001f\u007f]/.test(name + secret);
+    const copyButton = root?.querySelector('[data-copy-header]');
+    if (copyButton) copyButton.disabled = empty || invalid;
+    if (invalid) {
+      if (header) header.textContent = '';
+      if (state) state.textContent = 'Username must not contain a colon; credentials must not contain control characters.';
+      return;
+    }
     if (header) header.textContent = empty ? '' : `Authorization: Basic ${base64(`${name}:${secret}`)}`;
     if (state) {
       state.textContent = empty
         ? (zh ? '填入用户名与密码后自动生成' : 'Fill both fields to generate the header')
-        : (zh ? `${name.length} 字用户名 · 凭据共 ${name.length + secret.length + 1} 字节` : `${name.length}-char user · ${name.length + secret.length + 1} bytes of credentials`);
+        : (zh ? `${name.length} 字用户名 · 凭据共 ${new TextEncoder().encode(`${name}:${secret}`).length} 字节` : `${name.length}-char user · ${new TextEncoder().encode(`${name}:${secret}`).length} bytes of credentials`);
     }
   };
 
@@ -79,6 +87,7 @@ void tool;
     if (!pass) return;
     const revealed = pass.type === 'text';
     pass.type = revealed ? 'password' : 'text';
+    toggle.setAttribute('aria-label', revealed ? 'Show password' : 'Hide password');
     toggle.textContent = revealed ? (zh ? '显示' : 'Show') : (zh ? '隐藏' : 'Hide');
   });
   root?.querySelector('[data-copy-header]')?.addEventListener('click', () => {
@@ -86,7 +95,7 @@ void tool;
     if (value === '') return;
     void navigator.clipboard.writeText(value).then(() => {
       if (state) state.textContent = zh ? '已复制到剪贴板' : 'Copied to clipboard';
-    });
+    }).catch(() => { if (state) state.textContent = 'Clipboard unavailable.'; });
   });
   render();
 </script>
