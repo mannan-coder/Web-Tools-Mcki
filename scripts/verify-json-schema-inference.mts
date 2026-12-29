@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { inferJsonSchema } from '../src/lib/json-schema-inference.ts';
+const schema=(v:unknown)=>JSON.parse(JSON.stringify(inferJsonSchema(v)));
+assert.deepEqual(schema([1,'x',true,1]).items,{anyOf:[{type:'integer'},{type:'string'},{type:'boolean'}]});
+assert.deepEqual(schema([]).items,{});
+assert.deepEqual(schema([1,2]).items,{type:'integer'});
+assert.deepEqual(schema([null,1.5]).items,{anyOf:[{type:'null'},{type:'number'}]});
+assert.deepEqual(schema({id:'001',active:false}).properties,{id:{type:'string'},active:{type:'boolean'}});
+assert.deepEqual(schema(JSON.parse('{"__proto__":1}')).properties,JSON.parse('{"__proto__":{"type":"integer"}}'));
+assert.throws(()=>inferJsonSchema(Infinity));
+console.log('JSON schema inference checks passed');
