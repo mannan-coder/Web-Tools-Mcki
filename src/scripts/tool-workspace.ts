@@ -1,3 +1,4 @@
+import { rot13 } from '../lib/rot13';
 import { convertMorse } from '../lib/morse-text';
 import { xorEncode, xorDecode } from '../lib/xor-text';
 import { hmacSha256 } from '../lib/hmac-sha256';
@@ -144,11 +145,7 @@ if (workspace) {
     textareaFor(role)?.addEventListener('focus', () => { void editorFor(role)?.render(); });
   });
 
-  const encodeHtml = (value: string) => {
-    const node = document.createElement('span');
-    node.textContent = value;
-    return node.innerHTML;
-  };
+  const encodeHtml = (value: string) => value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[character]);
   const decodeHtml = (value: string) => {
     const node = document.createElement('textarea');
     node.innerHTML = value;
@@ -484,11 +481,7 @@ if (workspace) {
       } else if (slug === 'text-diff') {
         setOutput(lcsDiff(value, secondary?.value ?? ''));
       } else if (slug === 'rot13') {
-        const shift = 13;
-        setOutput(value.replace(/[a-z]/gi, (character) => {
-          const base = character <= 'Z' ? 65 : 97;
-          return String.fromCharCode(((character.charCodeAt(0) - base + shift) % 26) + base);
-        }));
+        setOutput(rot13(value));
       } else if (slug === 'morse-code') {
         setOutput(convertMorse(value));
       } else if (slug === 'text-to-hex') {
