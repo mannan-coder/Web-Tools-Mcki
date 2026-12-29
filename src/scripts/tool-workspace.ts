@@ -1,3 +1,4 @@
+import { markdownTable, normalizeEmail } from '../lib/text-formats';
 import { repeatText, makeSlug } from '../lib/text-generation';
 import { numberLines, wordFrequency } from '../lib/text-analysis';
 import { splitCaseWords, cleanWhitespace } from '../lib/text-cleanup';
@@ -425,10 +426,7 @@ if (workspace) {
       } else if (slug === 'nato-alphabet') {
         setOutput(Array.from(value.toUpperCase()).map((character) => natoAlphabet[character] ?? character).join(' '));
       } else if (slug === 'email-normalizer') {
-        const normalized = value.trim();
-        const match = normalized.match(/^([^\s@]+)@([^\s@]+)$/);
-        if (!match) throw new Error(text('Enter a basic valid email address.', '请输入基础格式有效的邮箱地址。'));
-        setOutput(`${match[1]}@${match[2].toLowerCase()}`);
+        setOutput(normalizeEmail(value));
       } else if (slug === 'hmac-generator') {
         const separator = value.indexOf('\n');
         if (separator < 1) throw new Error('Enter a non-empty secret.');
@@ -524,12 +522,7 @@ if (workspace) {
       } else if (slug === 'line-numberer') {
         setOutput(numberLines(value, action !== 0));
       } else if (slug === 'markdown-table') {
-        const rows = value.trim().split(/\r?\n/).filter((line) => line.trim() !== '').map((line) => line.split(',').map((cell) => cell.trim()));
-        if (rows.length === 0) throw new Error(text('Enter rows separated by commas.', '请输入以逗号分隔的行。'));
-        const columns = Math.max(...rows.map((row) => row.length));
-        const widths = Array.from({ length: columns }, (_, index) => Math.max(3, ...rows.map((row) => (row[index] ?? '').length)));
-        const formatRow = (row: string[]) => `| ${Array.from({ length: columns }, (_, index) => (row[index] ?? '').padEnd(widths[index])).join(' | ')} |`;
-        setOutput([formatRow(rows[0]), `| ${widths.map((width) => '-'.repeat(width)).join(' | ')} |`, ...rows.slice(1).map(formatRow)].join('\n'));
+        setOutput(markdownTable(value));
       } else if (slug === 'word-frequency') {
         const {total, unique, ranked} = wordFrequency(value);
         setOutput([
