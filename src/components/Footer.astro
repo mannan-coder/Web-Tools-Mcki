@@ -1,4 +1,5 @@
 ---
+import { site } from '../data/site';
 import type { Locale } from '../data/tools';
 import { brands, copy, homePath } from '../lib/i18n';
 const { locale } = Astro.props as { locale: Locale };
@@ -22,10 +23,12 @@ const home = homePath(locale);
       <a href={`/${locale}/sitemap`}>{t.sitemap}</a>
       <a href={`/${locale}/contact`}>{t.contact}</a>
     </nav>
+    <p id="source" class="footer-source"><a href={site.repository}>Source code</a> · <a href={`${site.repository}/blob/HEAD/LICENSE`}>AGPL-3.0</a> · Based on Toolstack by <a href="https://github.com/onblog">Martin (onblog)</a>.</p>
   </div>
 </footer>
 
 <style>
+  .footer-source { flex-basis:100%; margin:0; font-size:12px; text-align:center; }
   .site-footer .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem 2rem; padding-block: 1.25rem; }
   .footer-identity { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
   .footer-identity .copyright { margin: 0; white-space: nowrap; }
