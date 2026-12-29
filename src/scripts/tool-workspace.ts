@@ -1,3 +1,4 @@
+import { sortTextLines } from '../lib/text-sort';
 import { rot13 } from '../lib/rot13';
 import { convertMorse } from '../lib/morse-text';
 import { xorEncode, xorDecode } from '../lib/xor-text';
@@ -518,11 +519,7 @@ if (workspace) {
       } else if (slug === 'text-sorter') {
         const mode = workspace.querySelector<HTMLSelectElement>('.sort-mode')?.value || 'alpha';
         const dedupe = workspace.querySelector<HTMLInputElement>('.sort-dedupe')?.checked ?? true;
-        let lines = value.split(/\r?\n/);
-        if (dedupe) lines = Array.from(new Set(lines));
-        const collator = new Intl.Collator(undefined, { numeric: mode === 'numeric', sensitivity: 'base' });
-        lines.sort((left, right) => mode === 'length' ? left.length - right.length || collator.compare(left, right) : mode === 'reverse' ? collator.compare(right, left) : collator.compare(left, right));
-        setOutput(lines.join('\n'));
+        setOutput(sortTextLines(value, mode, dedupe));
       } else if (slug === 'line-numberer') {
         const lines = value.split(/\r?\n/);
         setOutput(action === 0
