@@ -1,3 +1,4 @@
+import { flattenProperties, parseProperties } from '../lib/properties-conversion';
 import { inferJsonSchema } from '../lib/json-schema-inference';
 import { checkedJson } from '../lib/checked-json';
 import { lcsDiff } from '../lib/line-diff';
@@ -32,7 +33,6 @@ const loadYaml = () => (yamlModule ??= import('js-yaml'));
 const loadJsonPath = () => (jsonPathModule ??= import('jsonpath-plus'));
 
 /** `js-yaml` 的默认导出（load/dump），Properties 解析也要用它转标量。 */
-type YamlApi = Awaited<ReturnType<typeof loadYaml>>['default'];
 
 const workspace = document.querySelector<HTMLElement>('[data-tool-workspace]');
 
@@ -204,34 +204,6 @@ if (workspace) {
   const weekdays = locale === 'zh'
     ? ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
     : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const escapeProperty = (value: string) => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([:=])/g, '\\$1');
-  const flattenProperties = (value: unknown, prefix = '', lines: string[] = []) => {
-    if (Array.isArray(value)) {
-      value.forEach((item, index) => flattenProperties(item, `${prefix}[${index}]`, lines));
-    } else if (value && typeof value === 'object') {
-      Object.entries(value).forEach(([key, item]) => flattenProperties(item, prefix ? `${prefix}.${key}` : key, lines));
-    } else {
-      lines.push(`${escapeProperty(prefix)}=${escapeProperty(value === null ? '' : String(value))}`);
-    }
-    return lines;
-  };
-  const unescapeProperty = (value: string) => value.replace(/\\n/g, '\n').replace(/\\([\\:=])/g, '$1');
-  const parseProperties = (value: string, yaml: YamlApi) => value.split(/\r?\n/).reduce<Record<string, unknown>>((result, rawLine) => {
-    const line = rawLine.trim();
-    if (!line || line.startsWith('#') || line.startsWith('!')) return result;
-    const separator = line.search(/(?<!\\)[=:]/);
-    const key = unescapeProperty(separator < 0 ? line : line.slice(0, separator)).trim();
-    const rawValue = unescapeProperty(separator < 0 ? '' : line.slice(separator + 1)).trim();
-    if (!key) throw new Error(text('Each property needs a key.', '每个 Properties 条目都需要键名。'));
-    const parts = key.split('.');
-    if (parts.some(part => !part || ['__proto__', 'constructor', 'prototype'].includes(part))) throw new Error('Unsafe or empty property path.');
-    let target = result;
-    parts.forEach((part, index) => {
-      if (index === parts.length - 1) target[part] = rawValue === '' ? '' : yaml.load(rawValue);
-      else target = target[part] && typeof target[part] === 'object' && !Array.isArray(target[part]) ? target[part] as Record<string, unknown> : target[part] = {};
-    });
-    return result;
-  }, {});
   const leftRotate = (value: number, amount: number) => (value << amount) | (value >>> (32 - amount));
   const md5 = (value: string) => {
     const message = new TextEncoder().encode(value);
@@ -362,8 +334,8 @@ if (workspace) {
         setOutput([columns.map(escapeCsv).join(','), ...rows.map((row) => columns.map((column) => escapeCsv(Object.hasOwn(row, column) ? row[column] : '')).join(','))].join('\n'));
       } else if (slug === 'yaml-properties') {
         const yaml = (await loadYaml()).default;
-        if (action === 0) setOutput(flattenProperties(yaml.load(value)).join('\n'));
-        else setOutput(yaml.dump(parseProperties(value, yaml), { noRefs: true, lineWidth: -1 }));
+        if (action === 0) setOutput(flattenProperties(JSON.parse(checkedJson(yaml.load(value, { schema: yaml.CORE_SCHEMA }) ?? null))).join('\n'));
+        else setOutput(yaml.dump(parseProperties(value), { noRefs: true, lineWidth: -1 }));
       } else if (slug === 'text-to-binary') {
         setOutput(action === 0 ? encodeBinary(value) : decodeBinary(value));
       } else if (slug === 'basic-auth') {
