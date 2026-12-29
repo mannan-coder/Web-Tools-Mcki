@@ -16,7 +16,7 @@ assert(!paths.includes('/admin/'));
 assert(renderSitemap('https://example.com',[],[]).includes('<loc>https://example.com/en/json-formatter</loc>'));
 assert.throws(()=>renderSitemap('javascript:alert(1)',[],[]));
 const publicPaths = sitemapPaths([], []);
-for (const path of ['/en/tools/', '/templates/', '/api-response-inspector/', ...Object.keys(categories).map(c=>`/en/category/${c}/`), ...workflows.map(w=>`/workflows/${w.slug}/`)]) assert(publicPaths.includes(path), 'Missing public route: '+path);
+for (const path of ['/en/tools/', '/templates/', '/source/', '/en/category/seo/', '/en/category/security/', '/api-response-inspector/', ...Object.keys(categories).map(c=>`/en/category/${c}/`), ...workflows.map(w=>`/workflows/${w.slug}/`)]) assert(publicPaths.includes(path), 'Missing public route: '+path);
 for (const tool of tools) assert(publicPaths.includes('/en/'+tool.slug), 'Missing tool: '+tool.slug);
 for (const article of articles) assert(publicPaths.includes('/learn/'+article.slug+'/'), 'Missing guide: '+article.slug);
 for (const topic of topics) assert(publicPaths.includes('/learn/topic/'+topic.slug+'/'), 'Missing topic: '+topic.slug);
