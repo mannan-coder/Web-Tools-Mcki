@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { sortTextLines } from '../src/lib/text-sort.ts';
+assert.equal(sortTextLines('b\ra\r\nb\nc'),'a\nb\nc');
+assert.equal(sortTextLines('b\na\nb','alpha',false),'a\nb\nb');
+assert.equal(sortTextLines('10\n2\n1','numeric'),'1\n2\n10');
+assert.equal(sortTextLines('a\nc\nb','reverse'),'c\nb\na');
+assert.equal(sortTextLines('aa\n😀','length'),'😀\naa');
+assert.equal(sortTextLines('Apple\napple'),'Apple\napple');
+assert.equal(sortTextLines(''),'');
+console.log('Text sorting checks passed');
