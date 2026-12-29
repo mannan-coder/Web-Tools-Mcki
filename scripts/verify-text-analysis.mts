@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { numberLines, wordFrequency } from '../src/lib/text-analysis.ts';
+assert.equal(numberLines('a\rb\r\nc'),'1. a\n2. b\n3. c');
+assert.equal(numberLines(numberLines('  a\n\n2. b'),true),'  a\n\n2. b');
+assert.equal(numberLines('2026.5\n  1. original',true),'2026.5\n  1. original');
+assert.equal(numberLines(''),'');
+assert.deepEqual(wordFrequency('Hello hello WORLD').ranked,[['hello',2],['world',1]]);
+assert.equal(wordFrequency('سلام دنیا سلام').total,3);
+assert.equal(wordFrequency('سلام دنیا سلام').unique,2);
+assert.equal(wordFrequency('café cafe\u0301').unique,1);
+assert.equal(wordFrequency('😀 !').total,0);
+console.log('Text analysis checks passed');
