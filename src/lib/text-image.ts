@@ -153,7 +153,7 @@ export const textImageFonts: FontEntry[] = [
   }
 ];
 
-export const DEFAULT_FONT_ID = 'zcool-kuaile';
+export const DEFAULT_FONT_ID = 'system-sans';
 
 export const fontGroups: Array<{ id: FontGroup; label: { en: string; zh: string } }> = [
   { id: 'system', label: { en: 'System fonts', zh: '系统字体' } },
