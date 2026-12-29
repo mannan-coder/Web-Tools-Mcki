@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { splitCaseWords, cleanWhitespace } from '../src/lib/text-cleanup.ts';
+assert.deepEqual(splitCaseWords('HTTPServerURL'),['HTTP','Server','URL']);
+assert.deepEqual(splitCaseWords('myXMLParser'),['my','XML','Parser']);
+assert.deepEqual(splitCaseWords('caféÉclair'),['café','Éclair']);
+assert.deepEqual(splitCaseWords('foo_bar-baz'),['foo','bar','baz']);
+assert.deepEqual(splitCaseWords(''),[]);
+assert.equal(cleanWhitespace('  a\tb  \r\n\r\n c '),'a b\nc');
+assert.equal(cleanWhitespace('  a\tb  \r\n\r\n c ','trim'),'a\tb\n\nc');
+assert.equal(cleanWhitespace(' \t\n '),'');
+console.log('Text cleanup checks passed');
