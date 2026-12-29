@@ -190,14 +190,6 @@ if (workspace) {
     image.src = source;
   });
   const natoAlphabet: Record<string, string> = { A: 'Alfa', B: 'Bravo', C: 'Charlie', D: 'Delta', E: 'Echo', F: 'Foxtrot', G: 'Golf', H: 'Hotel', I: 'India', J: 'Juliett', K: 'Kilo', L: 'Lima', M: 'Mike', N: 'November', O: 'Oscar', P: 'Papa', Q: 'Quebec', R: 'Romeo', S: 'Sierra', T: 'Tango', U: 'Uniform', V: 'Victor', W: 'Whiskey', X: 'X-ray', Y: 'Yankee', Z: 'Zulu', 0: 'Zero', 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine' };
-  const markdownToHtml = (value: string) => encodeHtml(value).split('\n').map((line) => {
-    if (/^###\s+/.test(line)) return `<h3>${line.replace(/^###\s+/, '')}</h3>`;
-    if (/^##\s+/.test(line)) return `<h2>${line.replace(/^##\s+/, '')}</h2>`;
-    if (/^#\s+/.test(line)) return `<h1>${line.replace(/^#\s+/, '')}</h1>`;
-    if (/^-\s+/.test(line)) return `<li>${line.replace(/^-\s+/, '')}</li>`;
-    if (/^&gt;\s+/.test(line)) return `<blockquote>${line.replace(/^&gt;\s+/, '')}</blockquote>`;
-    return line ? `<p>${line}</p>` : '';
-  }).join('\n').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>');
   const generateUlid = () => {
     const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
     let timestamp = BigInt(Date.now());
@@ -406,7 +398,10 @@ if (workspace) {
         if (!match || Number(match[2]) === 0) throw new Error(text('Use the format 25 of 200.', '请使用 25 of 200 的格式。'));
         setOutput(`${match[1]} ${text('is', '占')} ${match[2]} ${text('of', '的')} ${((Number(match[1]) / Number(match[2])) * 100).toFixed(2)}%`);
       } else if (slug === 'markdown-to-html') {
-        setOutput(markdownToHtml(value));
+        const { marked, Renderer } = await import('marked');
+        const renderer = new Renderer();
+        renderer.html = ({ text: raw }) => encodeHtml(raw);
+        setOutput(marked.parse(value, { gfm: true, async: false, renderer }));
       } else if (slug === 'nato-alphabet') {
         setOutput(Array.from(value.toUpperCase()).map((character) => natoAlphabet[character] ?? character).join(' '));
       } else if (slug === 'email-normalizer') {
