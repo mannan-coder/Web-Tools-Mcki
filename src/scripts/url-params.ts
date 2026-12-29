@@ -8,7 +8,7 @@ if (root) {
   const toast = document.querySelector<HTMLElement>('.toast');
   const copyButton = root.querySelector<HTMLButtonElement>('[data-copy]');
 
-  const TRACKERS = /^(utm_|fbclid$|gclid$|dclid$|msclkid$|mc_cid$|mc_eid$|igshid$|spm$|scm$|ref$|ref_src$)/i;
+  const TRACKERS = /^(utm_|fbclid$|gclid$|dclid$|msclkid$|mc_cid$|mc_eid$|igshid$|spm$|scm$)/i;
   let pairs: Array<[string, string]> = [];
 
   const parse = () => {
@@ -32,7 +32,7 @@ if (root) {
     try {
       const url = new URL(raw);
       const params = new URLSearchParams();
-      for (const [key, value] of pairs) if (key !== '') params.append(key, value);
+      for (const [key, value] of pairs) params.append(key, value);
       url.search = params.toString();
       return url.toString();
     } catch {
@@ -89,16 +89,21 @@ if (root) {
     if (copyButton) copyButton.disabled = !value;
   };
 
-  const paint = () => render('');
+  const paint = () => render(parseError);
+  let parseError = '';
 
   const reload = () => {
-    const error = parse();
-    render(error);
+    parseError = parse();
+    for (const action of ['add', 'sort', 'strip']) {
+      const button = root.querySelector<HTMLButtonElement>(`[data-${action}]`);
+      if (button) button.disabled = !!parseError || !urlInput?.value.trim();
+    }
+    render(parseError);
   };
 
   urlInput?.addEventListener('input', reload);
   root.querySelector('[data-add]')?.addEventListener('click', () => {
-    pairs.push(['', '']);
+    pairs.push(['parameter', '']);
     paint();
   });
   root.querySelector('[data-sort]')?.addEventListener('click', () => {
