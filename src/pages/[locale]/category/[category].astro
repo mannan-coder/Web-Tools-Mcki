@@ -5,20 +5,25 @@ import ToolIcon from '../../../components/ToolIcon.astro';
 import { categoryEntries, toolsInCategory } from '../../../lib/tool-order';
 import { supportedLocales, homePath } from '../../../lib/i18n';
 import { articles } from '../../../data/articles';
-import type { Locale, ToolCategory } from '../../../data/tools';
+import { tools, type Locale, type ToolCategory } from '../../../data/tools';
+const collections = { seo: ['seo-meta-generator','robots-txt-generator','xml-sitemap-generator'], security: ['hash-generator','password-strength','aes-encrypt','bcrypt','hmac-generator','jwt-decoder','basic-auth'] };
+const collectionEntries: Array<[string, Record<Locale,string>]> = [['seo',{en:'SEO tools',zh:'SEO tools'}],['security',{en:'Security tools',zh:'Security tools'}]];
 export function getStaticPaths() {
- return supportedLocales.flatMap(locale => categoryEntries().map(([category]) => ({params:{locale,category}})));
+ return supportedLocales.flatMap(locale => [...categoryEntries(), ...collectionEntries].map(([category]) => ({params:{locale,category}})));
 }
 const locale = Astro.params.locale as Locale;
 const category = Astro.params.category as ToolCategory;
-const entries = categoryEntries();
+const entries = [...categoryEntries(), ...collectionEntries];
 const label = entries.find(([key])=>key===category)![1][locale];
-const items = toolsInCategory(category);
+const selected = collections[category as keyof typeof collections];
+const items = selected ? tools.filter(tool => selected.includes(tool.slug)) : toolsInCategory(category);
 const home = homePath(locale);
 const zh = locale === 'zh';
-const descriptions: Record<string,string> = {json:'Format, compare and convert structured data for API development and data exchange.',encoding:'Convert text representations and inspect encoded values for compatible data exchange.',text:'Clean, compare and organize text for writing, documentation and data preparation.',calculator:'Explore numerical estimates, dates, units and everyday calculations.',developer:'Inspect, generate and transform development assets for debugging and software workflows.',image:'Prepare, inspect and convert images for websites, documents and digital projects.',pdf:'Assemble, organize and inspect PDF documents for sharing and submissions.'};
+const descriptions: Record<string,string> = {seo:'Prepare search metadata, crawler rules and XML sitemaps for your website.',security:'Inspect token claims, generate hashes and explore password and encryption utilities with non-sensitive examples.',json:'Format, compare and convert structured data for API development and data exchange.',encoding:'Convert text representations and inspect encoded values for compatible data exchange.',text:'Clean, compare and organize text for writing, documentation and data preparation.',calculator:'Explore numerical estimates, dates, units and everyday calculations.',developer:'Inspect, generate and transform development assets for debugging and software workflows.',image:'Prepare, inspect and convert images for websites, documents and digital projects.',pdf:'Assemble, organize and inspect PDF documents for sharing and submissions.'};
 const description = zh ? label : descriptions[category] ?? label;
 const education:Record<string,string[]> = {
+seo:['Technical SEO helps search engines discover and interpret public pages.','Metadata, crawler rules and sitemaps serve different purposes.','These generators do not guarantee indexing or rankings. Review the output against your deployed website.','Identify canonical public URLs','Generate the relevant configuration','Validate and deploy the result'],
+security:['Security utilities help inspect data representations and test cryptographic operations.','Hashes, encryption and token inspection serve different purposes.','Decoding a JWT does not verify its signature. Avoid real credentials and use dedicated production security libraries.','Choose a non-sensitive example','Select the appropriate operation','Verify the result independently'],
 json:['JSON (JavaScript Object Notation) represents structured data using objects, arrays, strings, numbers, booleans and null. Web APIs use it to exchange records between browsers, mobile apps and servers; configuration and test fixtures also commonly use JSON.','Its readable structure and broad language support make integration and debugging easier. A formatter reveals nesting, a diff reveals changes, and converters bridge spreadsheet or configuration formats.','JSON has no native date or binary type, comments are not standard, and syntactically valid data may still violate an API contract. Large numbers and duplicate keys need special care.','Capture a fictional API response','Format and inspect the structure','Compare fields or convert for the destination'],
 encoding:['Encoding represents data using another alphabet or byte representation. It is useful when moving text through URLs, HTML, APIs and systems with different character sets.','Correct encoding preserves intended characters and helps avoid broken URLs or unreadable text.','Encoding is not encryption; decoding may fail when the original character set is unknown.','Identify the source representation','Choose the correct encoder or decoder','Compare the decoded result with the original'],
 text:['Text utilities help prepare written content, lists and documentation before publication or import.','Counting, comparing and cleaning text reduces manual editing and makes changes easier to review.','Whitespace, case and Unicode boundaries can carry meaning; automatic changes should be reviewed.','Keep the original text','Apply the intended transformation','Review changes before publishing'],
