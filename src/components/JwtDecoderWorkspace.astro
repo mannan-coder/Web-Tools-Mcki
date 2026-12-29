@@ -92,13 +92,13 @@ const sample = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0b29sc3RhY2siLCJ
       if (!Object.prototype.hasOwnProperty.call(body, key)) continue;
       const seconds = body[key];
       const state = numericDateStatus(seconds, now, key);
-      if (state === 'invalid') {
+      if (typeof seconds !== 'number' || state === 'invalid') {
         addClaim(key + ': ' + (zh ? '无效时间' : 'Invalid NumericDate'), 'bad');
         continue;
       }
       if (key === 'exp') {
         const expired = state === 'expired';
-        addClaim((expired ? (zh ? '已过期' : 'Expired') : (zh ? '尚未过期' : 'Not expired')) + ' · exp ' + when(seconds as number), expired ? 'bad' : undefined);
+        addClaim((expired ? (zh ? '已过期' : 'Expired') : (zh ? '尚未过期' : 'Not expired')) + ' · exp ' + when(seconds), expired ? 'bad' : undefined);
       } else if (state === 'not-active') {
         addClaim((zh ? '尚未生效' : 'Not yet active') + ' · nbf ' + when(seconds), 'bad');
       } else addClaim(key + ' ' + when(seconds));
