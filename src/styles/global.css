@@ -761,3 +761,33 @@ body { font-size: 16px; line-height: 1.65; }
 .editorial-reading h3, .tool-info.prose h3 { font-size: 21px; }
 @media(max-width: 1100px) { .header-inner { gap: 10px; } .header-actions { margin-left: auto; } .desktop-nav a, .desktop-nav summary { padding-inline: 6px; } }
 @media(max-width: 760px) { :root { --mcki-gap: 12px; } .header-inner { min-height: 60px; } .home-hero { margin-block: 0; padding: 36px 16px; } .home-section:not(.studio-library) { padding: 20px 16px; } .editorial-reading, .tool-info.prose { padding-inline: 4px; } .editorial-reading p, .tool-info.prose p { font-size: 16px; } }
+
+/* Public information pages: consistent reading layout, independent of tool workspaces. */
+.legal-page.info-page:has(> .info-hero + .info-body):not(.knowledge-article):not(.workspace-premium) {
+  width: min(100%, 1080px); max-width: 1080px; padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 32px) 48px; background: transparent;
+}
+.legal-page.info-page:has(> .info-hero + .info-body):not(.knowledge-article):not(.workspace-premium) > .info-hero {
+  margin: 0 0 20px; padding: clamp(24px, 4vw, 44px) 20px; text-align: center;
+}
+.legal-page.info-page > .info-hero > p,
+.legal-page.info-page > .info-hero > p:last-child { margin: 12px auto 0; max-width: 68ch; text-align: center; }
+.legal-page.info-page > .info-hero > .eyebrow { margin-top: 0; color: var(--accent); font-size: 12px; letter-spacing: .12em; }
+.legal-page.info-page:has(> .info-hero + .info-body):not(.knowledge-article):not(.workspace-premium) > .info-body { gap: 16px; }
+.legal-page.info-page:has(> .info-hero + .info-body):not(.knowledge-article):not(.workspace-premium) > .info-body > section,
+.legal-page.info-page:has(> .info-hero + .info-body):not(.knowledge-article):not(.workspace-premium) > .info-body > .info-grid > section {
+  margin: 0; padding: clamp(18px, 3vw, 28px); background: var(--surface); box-shadow: none; border: 1px solid var(--line); border-radius: 12px; text-align: left;
+}
+.legal-page.info-page > .info-body > section > h2,
+.legal-page.info-page > .info-body > .info-grid > section > h2 { text-align: left; margin: 0 0 10px; font-size: clamp(19px, 2vw, 24px); }
+.legal-page.info-page > .info-body > section > p,
+.legal-page.info-page > .info-body > .info-grid > section > p { max-width: none; margin: 0 0 12px; line-height: 1.75; }
+.legal-page.info-page > .info-body section > p:last-child { margin-bottom: 0; }
+.legal-page.info-page > .info-body > .info-grid { gap: 16px; align-items: stretch; }
+.legal-page.info-page > .info-body > .info-grid > section { display: flex; flex-direction: column; align-items: flex-start; }
+.legal-page.info-page > .info-body > .info-grid > section > a:last-child { margin-top: auto; }
+.legal-page.info-page .policy-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 600px) {
+  .legal-page.info-page:has(> .info-hero + .info-body):not(.knowledge-article):not(.workspace-premium) { padding: 16px 12px 32px; }
+  .legal-page.info-page > .info-body > .info-grid { grid-template-columns: minmax(0, 1fr); }
+  .legal-page.info-page > .info-hero .info-action { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+}
