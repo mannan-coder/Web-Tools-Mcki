@@ -51,9 +51,10 @@ const sample = '  Developer@Example.COM  ';
     </div>
   </div>
 
-  <p class="en-changes" data-changes></p>
+  <p class="en-changes" role="status" data-changes></p>
 
   <textarea class="tool-output sf-engine-output" aria-hidden="true" tabindex="-1" hidden></textarea>
+  <p>Supports basic ASCII email addresses, including punycode domains. Syntax checks do not verify mailbox existence or delivery. Quoted local parts and internationalized local parts are not supported.</p>
 </section>
 
 <script>
@@ -71,7 +72,7 @@ const sample = '  Developer@Example.COM  ';
   const render = () => {
     const raw = input?.value ?? '';
     const out = engineOut?.value ?? '';
-    const failed = out === '' || out.startsWith(zh ? '无法处理输入' : 'Could not process input');
+    const failed = out === '' || engineOut?.dataset.conversionError === 'true';
     if (original) original.textContent = raw === '' ? '—' : raw;
     if (normalized) normalized.textContent = failed ? (zh ? '格式无效' : 'Invalid') : out;
     if (normalized) normalized.dataset.tone = failed ? 'error' : 'ok';
