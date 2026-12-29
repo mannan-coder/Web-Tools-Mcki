@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { repeatText, makeSlug } from '../src/lib/text-generation.ts';
+assert.equal(repeatText('a',3,', '),'a, a, a');
+assert.equal(repeatText('😀',2,'\n'),'😀\n😀');
+assert.equal(repeatText('x',1,' '),'x');
+for(const n of [0,1001,1.5,NaN,Infinity]) assert.throws(()=>repeatText('x',n,''));
+assert.throws(()=>repeatText('x'.repeat(2001),1000,''));
+assert.equal(makeSlug(' Café & Tools '),'cafe-tools');
+assert.equal(makeSlug('नमस्ते दुनिया'),'नमस्ते-दुनिया');
+assert.equal(makeSlug('اردو زبان'),'اردو-زبان');
+assert.equal(makeSlug('---'),'');
+console.log('Text generation checks passed');
