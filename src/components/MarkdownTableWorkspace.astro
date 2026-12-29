@@ -28,7 +28,7 @@ const sample = 'name,category,free\nJSON Formatter,JSON,yes\nBase64,Encoding,yes
   <div class="wk-bar">
     <div class="wk-actions">
       <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '生成表格' : 'Generate'}</button>
-      <span class="sf-note">{zh ? '每行一条记录，用逗号分列；第一行是表头' : 'One record per line, comma separated; first line is the header'}</span>
+      <span class="sf-note">{zh ? '每行一条记录，用逗号分列；第一行是表头' : 'CSV with quoted fields supported; first record is the header'}</span>
     </div>
     <div class="wk-actions">
       <button class="wk-link sf-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
@@ -49,7 +49,7 @@ const sample = 'name,category,free\nJSON Formatter,JSON,yes\nBase64,Encoding,yes
         <button class="wk-link copy-output" type="button">{t.copy}</button>
       </div>
       <textarea id="mt-output" class="tool-output sf-input mt-input" readonly spellcheck="false" aria-label="Markdown"></textarea>
-      <div class="wk-pane-foot"><span class="wk-status" data-status>{zh ? '等待生成' : 'Waiting'}</span></div>
+      <div class="wk-pane-foot"><span class="wk-status" role="status" data-status>{zh ? '等待生成' : 'Waiting'}</span></div>
     </div>
   </div>
 
@@ -73,11 +73,17 @@ const sample = 'name,category,free\nJSON Formatter,JSON,yes\nBase64,Encoding,yes
   const shape = root?.querySelector('[data-shape]');
   const status = root?.querySelector('[data-status]');
 
-  const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[c]);
+  const escapeHtml = (value) => String(value).replace(/&(?!(?:amp|lt|gt|#92|#124);)|[<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
   const render = () => {
     const raw = (output?.value ?? '').trim();
     if (!tableBox) return;
+    if (output?.dataset.conversionError === 'true') {
+      tableBox.textContent = '';
+      if (status) status.textContent = raw;
+      if (shape) shape.textContent = '';
+      return;
+    }
     if (raw === '') {
       tableBox.innerHTML = `<p class="sf-empty">${zh ? '生成后显示渲染结果' : 'The rendered table appears here'}</p>`;
       if (status) status.textContent = zh ? '等待生成' : 'Waiting';
