@@ -1,3 +1,4 @@
+import { xorEncode, xorDecode } from '../lib/xor-text';
 import { hmacSha256 } from '../lib/hmac-sha256';
 import { encodeBinary, decodeBinary, encodeHex, decodeHex } from '../lib/byte-text';
 import { formatJsonLosslessly } from '../lib/json-format-lossless';
@@ -505,16 +506,7 @@ if (workspace) {
         if (newline < 1) throw new Error(text('Put the key on the first line and the text below it.', '请在第一行输入密钥，并在一行输入内容。'));
         const key = value.slice(0, newline);
         const body = value.slice(newline + 1);
-        const keyBytes = new TextEncoder().encode(key);
-        if (action === 0) {
-          const bytes = new TextEncoder().encode(body);
-          setOutput(Array.from(bytes, (byte, index) => (byte ^ keyBytes[index % keyBytes.length]).toString(16).padStart(2, '0')).join(' '));
-        } else {
-          const digits = body.replace(/[^0-9a-f]/gi, '');
-          if (digits.length === 0 || digits.length % 2 !== 0) throw new Error(text('Enter hexadecimal bytes to decrypt.', '请输入要解密的十六进制字节。'));
-          const bytes = Uint8Array.from(digits.match(/../g) ?? [], (pair) => parseInt(pair, 16));
-          setOutput(new TextDecoder().decode(Uint8Array.from(bytes, (byte, index) => byte ^ keyBytes[index % keyBytes.length])));
-        }
+        setOutput(action === 0 ? xorEncode(key, body) : xorDecode(key, body));
       } else if (slug === 'csv-to-json') {
         setOutput(csvToJson(value));
       } else if (slug === 'toml-to-json') {
