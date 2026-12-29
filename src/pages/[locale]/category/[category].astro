@@ -9,7 +9,7 @@ import { tools, type Locale, type ToolCategory } from '../../../data/tools';
 const collections = { seo: ['seo-meta-generator','robots-txt-generator','xml-sitemap-generator'], security: ['hash-generator','password-strength','aes-encrypt','bcrypt','hmac-generator','jwt-decoder','basic-auth'] };
 const collectionEntries: Array<[string, Record<Locale,string>]> = [['seo',{en:'SEO tools',zh:'SEO tools'}],['security',{en:'Security tools',zh:'Security tools'}]];
 export function getStaticPaths() {
- return supportedLocales.flatMap(locale => [...categoryEntries(), ...collectionEntries].map(([category]) => ({params:{locale,category}})));
+ return supportedLocales.flatMap(locale => [...categoryEntries().map(([category]) => category), 'seo', 'security'].map(category => ({params:{locale,category}})));
 }
 const locale = Astro.params.locale as Locale;
 const category = Astro.params.category as ToolCategory;
