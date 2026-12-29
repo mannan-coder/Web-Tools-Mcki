@@ -1,3 +1,4 @@
+import { splitCaseWords, cleanWhitespace } from '../lib/text-cleanup';
 import { sortTextLines } from '../lib/text-sort';
 import { rot13 } from '../lib/rot13';
 import { convertMorse } from '../lib/morse-text';
@@ -322,7 +323,7 @@ if (workspace) {
       else if (slug === 'html-entities') setOutput(action === 0 ? encodeHtml(value) : decodeHtml(value));
       else if (slug === 'unicode') setOutput(action === 0 ? unicodeEncode(value) : unicodeDecode(value));
       else if (slug === 'case-converter') {
-        const words = splitWords(value);
+        const words = splitCaseWords(value);
         setOutput([
           `camelCase: ${words.map((word, index) => index ? capitalize(word) : word.toLowerCase()).join('')}`,
           `PascalCase: ${words.map(capitalize).join('')}`,
@@ -333,8 +334,7 @@ if (workspace) {
         ].join('\n'));
       } else if (slug === 'whitespace-cleaner') {
         const mode = workspace.querySelector<HTMLSelectElement>('.cleaner-mode')?.value;
-        const normalized = value.replace(/\r\n?/g, '\n').split('\n').map((line) => mode === 'trim' ? line.trim() : line.trim().replace(/[\t ]{2,}/g, ' ')).join('\n');
-        setOutput(mode === 'trim' ? normalized : normalized.replace(/\n{3,}/g, '\n\n').trim());
+        setOutput(cleanWhitespace(value, mode));
       } else if (slug === 'text-counter') {
         const chars = Array.from(value).length;
         const words = value.trim() ? value.trim().split(/\s+/).length : 0;
