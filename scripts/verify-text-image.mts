@@ -224,6 +224,8 @@ check(
 
 section('font catalogue');
 check('default font exists', findFont(DEFAULT_FONT_ID).id, DEFAULT_FONT_ID);
+check('default font uses local system rendering', findFont(DEFAULT_FONT_ID).kind, 'system');
+check('default font requires no remote stylesheet', findFont(DEFAULT_FONT_ID).stylesheet, undefined);
 check('unknown id falls back to the default', findFont('missing').id, DEFAULT_FONT_ID);
 check('ids are unique', new Set(textImageFonts.map((font) => font.id)).size, textImageFonts.length);
 check('preset ids are unique', new Set(canvasPresets.map((preset) => preset.id)).size, canvasPresets.length);
