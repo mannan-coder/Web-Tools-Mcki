@@ -1,3 +1,4 @@
+import { checkedJson } from '../lib/checked-json';
 import { lcsDiff } from '../lib/line-diff';
 import { markdownTable, normalizeEmail } from '../lib/text-formats';
 import { repeatText, makeSlug } from '../lib/text-generation';
@@ -289,11 +290,11 @@ if (workspace) {
           if (/<!DOCTYPE\b|<!ENTITY\b/i.test(value)) throw new Error('DTD and entity declarations are not supported.');
           const validation = XMLValidator.validate(value);
           if (validation !== true) throw new Error(validation.err.msg);
-          setOutput(JSON.stringify(new XMLParser({ ignoreAttributes: false, processEntities: false }).parse(value), null, 2));
+          setOutput(checkedJson(new XMLParser({ ignoreAttributes: false, processEntities: false, parseTagValue: false, parseAttributeValue: false, trimValues: false }).parse(value)));
         }
       } else if (slug === 'json-to-yaml') {
         const yaml = (await loadYaml()).default;
-        setOutput(action === 0 ? yaml.dump(JSON.parse(value), { noRefs: true, lineWidth: -1 }) : JSON.stringify(yaml.load(value) ?? null, null, 2));
+        setOutput(action === 0 ? yaml.dump(JSON.parse(value), { noRefs: true, lineWidth: -1 }) : checkedJson(yaml.load(value, { schema: yaml.CORE_SCHEMA }) ?? null));
       } else if (slug === 'jsonpath') {
         const { JSONPath } = await loadJsonPath();
         setOutput(JSONPath({ path: query?.value || '$', json: JSON.parse(value), wrap: true, eval: 'safe' }));
@@ -477,7 +478,7 @@ if (workspace) {
         setOutput(csvToJson(value));
       } else if (slug === 'toml-to-json') {
         const { parse: parseToml } = await import('smol-toml');
-        setOutput(parseToml(value));
+        setOutput(checkedJson(parseToml(value)));
       } else if (slug === 'json-to-toml') {
         const { stringify: stringifyToml } = await import('smol-toml');
         setOutput(stringifyToml(JSON.parse(value)));
