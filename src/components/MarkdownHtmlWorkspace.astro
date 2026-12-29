@@ -37,7 +37,7 @@ const sample = `# Toolstack
   <div class="wk-bar">
     <div class="wk-actions">
       <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '转换' : 'Convert'}</button>
-      <span class="md-note">{zh ? '预览在 sandbox 里渲染，不会执行脚本' : 'Preview renders sandboxed; no scripts run'}</span>
+      <span class="md-note">{zh ? '预览在 sandbox 里渲染，不会执行脚本' : 'Sandboxed preview blocks scripts and remote resources; review exported HTML before publishing'}</span>
     </div>
     <div class="wk-actions">
       <button class="wk-link md-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
@@ -66,7 +66,7 @@ const sample = `# Toolstack
       <div class="md-preview">
         <div class="md-preview-head">
           <span>{zh ? '预览' : 'Preview'}</span>
-          <span class="md-status" data-status>{zh ? '等待转换' : 'Waiting'}</span>
+          <span class="md-status" role="status" data-status>{zh ? '等待转换' : 'Waiting'}</span>
         </div>
         <iframe class="md-frame" data-preview title={zh ? '渲染预览' : 'Rendered preview'} sandbox="" referrerpolicy="no-referrer"></iframe>
       </div>
@@ -88,6 +88,7 @@ const sample = `# Toolstack
 
   /* 预览页自带一套最小样式：iframe 是独立文档，拿不到站点的 CSS 变量。 */
   const shell = (body) => `<!doctype html><html lang="${zh ? 'zh-CN' : 'en'}"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   body { margin: 0; padding: 16px; color: #16202a; background: #fff;
@@ -108,11 +109,16 @@ const sample = `# Toolstack
   const render = () => {
     const html = output?.value ?? '';
     if (chars) chars.textContent = String(Array.from(input?.value ?? '').length);
+    if (output?.dataset.conversionError === 'true') {
+      if (frame) frame.srcdoc = shell('');
+      if (status) status.textContent = html;
+      return;
+    }
     if (frame) frame.srcdoc = shell(html === '' ? `<p style="color:#6d7a80">${zh ? '转换后显示预览' : 'Preview appears after converting'}</p>` : html);
     if (status) {
       status.textContent = html === ''
         ? (zh ? '等待转换' : 'Waiting')
-        : (zh ? `${html.length} 字节 HTML` : `${html.length} bytes of HTML`);
+        : (zh ? `${new TextEncoder().encode(html).length} 字节 HTML` : `${new TextEncoder().encode(html).length} bytes of HTML`);
     }
   };
 
