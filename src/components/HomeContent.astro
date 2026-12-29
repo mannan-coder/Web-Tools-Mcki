@@ -85,16 +85,16 @@ const searchIndex = tools.map((tool) => ({
 <p>Processing runs in your browser. Use non-sensitive examples.</p>
 </div></section>
 <script>
-import { formatJsonLossless } from '../lib/json-format-lossless';
+import { formatJsonLosslessly } from '../lib/json-format-lossless';
 const mode=document.querySelector<HTMLSelectElement>('#quick-mode');
 const input=document.querySelector<HTMLTextAreaElement>('#quick-input');
 const output=document.querySelector<HTMLTextAreaElement>('#quick-output');
 const status=document.querySelector<HTMLElement>('#quick-status');
 const full=document.querySelector<HTMLAnchorElement>('#quick-full');
 const reset=()=>{if(output)output.value='';if(status)status.textContent='';};
-mode?.addEventListener('change',()=>{reset();if(full)full.href='/en/'+({json:'json-formatter',base64:'base64',count:'text-counter'}[mode.value]??'json-formatter');});
+mode?.addEventListener('change',()=>{reset();if(full)full.href='/en/'+(({json:'json-formatter',base64:'base64',count:'text-counter'} as Record<string,string>)[mode.value]??'json-formatter');});
 input?.addEventListener('input',reset);
-document.querySelector('#quick-run')?.addEventListener('click',()=>{if(!input||!output||!status||!mode)return;reset();try{const value=input.value;if(mode.value==='json')output.value=formatJsonLossless(value);else if(mode.value==='base64')output.value=btoa(Array.from(new TextEncoder().encode(value),b=>String.fromCharCode(b)).join(''));else output.value=String(Array.from(new Intl.Segmenter('en',{granularity:'word'}).segment(value)).filter(s=>s.isWordLike).length)+' words';status.textContent='Result ready.';}catch{status.textContent='Invalid input. Check the format and try again.';}});
+document.querySelector('#quick-run')?.addEventListener('click',()=>{if(!input||!output||!status||!mode)return;reset();try{const value=input.value;if(mode.value==='json')output.value=formatJsonLosslessly(value);else if(mode.value==='base64')output.value=btoa(Array.from(new TextEncoder().encode(value),b=>String.fromCharCode(b)).join(''));else output.value=String(Array.from(new Intl.Segmenter('en',{granularity:'word'}).segment(value)).filter(s=>s.isWordLike).length)+' words';status.textContent='Result ready.';}catch{status.textContent='Invalid input. Check the format and try again.';}});
 document.querySelector('#quick-example')?.addEventListener('click',()=>{if(input&&mode){input.value=mode.value==='json'?'{"status":"ok","items":[1,2]}':'Hello, world!';reset();}});
 document.querySelector('#quick-clear')?.addEventListener('click',()=>{if(input)input.value='';reset();});
 document.querySelector('#quick-copy')?.addEventListener('click',async()=>{if(!output?.value||!status)return;try{await navigator.clipboard.writeText(output.value);status.textContent='Copied.';}catch{status.textContent='Copy unavailable. Select the result manually.';}});
