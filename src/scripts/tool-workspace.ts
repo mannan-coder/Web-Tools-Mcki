@@ -1,3 +1,4 @@
+import { numberLines, wordFrequency } from '../lib/text-analysis';
 import { splitCaseWords, cleanWhitespace } from '../lib/text-cleanup';
 import { sortTextLines } from '../lib/text-sort';
 import { rot13 } from '../lib/rot13';
@@ -521,10 +522,7 @@ if (workspace) {
         const dedupe = workspace.querySelector<HTMLInputElement>('.sort-dedupe')?.checked ?? true;
         setOutput(sortTextLines(value, mode, dedupe));
       } else if (slug === 'line-numberer') {
-        const lines = value.split(/\r?\n/);
-        setOutput(action === 0
-          ? lines.map((line, index) => `${index + 1}. ${line}`).join('\n')
-          : lines.map((line) => line.replace(/^\s*\d+[.)]\s?/, '')).join('\n'));
+        setOutput(numberLines(value, action !== 0));
       } else if (slug === 'markdown-table') {
         const rows = value.trim().split(/\r?\n/).filter((line) => line.trim() !== '').map((line) => line.split(',').map((cell) => cell.trim()));
         if (rows.length === 0) throw new Error(text('Enter rows separated by commas.', '请输入以逗号分隔的行。'));
@@ -533,13 +531,10 @@ if (workspace) {
         const formatRow = (row: string[]) => `| ${Array.from({ length: columns }, (_, index) => (row[index] ?? '').padEnd(widths[index])).join(' | ')} |`;
         setOutput([formatRow(rows[0]), `| ${widths.map((width) => '-'.repeat(width)).join(' | ')} |`, ...rows.slice(1).map(formatRow)].join('\n'));
       } else if (slug === 'word-frequency') {
-        const words = value.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
-        const counts = new Map<string, number>();
-        for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
-        const ranked = Array.from(counts.entries()).sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0])).slice(0, 100);
+        const {total, unique, ranked} = wordFrequency(value);
         setOutput([
-          `${text('Total words', '总词数')}: ${words.length}`,
-          `${text('Unique words', '不重复词数')}: ${counts.size}`,
+          `${text('Total words', '总词数')}: ${total}`,
+          `${text('Unique words', '不重复词数')}: ${unique}`,
           '',
           ...ranked.map(([word, count]) => `${word}\t${count}`)
         ].join('\n'));
