@@ -1,3 +1,4 @@
+import { lcsDiff } from '../lib/line-diff';
 import { markdownTable, normalizeEmail } from '../lib/text-formats';
 import { repeatText, makeSlug } from '../lib/text-generation';
 import { numberLines, wordFrequency } from '../lib/text-analysis';
@@ -275,23 +276,6 @@ if (workspace) {
     const buffer = await crypto.subtle.digest(algorithm, new TextEncoder().encode(value));
     return Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, '0')).join('');
   };
-  const lcsDiff = (left: string, right: string) => {
-    const a = left.replace(/\r\n/g, '\n').split('\n');
-    const b = right.replace(/\r\n/g, '\n').split('\n');
-    if (a.length * b.length > 160000) throw new Error(text('Inputs are too large for a line diff.', '输入内容过大，无法按行比较。'));
-    const matrix = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1));
-    for (let row = a.length - 1; row >= 0; row--) for (let column = b.length - 1; column >= 0; column--) matrix[row][column] = a[row] === b[column] ? matrix[row + 1][column + 1] + 1 : Math.max(matrix[row + 1][column], matrix[row][column + 1]);
-    const lines: string[] = [];
-    let row = 0, column = 0;
-    while (row < a.length && column < b.length) {
-      if (a[row] === b[column]) { lines.push(`  ${a[row++]}`); column++; }
-      else if (matrix[row + 1][column] >= matrix[row][column + 1]) lines.push(`- ${a[row++]}`);
-      else lines.push(`+ ${b[column++]}`);
-    }
-    while (row < a.length) lines.push(`- ${a[row++]}`);
-    while (column < b.length) lines.push(`+ ${b[column++]}`);
-    return lines.join('\n');
-  };
 
   const run = async (action = 0) => {
     applyLanguages();
@@ -320,7 +304,7 @@ if (workspace) {
         setOutput(action === 0 ? yaml.dump(JSON.parse(value), { noRefs: true, lineWidth: -1 }) : JSON.stringify(yaml.load(value) ?? null, null, 2));
       } else if (slug === 'jsonpath') {
         const { JSONPath } = await loadJsonPath();
-        setOutput(JSONPath({ path: query?.value || '$', json: JSON.parse(value), wrap: true }));
+        setOutput(JSONPath({ path: query?.value || '$', json: JSON.parse(value), wrap: true, eval: 'safe' }));
       } else if (slug === 'base64') setOutput(action === 0 ? utf8ToBase64(value) : base64ToUtf8(value));
       else if (slug === 'url-encoder') setOutput(action === 0 ? encodeUrlComponent(value) : decodeUrlComponent(value));
       else if (slug === 'html-entities') setOutput(action === 0 ? encodeHtml(value) : decodeHtml(value));
