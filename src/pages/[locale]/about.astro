@@ -1,14 +1,34 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import type { Locale } from '../../data/tools';
+import { tools, categories, type Locale } from '../../data/tools';
 import { supportedLocales } from '../../lib/i18n';
 export function getStaticPaths() { return supportedLocales.map((locale) => ({ params: { locale } })); }
 const locale = Astro.params.locale as Locale;
 ---
-<BaseLayout locale={locale} title="About MCKI | Practical digital tools" description="Learn what MCKI does, how its tools work, and how to report a problem." pathname={`/${locale}/about`}>
-<article class="legal-page info-page"><header class="info-hero"><p class="eyebrow">About MCKI</p><h1>Digital work, made simpler.</h1><p>MCKI brings practical browser-based utilities into one workspace for developers, students, creators and everyday digital tasks. No public account is required.</p></header><div class="info-body"><section><p class="eyebrow">Our purpose</p><h2>Useful tools, without unnecessary complexity</h2><p>Instead of switching between applications for small tasks, use a focused workspace to inspect data, prepare documents or convert files. Each tool is designed around a specific input and output, with guidance to help you understand the result.</p></section><div class="info-grid"><section><h2>For developers</h2><p>Format JSON, inspect token claims, convert encodings and test regular expressions with sample data.</p><a class="text-link" href="/en/json-formatter">Try the JSON formatter</a></section><section><h2>For everyday work</h2><p>Prepare images, organize PDF pages and check calculations before using the results in your own work.</p><a class="text-link" href="/en/pdf-merge">Explore PDF merging</a></section></div>
-<section><h2>How the service works</h2><p>MCKI is a static-first website. Many transformations run in your browser; lookup tools and some media libraries use external services. There are no public accounts, comments or cloud workspaces in this release.</p><p>Tools are accompanied by examples and limitations. Results should be checked against the original input, particularly for financial calculations, sensitive documents and production code.</p></section>
-<section><h2>Editorial transparency</h2><p>Read our <a href="/editorial-standards/">editorial standards and corrections policy</a> for information about examples, AI-assisted drafting, limitations and reporting errors.</p></section><section><h2>Help improve MCKI</h2><p>Report incorrect results, broken downloads or accessibility problems with a reproducible example. The <a class="text-link" href="/learn/">Knowledge Center</a> explains common workflows. For support, visit <a class="text-link" href="/en/contact">Contact</a>.</p></section>
+<BaseLayout locale={locale} title="About MCKI | Practical digital tools" description="Discover MCKI’s free digital tools, editable templates, practical guides, privacy approach and support resources." pathname={`/${locale}/about`}>
+<article class="legal-page info-page about-mcki">
+<header class="info-hero"><p class="eyebrow">About MCKI</p><h1>Digital work, made simpler.</h1><p>One practical workspace for developers, students, creators and anyone who needs to work with data, documents, images or everyday calculations.</p><div class="about-actions"><a class="info-action" href="/en/tools/">Explore tools</a><a class="text-link" href="/learn/">Visit Knowledge Center →</a></div><div class="about-stats"><div><strong>{tools.length}</strong><span>Online tools</span></div><div><strong>{Object.keys(categories).length}</strong><span>Tool categories</span></div><div><strong>Free</strong><span>No public account required</span></div></div></header>
+<div class="info-body">
+<section><p class="eyebrow">Our purpose</p><h2>Make everyday digital tasks easier</h2><p>MCKI brings focused utilities together so you can format data, prepare files and check results without switching between multiple applications. Each workspace is designed around a specific task, with examples and guidance to help you understand the output.</p></section>
+<section><h2>Who MCKI is for</h2><div class="about-audiences"><div><h3>Developers</h3><p>Inspect JSON, test regular expressions, convert encodings and examine API data.</p><a href="/en/json-formatter">JSON formatter →</a></div><div><h3>Students and professionals</h3><p>Organize documents, prepare resumes and check everyday calculations.</p><a href="/en/pdf-merge">PDF merge →</a></div><div><h3>Creators</h3><p>Resize, convert and compress images for digital projects.</p><a href="/en/image-compressor">Image compressor →</a></div><div><h3>Website owners</h3><p>Prepare metadata, crawler rules and XML sitemaps.</p><a href="/en/seo-meta-generator">SEO meta generator →</a></div></div></section>
+<section><h2>More than a collection of tools</h2><div class="about-audiences"><div><h3>Editable templates</h3><p>Start with sample JSON, CSV, Markdown or configuration files. Edit and download your own version.</p><a href="/templates/">Browse templates →</a></div><div><h3>Practical learning</h3><p>Explore guides that explain workflows, common mistakes, examples and ways to verify results.</p><a href="/learn/">Explore guides →</a></div></div></section>
+<section><h2>How MCKI works</h2><ol class="about-steps"><li><strong>Choose a tool.</strong> Find the workspace that matches your task.</li><li><strong>Provide your input.</strong> Use a fictional example first if you are unfamiliar with the format.</li><li><strong>Review your result.</strong> Check the output before copying or downloading it for real work.</li></ol></section>
+<section><h2>Privacy and responsible use</h2><p>Many transformations run directly in your browser. Some lookup tools and media libraries contact external services. No public account is required. Avoid entering confidential data unless you understand how the selected tool handles it.</p><p>Financial estimates, generated code and converted documents should be checked before relying on them.</p><a href="/en/privacy">Read our Privacy Policy →</a></section>
+<section><h2>Editorial standards and corrections</h2><p>Our guides aim to explain practical tasks, limitations and verification steps. Examples may be illustrative, and drafting may be AI-assisted. We welcome reproducible reports of inaccurate explanations or unexpected results.</p><a href="/editorial-standards/">Read our editorial standards →</a></section>
+<section><h2>Help improve MCKI</h2><p>Have a suggestion, accessibility concern or unexpected tool result? Share the relevant page and a non-sensitive example so the issue can be investigated.</p><a class="info-action" href="/en/contact">Contact MCKI</a></section>
 </div></article>
 </BaseLayout>
-
+<style>
+.about-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px;margin:24px 0}
+.about-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px;margin:24px auto 0}
+.about-stats div{padding:16px 8px;border:1px solid var(--line);border-radius:10px;display:grid;gap:6px}
+.about-stats strong{font-size:clamp(22px,3vw,32px);color:var(--accent)}
+.about-stats span{font-size:13px}
+.about-audiences{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.about-audiences>div{border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.about-audiences h3,.about-audiences p{margin:0;text-align:left}
+.about-audiences a{margin-top:auto}
+.about-steps{padding-inline-start:24px;line-height:1.75}
+.about-steps li+li{margin-top:10px}
+@media(max-width:600px){.about-audiences{grid-template-columns:1fr}.about-stats{grid-template-columns:1fr}.about-actions{gap:12px}}
+</style>
