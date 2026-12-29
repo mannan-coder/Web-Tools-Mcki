@@ -24,7 +24,7 @@ const faqByTool: Record<string, string[][]> = {
   "json-formatter": [
     [
       "Does formatting change JSON values?",
-      "Formatting changes whitespace outside strings. Parsing and reserializing may also affect duplicate keys or numeric precision."
+      "MCKI changes only whitespace outside strings after syntax validation, preserving duplicate keys and numeric spellings. Other parsers may collapse duplicate keys or round large numbers."
     ],
     [
       "Is valid JSON the same as valid API data?",
@@ -34,7 +34,7 @@ const faqByTool: Record<string, string[][]> = {
   "text-counter": [
     [
       "Does a space count as a character?",
-      "A space is a character; check the destination's counting rules for Unicode and line endings."
+      "Yes. The character count includes spaces and counts Unicode code points, which may differ from visible graphemes or UTF-16 code units."
     ],
     [
       "Why do byte and character counts differ?",
@@ -106,7 +106,7 @@ const faqByTool: Record<string, string[][]> = {
   "xml-json": [
     [
       "Will conversion preserve XML namespaces?",
-      "Not necessarily; verify namespace declarations, attributes and mixed content against the original."
+      "Not necessarily. XML text and attribute values remain strings; verify namespace declarations, attributes and mixed content against the original."
     ]
   ],
   "yaml-json": [
@@ -130,7 +130,7 @@ const faqByTool: Record<string, string[][]> = {
   "properties-yaml": [
     [
       "Are dotted keys always nested objects?",
-      "No. Check how the receiving application interprets dotted property names."
+      "MCKI interprets dotted property keys as nested paths and rejects duplicate or conflicting paths. Other applications may treat dots literally."
     ]
   ],
   "json-escape": [
@@ -148,7 +148,7 @@ const faqByTool: Record<string, string[][]> = {
   "json-schema-generator": [
     [
       "Does one example establish all validation rules?",
-      "No. Add required fields, ranges and other constraints from the actual contract."
+      "No. Mixed-type array items may produce anyOf alternatives, but required fields, ranges and other business constraints need review against the actual contract."
     ]
   ],
   "json-diff": [
@@ -393,8 +393,8 @@ const faqByTool: Record<string, string[][]> = {
   ],
   "password-strength": [
     [
-      "Does a high score guarantee account security?",
-      "No. Reuse, phishing and compromised credentials remain risks."
+      "Does meeting every checklist rule guarantee account security?",
+      "No. The checklist does not measure guessing resistance or check breach databases. Reuse, phishing and compromised credentials remain risks."
     ]
   ],
   "coordinate-converter": [
