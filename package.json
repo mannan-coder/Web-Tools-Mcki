@@ -33,6 +33,7 @@
     "verify:hmac": "node --experimental-strip-types scripts/verify-hmac.mts",
     "verify:text-hash": "node --experimental-strip-types scripts/verify-text-hash.mts",
     "verify:aes-text": "node --experimental-strip-types scripts/verify-aes-text.mts",
+    "verify:bcrypt-text": "node --experimental-strip-types scripts/verify-bcrypt-text.mts",
     "verify:ua": "node scripts/verify-user-agent.mts",
     "verify:age": "node scripts/verify-age.mts",
     "verify:gitignore": "node scripts/verify-gitignore.mts",
