@@ -1,3 +1,4 @@
+import { convertMorse } from '../lib/morse-text';
 import { xorEncode, xorDecode } from '../lib/xor-text';
 import { hmacSha256 } from '../lib/hmac-sha256';
 import { encodeBinary, decodeBinary, encodeHex, decodeHex } from '../lib/byte-text';
@@ -489,14 +490,7 @@ if (workspace) {
           return String.fromCharCode(((character.charCodeAt(0) - base + shift) % 26) + base);
         }));
       } else if (slug === 'morse-code') {
-        const morse: Record<string, string> = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..', 0: '-----', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.' };
-        const trimmed = value.trim();
-        if (/^[.\-\s/]+$/.test(trimmed)) {
-          const reverse = Object.fromEntries(Object.entries(morse).map(([character, code]) => [code, character]));
-          setOutput(trimmed.split(/\s+/).map((code) => code === '/' ? ' ' : reverse[code] ?? '?').join(''));
-        } else {
-          setOutput(Array.from(trimmed.toUpperCase()).map((character) => morse[character] ?? (character === ' ' ? '/' : '')).filter(Boolean).join(' '));
-        }
+        setOutput(convertMorse(value));
       } else if (slug === 'text-to-hex') {
         setOutput(encodeHex(value));
       } else if (slug === 'hex-to-text') {
