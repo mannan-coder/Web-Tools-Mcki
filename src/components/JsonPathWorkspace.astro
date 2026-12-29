@@ -74,7 +74,7 @@ const presets = ['$.store.book[*].title', '$..price', '$.store.book[?(@.price > 
         </div>
       </div>
       <div class="wk-pane-foot">
-        <span class="wk-status" data-status="idle">{zh ? '等待查询' : 'Waiting for a query'}</span>
+        <span class="wk-status" role="status" data-status="idle">{zh ? '等待查询' : 'Waiting for a query'}</span>
         <span class="wk-dot" aria-hidden="true">·</span>
         <span data-stat="matches">0</span> {zh ? '项匹配' : 'matches'}
       </div>
@@ -102,7 +102,7 @@ const presets = ['$.store.book[*].title', '$..price', '$.store.book[?(@.price > 
       if (matches) matches.textContent = '0';
       return;
     }
-    const failed = raw.startsWith(zh ? '无法处理输入' : 'Could not process input');
+    const failed = output?.dataset.conversionError === 'true';
     if (failed) {
       if (status) { status.dataset.status = 'error'; status.textContent = zh ? '路径无效或 JSON 解析失败' : 'Bad path or invalid JSON'; }
       if (matches) matches.textContent = '0';
