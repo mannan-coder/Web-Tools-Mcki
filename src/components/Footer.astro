@@ -1,5 +1,4 @@
 ---
-import { site } from '../data/site';
 import type { Locale } from '../data/tools';
 import { brands, copy, homePath } from '../lib/i18n';
 const { locale } = Astro.props as { locale: Locale };
@@ -22,16 +21,16 @@ const home = homePath(locale);
       <a href={`/${locale}/privacy`}>{t.privacy}</a>
       <a href={`/${locale}/sitemap`}>{t.sitemap}</a>
       <a href={`/${locale}/contact`}>{t.contact}</a>
+      <a id="source" href="/source/">Source &amp; Legal</a>
     </nav>
-    <p id="source" class="footer-source"><span>Open-source project</span><span><a href={site.repository}>Source</a><span aria-hidden="true"> · </span><a href={`${site.repository}/blob/HEAD/LICENSE`}>AGPL-3.0 license</a><span aria-hidden="true"> · </span><a href="https://github.com/onblog">Toolstack attribution</a></span></p>
   </div>
 </footer>
 
 <style>
-  .footer-source { flex-basis:100%; margin:0; padding-top:12px; border-top:1px solid var(--line); font-size:12px; color:var(--body); display:flex; align-items:center; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; } .footer-source a {color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;} .footer-source a:hover {color:var(--accent);}
+
   .site-footer .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem 2rem; padding-block: 1.25rem; }
   .footer-identity { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
   .footer-identity .copyright { margin: 0; white-space: nowrap; }
   .site-footer nav { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
-  @media (max-width: 640px) { .site-footer .footer-inner { justify-content: center; } .footer-identity, .site-footer nav { justify-content: center; } .footer-source {justify-content:center;text-align:center;} }
+  @media (max-width: 640px) { .site-footer .footer-inner { justify-content: center; } .footer-identity, .site-footer nav { justify-content: center; } }
 </style>
