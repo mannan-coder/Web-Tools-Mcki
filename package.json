@@ -35,6 +35,7 @@
     "verify:aes-text": "node --experimental-strip-types scripts/verify-aes-text.mts",
     "verify:bcrypt-text": "node --experimental-strip-types scripts/verify-bcrypt-text.mts",
     "verify:xor-text": "node --experimental-strip-types scripts/verify-xor-text.mts",
+    "verify:morse-text": "node --experimental-strip-types scripts/verify-morse-text.mts",
     "verify:ua": "node scripts/verify-user-agent.mts",
     "verify:age": "node scripts/verify-age.mts",
     "verify:gitignore": "node scripts/verify-gitignore.mts",
