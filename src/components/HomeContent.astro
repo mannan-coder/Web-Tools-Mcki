@@ -67,6 +67,10 @@ const searchIndex = tools.map((tool) => ({
   <div class="section-heading"><h2 id="explore-title">{zh ? '探索工具' : 'Explore tool categories'}</h2><a class="text-link" href={`/${locale}/tools/`}>{t.allTools} →</a></div>
   <div class="mcki-bento mcki-unified-grid">
     {categories.map(([category,label])=><a class="mcki-feature" href={`/${locale}/category/${category}/`}><ToolIcon name={toolsInCategory(category)[0]?.icon ?? "grid"}/><strong>{label[locale]}</strong><span class="mcki-arrow" aria-hidden="true">↗</span></a>)}
+    <a class="mcki-feature" href="/en/category/seo/"><ToolIcon name="search-code"/><strong>SEO tools</strong><span class="mcki-arrow" aria-hidden="true">↗</span></a>
+    <a class="mcki-feature" href="/en/category/security/"><ToolIcon name="lock"/><strong>Security tools</strong><span class="mcki-arrow" aria-hidden="true">↗</span></a>
+    <a class="mcki-feature" href="/templates/"><ToolIcon name="file-text"/><strong>Templates</strong><span class="mcki-arrow" aria-hidden="true">↗</span></a>
+    <a class="mcki-feature" href="/learn/"><ToolIcon name="file-text"/><strong>Knowledge Center</strong><span class="mcki-arrow" aria-hidden="true">↗</span></a>
     <a class="mcki-feature" href={`/${locale}/tools/`}><ToolIcon name={popular[0].icon}/><strong>{t.allTools}</strong><span class="mcki-arrow" aria-hidden="true">↗</span></a>
   </div>
 </section>
