@@ -13,10 +13,21 @@ if (root) {
     return btoa(binary);
   };
 
+  let generation = 0;
+  const copyButton = root.querySelector<HTMLButtonElement>('[data-copy]');
+  const invalidate = () => {
+    generation++;
+    if (output) { output.textContent = ''; output.dataset.tone = ''; }
+    if (copyButton) copyButton.disabled = true;
+  };
+  root.addEventListener('input', invalidate);
+  root.addEventListener('change', invalidate);
+  invalidate();
   const show = (message: string, isError = false) => {
     if (!output) return;
     output.textContent = message;
     output.dataset.tone = isError ? 'error' : 'ok';
+    if (copyButton) copyButton.disabled = isError || !message;
   };
 
   const deriveKey = async (secret: string, salt: Uint8Array) => {
@@ -31,6 +42,8 @@ if (root) {
   };
 
   const encrypt = async () => {
+    invalidate();
+    const current = generation;
     const secret = passphrase?.value ?? '';
     const value = text?.value ?? '';
     if (secret === '') return show(zh ? '请先输入口令。' : 'Enter a passphrase first.', true);
@@ -43,10 +56,12 @@ if (root) {
     combined.set(salt);
     combined.set(iv, salt.length);
     combined.set(cipher, salt.length + iv.length);
-    show(toBase64(combined));
+    if (current === generation) show(toBase64(combined));
   };
 
   const decrypt = async () => {
+    invalidate();
+    const current = generation;
     const secret = passphrase?.value ?? '';
     const value = (text?.value ?? '').trim();
     if (secret === '') return show(zh ? '请先输入口令。' : 'Enter a passphrase first.', true);
@@ -59,13 +74,13 @@ if (root) {
       const cipher = combined.slice(28);
       const key = await deriveKey(secret, salt);
       const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
-      show(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(plain));
+      if (current === generation) show(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(plain));
     } catch {
-      show(zh ? '解密失败：口令不正确，或密文已损坏。' : 'Decryption failed: wrong passphrase or damaged ciphertext.', true);
+      if (current === generation) show(zh ? '解密失败：口令不正确，或密文已损坏。' : 'Decryption failed: wrong passphrase or damaged ciphertext.', true);
     }
   };
 
-  root.querySelector('[data-encrypt]')?.addEventListener('click', () => { void encrypt().catch(() => show('Encryption failed. Check browser crypto support and input size.', true)); });
+  root.querySelector('[data-encrypt]')?.addEventListener('click', () => { const pending = encrypt(); const current = generation; void pending.catch(() => { if (current === generation) show('Encryption failed. Check browser crypto support and input size.', true); }); });
   root.querySelector('[data-decrypt]')?.addEventListener('click', () => { void decrypt(); });
   root.querySelector('[data-copy]')?.addEventListener('click', () => {
     const value = output?.textContent ?? '';
@@ -75,7 +90,7 @@ if (root) {
       toast.textContent = zh ? '已复制' : 'Copied';
       toast.dataset.state = 'visible';
       window.setTimeout(() => { toast.dataset.state = ''; }, 2000);
-    });
+    }).catch(() => { if (toast) { toast.textContent = 'Clipboard unavailable'; toast.dataset.state = 'visible'; } });
   });
 }
 
