@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { markdownTable, normalizeEmail } from '../src/lib/text-formats.ts';
+assert.equal(normalizeEmail('  Developer+tag@Example.COM  '),'Developer+tag@example.com');
+for(const value of ['a..b@example.com','.a@example.com','a@-example.com','a@example..com','a@exa_mple.com','a@@example.com']) assert.throws(()=>normalizeEmail(value));
+assert.equal(markdownTable('Name,Value\n"A,B","x|y"'),'| Name | Value |\n| --- | --- |\n| A,B | x&#124;y |');
+assert.ok(markdownTable('Name\n"<script>"').includes('&lt;script&gt;'));
+assert.ok(markdownTable('Name\n"a\nb"').includes('a<br>b'));
+assert.throws(()=>markdownTable('a,b\nc'));
+assert.throws(()=>markdownTable('a\n"unclosed'));
+console.log('Text format checks passed');
