@@ -13,7 +13,7 @@ const zh = locale === 'zh';
     <div class="sp-fields">
       <label class="sp-field is-wide">
         <span>{zh ? 'URL' : 'URL'}</span>
-        <input class="sp-input" data-url type="text" spellcheck="false" value="https://example.com/zh/json-formatter?format=pretty&theme=dark#examples" />
+        <input class="sp-input" data-url type="text" spellcheck="false" value="https://example.com/en/json-formatter?format=pretty&theme=dark#examples" />
       </label>
     </div>
 
@@ -29,7 +29,7 @@ const zh = locale === 'zh';
     <p class="sp-hint">
       {zh
         ? '直接修改表格中的键值即可重建 URL；「去掉追踪参数」会移除 utm_*、fbclid、gclid 等常见跟踪字段。'
-        : 'Edit the table to rebuild the URL. “Strip trackers” removes common campaign parameters such as utm_*, fbclid and gclid.'}
+        : 'Edit the table to rebuild the URL. “Strip trackers” removes common campaign parameters such as utm_*, fbclid and gclid. Rebuilding may normalize URL encoding and invalidate signed URLs. Review the result before using it; not every tracking parameter can be identified.'}
     </p>
     <div class="sp-output is-scroll" data-output role="status" aria-live="polite"></div>
   </div>
