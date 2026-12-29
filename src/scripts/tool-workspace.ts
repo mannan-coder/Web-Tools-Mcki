@@ -1,3 +1,4 @@
+import { repeatText, makeSlug } from '../lib/text-generation';
 import { numberLines, wordFrequency } from '../lib/text-analysis';
 import { splitCaseWords, cleanWhitespace } from '../lib/text-cleanup';
 import { sortTextLines } from '../lib/text-sort';
@@ -390,8 +391,7 @@ if (workspace) {
         if (!value.includes(':')) throw new Error(text('Use the format username:password.', '请使用 用户名:密码 格式。'));
         setOutput(`Authorization: Basic ${utf8ToBase64(value)}`);
       } else if (slug === 'slug-generator') {
-        const slugValue = value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
-        setOutput(slugValue);
+        setOutput(makeSlug(value));
       } else if (slug === 'password-strength') {
         const checks = [value.length >= 12, /[a-z]/.test(value), /[A-Z]/.test(value), /\d/.test(value), /[^A-Za-z\d]/.test(value)];
         const score = checks.filter(Boolean).length;
@@ -540,11 +540,9 @@ if (workspace) {
         ].join('\n'));
       } else if (slug === 'text-repeater') {
         const requested = Number(workspace.querySelector<HTMLInputElement>('.repeat-count')?.value ?? '3');
-        const times = Math.max(1, Math.min(Number.isFinite(requested) ? Math.floor(requested) : 3, 1000));
         const choice = workspace.querySelector<HTMLSelectElement>('.repeat-separator')?.value ?? 'newline';
         const separator = choice === 'newline' ? '\n' : choice === 'space' ? ' ' : choice === 'comma' ? ', ' : '';
-        if (value.length * times + separator.length * (times - 1) > 2000000) throw new Error(text('Repeated output exceeds two million characters.', '重复输出过长。'));
-        setOutput(Array.from({ length: times }, () => value).join(separator));
+        setOutput(repeatText(value, requested, separator));
       } else if (slug === 'iso-week') {
         const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value.trim());
         if (!match) throw new Error(text('Enter a date such as 2026-09-28.', '请输入形如 2026-09-28 的日期。'));
