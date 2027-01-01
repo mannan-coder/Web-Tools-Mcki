@@ -52,7 +52,7 @@ const swatch = toHex(initialRgba);
   <div class="color-results" data-color-results>
     {groups.map((group) => (
       <section class="color-group" data-group={group.key}>
-        <h3>{group.title[locale]}</h3>
+        <h2>{group.title[locale]}</h2>
         <ul class="color-rows">
           {group.rows.map((row, index) => (
             <li class="color-row">
