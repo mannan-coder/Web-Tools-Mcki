@@ -4,6 +4,12 @@ on:
     branches: [development]
     paths:
       - '.github/workflows/website-quality-baseline.yml'
+      - 'scripts/audit-assets.mjs'
+      - 'scripts/audit-built-seo.mjs'
+      - 'src/**'
+      - 'public/**'
+      - 'package*.json'
+      - 'astro.config.*'
   workflow_dispatch:
 permissions:
   contents: read
