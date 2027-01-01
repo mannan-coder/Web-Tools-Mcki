@@ -45,7 +45,7 @@ export const tools: Tool[] = [
   {
     slug: 'json-formatter', category: 'json', icon: 'braces',
     title: { en: 'JSON Formatter & Validator', zh: 'JSON 格式化与校验' },
-    description: { en: "Format or minify JSON and check syntax before debugging an API response or configuration file.", zh: '在浏览器中格式化、压缩和校验 JSON。' },
+    description: { en: "Format, beautify or minify JSON and validate syntax online. Inspect API responses and configuration files before copying the result.", zh: '在浏览器中格式化、压缩和校验 JSON。' },
     keywords: ['json format', 'json validator', 'json beautifier']
   },
   {
@@ -145,7 +145,7 @@ export const tools: Tool[] = [
   {
     slug: 'base64', category: 'encoding', icon: 'binary',
     title: { en: 'Base64 Encoder and Decoder', zh: 'Base64 编码解码' },
-    description: { en: "Encode UTF-8 text as Base64 or decode Base64 back to text. Encoding does not protect confidential information.", zh: '把文本编码成 Base64，或解码回文本，正确处理 UTF-8。' },
+    description: { en: "Encode UTF-8 text to Base64 or decode Base64 back to text. Try an example online; Base64 encoding is not encryption.", zh: '把文本编码成 Base64，或解码回文本，正确处理 UTF-8。' },
     keywords: ['base64 encode', 'base64 decode', 'base64 encoder', 'text to base64', 'base64 to text'],
     tabs: [
       { id: 'base64-encode', label: { en: 'Encode', zh: '编码' }, engine: 'base64', action: 0 },
@@ -275,7 +275,7 @@ export const tools: Tool[] = [
   {
     slug: 'text-counter', category: 'text', icon: 'pilcrow',
     title: { en: 'Word & Character Counter', zh: '字符数与单词数统计' },
-    description: { en: "Count words, characters, lines and bytes to check text against publishing or application limits.", zh: '统计字符、单词、行数与字节数。' },
+    description: { en: "Count words, characters, lines and UTF-8 bytes online. Check your text against publishing limits and application requirements.", zh: '统计字符、单词、行数与字节数。' },
     keywords: ['word counter', 'character counter', 'text count']
   },
   {
@@ -649,7 +649,7 @@ export const tools: Tool[] = [
   {
     slug: 'qr-generator', category: 'image', icon: 'qr-code',
     title: { en: 'QR Code Generator', zh: '二维码生成器' },
-    description: { en: "Create QR codes with adjustable size, colors and error correction for links and printed materials.", zh: '在本地生成二维码，可自定义尺寸、容错级别与前后景色。' },
+    description: { en: "Create QR codes for links and printed materials. Customize size, colors and error correction, then check readability before sharing.", zh: '在本地生成二维码，可自定义尺寸、容错级别与前后景色。' },
     keywords: ['qr code generator', 'qrcode generator', 'text to qr']
   },
   {
@@ -667,7 +667,7 @@ export const tools: Tool[] = [
   {
     slug: 'image-converter', category: 'image', icon: 'refresh-cw',
     title: { en: 'Image Format Converter', zh: '图片格式转换' },
-    description: { en: "Convert images between PNG, JPEG and WebP to prepare assets for websites or documents.", zh: '在本地把图片在 PNG、JPEG、WebP 之间互转。' },
+    description: { en: "Convert PNG, JPEG and WebP images online. Choose the output format that fits your website, document or publishing workflow.", zh: '在本地把图片在 PNG、JPEG、WebP 之间互转。' },
     keywords: ['image converter', 'png to jpg', 'webp converter']
   },
   {
@@ -679,7 +679,7 @@ export const tools: Tool[] = [
   {
     slug: 'svg-to-datauri', category: 'image', icon: 'image',
     title: { en: 'SVG to Data URI', zh: 'SVG 转 Data URI' },
-    description: { en: "Convert SVG markup into a data URI suitable for embedding in CSS.", zh: '把 SVG 转换为可直接嵌入 CSS 的 Data URI。' },
+    description: { en: "Convert SVG markup to a data URI for CSS and embedded graphics. Copy the encoded result for use in your website or application.", zh: '把 SVG 转换为可直接嵌入 CSS 的 Data URI。' },
     keywords: ['svg to data uri', 'svg background', 'inline svg']
   },
   {
@@ -694,7 +694,7 @@ export const tools: Tool[] = [
   {
     slug: 'image-compressor', category: 'image', icon: 'minimize-2',
     title: { en: 'Image Compressor', zh: '图片压缩工具' },
-    description: { en: "Reduce image file size using quality and dimension settings, then compare the exported image.", zh: '在浏览器中按质量与尺寸压缩 JPG、PNG、WebP 图片。' },
+    description: { en: "Compress images online with adjustable quality and dimensions. Compare the exported image before using it on your website or sharing it.", zh: '在浏览器中按质量与尺寸压缩 JPG、PNG、WebP 图片。' },
     keywords: ['image compressor', 'compress jpg', 'reduce image size']
   },
   {
@@ -782,7 +782,7 @@ export const tools: Tool[] = [
     slug: 'pdf-merge', category: 'pdf', icon: 'combine',
     title: { en: 'Merge PDF', zh: '合并 PDF' },
     description: {
-      en: "Combine PDF documents in a chosen order and download a single assembled file.",
+      en: "Merge multiple PDF files into one document. Arrange files in your preferred order and download the combined PDF.",
       zh: '把多个 PDF 按你排定的顺序合并成一个文件，全程在浏览器内完成。'
     },
     keywords: ['merge pdf', 'combine pdf', 'join pdf', 'pdf 合并', '合并 pdf', 'pdf 拼接']
@@ -791,7 +791,7 @@ export const tools: Tool[] = [
     slug: 'pdf-split', category: 'pdf', icon: 'scissors',
     title: { en: 'Split PDF', zh: '拆分 PDF' },
     description: {
-      en: "Split a PDF by page ranges or intervals, or extract selected pages into separate files.",
+      en: "Split PDF files by page ranges or intervals, or extract selected pages into separate files for sharing and document organization.",
       zh: '按页码范围、每 N 页或每页一个文件拆分 PDF，也可以只提取需要的页面。'
     },
     keywords: ['split pdf', 'extract pdf pages', 'pdf splitter', 'pdf 拆分', '拆分 pdf', '提取页面', 'pdf 分页']
@@ -859,7 +859,7 @@ export const tools: Tool[] = [
     },
     keywords: ['pdf info', 'pdf metadata', 'pdf page size', 'pdf 信息', 'pdf 元数据', 'pdf 页数', 'pdf 尺寸']
   },
-  { slug: 'seo-meta-generator', category: 'developer', icon: 'file-code', title: {en: "SEO Meta Tag Generator", zh: "SEO 元标签生成器"}, description: {en: "Generate escaped HTML title, description, canonical, robots, Open Graph and social card tags from page details.", zh: "Generate escaped HTML title, description, canonical, robots, Open Graph and social card tags from page details."}, keywords: ["seo meta tag generator","canonical tag","open graph generator","social card metadata"] },
+  { slug: 'seo-meta-generator', category: 'developer', icon: 'file-code', title: {en: "SEO Meta Tag Generator", zh: "SEO 元标签生成器"}, description: {en: "Generate HTML title, meta description, canonical, robots and Open Graph tags. Copy escaped metadata for your website.", zh: "Generate escaped HTML title, description, canonical, robots, Open Graph and social card tags from page details."}, keywords: ["seo meta tag generator","canonical tag","open graph generator","social card metadata"] },
   { slug: 'robots-txt-generator', category: 'developer', icon: 'bot', title: {en: "Robots.txt Generator", zh: "Robots.txt 生成器"}, description: {en: "Create a single crawler rule group with Allow and Disallow paths, optional sitemap URLs, duplicate removal and rule warnings.", zh: "Create a single crawler rule group with Allow and Disallow paths, optional sitemap URLs, duplicate removal and rule warnings."}, keywords: ["robots txt generator","crawler rules","robots allow disallow","sitemap directive"] },
   { slug: 'xml-sitemap-generator', category: 'developer', icon: 'layout-grid', title: {en: "XML Sitemap Generator", zh: "XML 网站地图生成器"}, description: {en: "Convert up to 5,000 unique absolute page URLs on one origin into an escaped UTF-8 XML sitemap, with validation and duplicate removal.", zh: "Convert up to 5,000 unique absolute page URLs on one origin into an escaped UTF-8 XML sitemap, with validation and duplicate removal."}, keywords: ["xml sitemap generator","url list sitemap","generate sitemap xml","sitemap duplicate urls"] },
 ];
