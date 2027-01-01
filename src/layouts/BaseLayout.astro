@@ -27,7 +27,12 @@ const { locale, title, description, pathname, noindex = false, singleLanguage = 
  * 两处会分叉。改成从 Astro.site 取之后，全站只有一条来源。
  */
 const origin = Astro.site?.toString() ?? 'http://localhost:4321';
-const canonical = new URL(pathname, origin).toString();
+// Static directory routes use trailing slashes, matching Astro's sitemap.
+const canonicalUrl = new URL(pathname, origin);
+if (!canonicalUrl.pathname.endsWith('/') && !/\.[^/]+$/.test(canonicalUrl.pathname)) {
+  canonicalUrl.pathname += '/';
+}
+const canonical = canonicalUrl.toString();
 const homeUrl = new URL('/', origin).href;
 const graph: Record<string,unknown>[] = [
  {'@type':'Organization','@id':homeUrl+'#organization',name:'MCKI',url:homeUrl},
