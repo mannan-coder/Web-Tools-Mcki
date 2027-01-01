@@ -99,10 +99,11 @@ const metadataReview=metadata.filter(p=>p.titleLength>65||p.titleLength<20||p.de
 writeFileSync('release-report/seo-metadata.json',JSON.stringify({pages:metadata,review:metadataReview,notes:'Length thresholds are editorial review hints, not Google ranking requirements.'},null,2));
 console.log('Metadata inventory:',metadata.length,'pages; length review:',metadataReview.length);
 console.table(metadataReview.map(({page,titleLength,descriptionLength})=>({page,titleLength,descriptionLength})));
-const headingReview=expected.map(raw=>pages.get(normalize(raw))).filter(Boolean).map(p=>({page:p.path,headings:p.headings,review:p.headings.filter((h,i,a)=>!h.text||(i>0&&h.level>a[i-1].level+1))})).filter(p=>p.review.length);
-writeFileSync('release-report/seo-headings.json',JSON.stringify({review:headingReview},null,2));
-console.log('Heading hierarchy review:',headingReview.length,'pages');
-console.table(headingReview.map(p=>({page:p.page,flags:p.review.length})));
+const headingInventory=expected.map(raw=>pages.get(normalize(raw))).filter(Boolean).map(p=>({page:p.path,h1Count:p.h1,headings:p.headings,review:p.headings.flatMap((h,i,a)=>{const flags=[];if(!h.text)flags.push('empty-heading');if(i===0&&h.level!==1)flags.push('first-heading-not-h1');if(i>0&&h.level>a[i-1].level+1)flags.push('skipped-heading-level');return flags.map(kind=>({kind,index:i,level:h.level,text:h.text}));})}));
+const headingReview=headingInventory.filter(p=>p.review.length||p.h1Count!==1);
+writeFileSync('release-report/seo-headings.json',JSON.stringify({totalExpected:expected.length,audited:headingInventory.length,passed:headingInventory.length-headingReview.length,flagged:headingReview.length,pages:headingInventory,review:headingReview},null,2));
+console.log('Heading hierarchy review:',headingInventory.length,'audited;',headingReview.length,'flagged pages');
+console.table(headingReview.map(p=>({page:p.page,h1Count:p.h1Count,flags:p.review.length})));
 writeFileSync('release-report/seo-html.json',JSON.stringify({origin,htmlPages:pages.size,sitemapRoutes:expected.length,reachable:seen.size,issues},null,2));
 console.log('HTML pages:',pages.size,'Sitemap routes:',expected.length,'Issues:',issues.length);
 if(issues.length){console.error('See release-report/seo-html.json');process.exitCode=1;}else console.log('Production HTML checks passed');
