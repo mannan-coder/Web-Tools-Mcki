@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { articleRevisionSnapshot } from './src/data/article-history.ts';
 
 /**
  * Collapses the sitemap into a single `/sitemap.xml`.
@@ -59,6 +60,11 @@ export default defineConfig({
   // plugin has written its files.
   integrations: [
     sitemap({
+      serialize: (item) => {
+        const match = new URL(item.url).pathname.match(/^\/learn\/([a-z0-9-]+)\/?$/);
+        const lastmod = match && articleRevisionSnapshot[match[1]];
+        return lastmod ? { ...item, lastmod } : item;
+      },
       // 排除首页切片（它另有 singleSitemap 处理）与后台页。
       // 后台是内部工具、页面里没有任何数据，被收录只会让搜索结果出现一个空壳；
       // 页面 meta 也标了 noindex，robots.txt 另有 Disallow。三处都要 —— 少一处
