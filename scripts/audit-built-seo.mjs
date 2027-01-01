@@ -28,17 +28,26 @@ const sitemapFile=join(root,'sitemap.xml');
 if(!existsSync(sitemapFile))report('/sitemap.xml','missing-sitemap','Build did not produce sitemap.xml');
 else {
  const submitted=new Set();
- for(const [,loc] of readFileSync(sitemapFile,'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)){
+ const xml=readFileSync(sitemapFile,'utf8');
+ const urlBlocks=[...xml.matchAll(/<url(?:\s[^>]*)?>[\s\S]*?<\/url>/g)];
+ const locs=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)];
+ if(!/<urlset\b[^>]*xmlns=["']http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9["'][^>]*>[\s\S]*<\/urlset>\s*$/.test(xml))report('/sitemap.xml','sitemap-structure','Expected sitemap protocol urlset');
+ if(urlBlocks.length!==locs.length||urlBlocks.some(m=>[...m[0].matchAll(/<loc>[^<]+<\/loc>/g)].length!==1))report('/sitemap.xml','sitemap-structure','Each URL entry must contain exactly one loc');
+ if(locs.length>50000||Buffer.byteLength(xml)>52428800)report('/sitemap.xml','sitemap-limit','Sitemap exceeds protocol limits');
+ for(const [,loc] of locs){
   try{
    const url=new URL(decode(loc));
    if(url.origin!==origin||url.search||url.hash){report('/sitemap.xml','invalid-sitemap-url',loc);continue;}
    const path=normalize(decodeURIComponent(url.pathname));
    if(submitted.has(path))report('/sitemap.xml','duplicate-sitemap-url',loc);
    submitted.add(path);
+   const page=pages.get(path);
+   if(page?.canon.length===1&&page.canon[0].href!==url.href)report('/sitemap.xml','sitemap-canonical-mismatch',loc+' != '+page.canon[0].href);
    if(!expectedSet.has(path))report('/sitemap.xml','unexpected-static-sitemap-url',loc);
   }catch{report('/sitemap.xml','invalid-sitemap-url',loc);}
  }
  for(const path of expectedSet)if(!submitted.has(path))report('/sitemap.xml','missing-static-sitemap-url',path);
+ for(const [path,page] of pages)if(!page.noindex&&!submitted.has(path)&&path!=='/404.html')report(path,'indexable-page-not-submitted','Review HTML page omitted from sitemap');
 }
 const robotsFile=join(root,'robots.txt');
 if(!existsSync(robotsFile))report('/robots.txt','missing-robots','Build did not produce robots.txt');
