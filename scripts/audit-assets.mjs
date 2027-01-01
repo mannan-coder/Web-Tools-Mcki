@@ -11,3 +11,17 @@ mkdirSync('release-report',{recursive:true});writeFileSync('release-report/asset
 console.table(assets.slice(0,20));
 if(warnings.length){console.log('Assets exceeding review budgets:');console.table(warnings.map(({file,bytes,gzip,brotli})=>({file,bytes,gzip,brotli})));}
 console.log('Asset budget warnings:',warnings.length,'(review required; not a release failure)');
+
+
+ // Identify direct initial asset references per generated HTML route.
+const heavy = new Set(warnings.map(a=>a.file));
+const routes = files.filter(f=>f.file.endsWith('.html')).map(f=>{
+  const html=readFileSync(f.path,'utf8');
+  const refs=[...html.matchAll(/(?:src|href)=["']([^"']+)["']/gi)].map(m=>m[1]);
+  const initial=[...new Set(refs.map(ref=>ref.split(/[?#]/)[0].replace(/^\//,'')))].filter(ref=>heavy.has(ref));
+  return {route:f.file,initialHeavyAssets:initial};
+});
+const affected=routes.filter(r=>r.initialHeavyAssets.length);
+writeFileSync('release-report/asset-routes.json',JSON.stringify({scope:'Direct HTML references only; excludes transitive imports and runtime requests',routes,affected},null,2));
+console.log('Routes directly referencing heavy assets:',affected.length);
+console.table(affected.slice(0,20));
