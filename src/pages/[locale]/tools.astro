@@ -10,7 +10,7 @@ const zh=locale==='zh';
 const home=homePath(locale);
 const categories=categoryEntries();
 ---
-<BaseLayout locale={locale} title={zh?'全部工具 | MCKI':'All online tools | MCKI'} description={zh?'浏览和搜索全部在线工具。':'Browse and search the complete MCKI directory of JSON, text, developer, image, PDF and calculator utilities.'} pathname={`/${locale}/tools/`}>
+<BaseLayout locale={locale} title={zh?'全部工具 | MCKI':'Free Online Tools Directory | MCKI'} description={zh?'浏览和搜索全部在线工具。':'Find free JSON, PDF, image, text, SEO and developer tools in one searchable directory. Choose a utility for your task without signing up.'} pathname={`/${locale}/tools/`}>
 <div class="tool-page-shell"><article class="tool-page">
 <nav aria-label="Breadcrumb"><a href={home}>Home</a> › <span aria-current="page">{zh?'全部工具':'All tools'}</span></nav>
 <a class="mcki-back" href={home+'#explore-title'}>← {zh?'返回分类':'Back to categories'}</a>
