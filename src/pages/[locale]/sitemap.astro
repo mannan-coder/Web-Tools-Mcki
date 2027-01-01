@@ -10,7 +10,7 @@ const chinese = locale === 'zh';
 const brand = brands[locale].brand;
 ---
 
-<BaseLayout locale={locale} title={chinese ? `站点地图｜${brand}` : `Sitemap | ${brand}`} description={chinese ? `浏览${brand}的全部在线工具和站点页面。` : `Browse every online tool and site page on ${brand}.`} pathname={`/${locale}/sitemap`}>
+<BaseLayout locale={locale} title={chinese ? `站点地图｜${brand}` : `Browse All Online Tools & Site Pages | ${brand}`} description={chinese ? `浏览${brand}的全部在线工具和站点页面。` : `Find online tools by category and browse guides, resources and site pages using the ${brand} HTML sitemap.`} pathname={`/${locale}/sitemap`}>
   <article class="legal-page info-page sitemap-page">
     <header class="info-hero"><p class="eyebrow">{chinese ? '工具栈' : 'MCKI'}</p>
     <h1>{chinese ? '站点地图' : 'Sitemap'}</h1>
