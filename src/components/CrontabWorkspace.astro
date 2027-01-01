@@ -87,9 +87,9 @@ const specials: Array<{ token: string; text: string }> = [
     <div class="crontab-details-body">
       {dialectOrder.map((dialect) => (
         <div data-crontab-panel={dialect} hidden={dialect !== 'linux'}>
-          <h3>{text.layout}</h3>
+          <h2>{text.layout}</h2>
           <pre class="crontab-diagram">{cronDialects[dialect].diagram[locale].join('\n')}</pre>
-          <h3>{text.rules}</h3>
+          <h2>{text.rules}</h2>
           <div class="crontab-table-wrap">
             <table class="crontab-table">
               <thead>
@@ -117,7 +117,7 @@ const specials: Array<{ token: string; text: string }> = [
         </div>
       ))}
 
-      <h3>{text.specialTitle}</h3>
+      <h2>{text.specialTitle}</h2>
       <ul class="crontab-specials">
         {specials.map((item) => (
           <li><code>{item.token}</code> — {item.text}</li>
