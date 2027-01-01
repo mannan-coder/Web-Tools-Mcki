@@ -21,7 +21,11 @@ jobs:
           npm view wrangler version
           npm view miniflare version
       - name: Resolve non-breaking updates
-        run: npm audit fix --package-lock-only --ignore-scripts
+        run: |
+          npm pkg set 'overrides.ws=8.23.4'
+          npm install --package-lock-only --ignore-scripts
+          npm audit fix --package-lock-only --ignore-scripts
+          git diff --stat
       - name: Install resolved dependencies
         run: npm ci
       - name: Verify security
@@ -31,7 +35,9 @@ jobs:
           npm run verify:supply-chain
           npm run verify:release-safety
       - name: Regression checks
-        run: npm run check:all
+        run: |
+          npm run check:all
+          npm run build
       - name: Preserve verified candidate
         uses: actions/upload-artifact@v4
         with:
