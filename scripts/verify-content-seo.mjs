@@ -4,6 +4,7 @@ import {studioGuides} from '../src/data/studio-guides.ts';
 import {topics} from '../src/data/topics.ts';
 import {articleReferences} from '../src/data/article-references.ts';
 import {articles} from '../src/data/articles.ts';
+import {articleCreated,articleRevisionSnapshot} from '../src/data/article-history.ts';
 import {sitemapPaths,renderSitemap} from '../server/lib/dynamic-sitemap.ts';
 import {readFileSync} from 'node:fs';
 const normalize=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
@@ -15,7 +16,7 @@ for(const locale of ['en']){
 unique(articles.map(a=>a.title),'Duplicate article titles');
 unique(articles.map(a=>a.intro),'Duplicate article introductions');
 const paths=sitemapPaths([],[]);
-for(const t of tools){assert(studioGuides[t.slug]); for(const l of ['en'])assert(paths.includes(`/${l}/${t.slug}`));}
+for(const t of tools){assert(studioGuides[t.slug]); for(const l of ['en'])assert(paths.includes(`/${l}/${t.slug}/`));}
 for(const a of articles){assert(paths.includes(`/learn/${a.slug}/`)); for(const slug of a.tools)assert(tools.some(t=>t.slug===slug));}
 assert(!paths.some(p=>/^\/zh(?:\/|$)/.test(p)));assert(!paths.includes('/en/'));assert(!paths.includes('/admin/'));
 const layout=readFileSync(new URL('../src/layouts/BaseLayout.astro',import.meta.url),'utf8');
@@ -24,6 +25,17 @@ assert(layout.includes('const adsEnabled = false'));assert(layout.includes('cons
 
 unique(tools.map(t=>t.slug),'Duplicate tool slugs');
 unique(articles.map(a=>a.slug),'Duplicate article slugs');
+const articleSlugs=articles.map(a=>a.slug).sort();
+for(const registry of [articleCreated,articleRevisionSnapshot]) assert.deepEqual(Object.keys(registry).sort(),articleSlugs,'Article date registry mismatch');
+for(const slug of articleSlugs){
+ const created=articleCreated[slug], revised=articleRevisionSnapshot[slug];
+ assert(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(created),'Invalid creation timestamp: '+slug);
+ assert(/^\d{4}-\d{2}-\d{2}$/.test(revised),'Invalid revision date: '+slug);
+ assert.equal(new Date(created).toISOString().replace('.000Z','Z'),created,'Invalid calendar timestamp: '+slug);
+ assert.equal(new Date(revised).toISOString().slice(0,10),revised,'Invalid calendar date: '+slug);
+ assert(created.slice(0,10)<=revised && Date.parse(revised)<=Date.now(),'Invalid article date order: '+slug);
+}
+console.log('Article date coverage and chronology verified: '+articleSlugs.length);
 for(const a of articles){assert(a.sections.length>=3, 'Incomplete article: '+a.slug);assert(a.tools.length>=2,'Missing contextual links: '+a.slug);unique(a.sections.map(s=>s[0]),'Repeated article headings: '+a.slug);for(const [heading,body] of a.sections){assert(heading.trim()&&body.trim(),'Empty article section: '+a.slug);}}
 const linkedTools=new Set(articles.flatMap(a=>a.tools));
 console.log('Editorial link coverage: '+linkedTools.size+'/'+tools.length+' tools');
