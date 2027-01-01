@@ -81,6 +81,11 @@ for(const raw of expected){
 const seen=new Set(), queue=['/'];while(queue.length){const p=queue.pop();if(seen.has(p))continue;seen.add(p);for(const t of graph.get(p)||[])queue.push(t);}
 for(const raw of expected)if(!seen.has(normalize(raw)))report(raw,'unreachable','Not reachable from home through audited HTML pages');
 mkdirSync('release-report',{recursive:true});
+const metadata=expected.map(raw=>pages.get(normalize(raw))).filter(Boolean).map(p=>({page:p.path,title:p.title,titleLength:[...p.title].length,description:p.description,descriptionLength:[...p.description].length}));
+const metadataReview=metadata.filter(p=>p.titleLength>65||p.titleLength<20||p.descriptionLength>165||p.descriptionLength<70);
+writeFileSync('release-report/seo-metadata.json',JSON.stringify({pages:metadata,review:metadataReview,notes:'Length thresholds are editorial review hints, not Google ranking requirements or release failures.'},null,2));
+console.log('Metadata inventory:',metadata.length,'pages; length review:',metadataReview.length);
+console.table(metadataReview.map(({page,titleLength,descriptionLength})=>({page,titleLength,descriptionLength})));
 writeFileSync('release-report/seo-html.json',JSON.stringify({origin,htmlPages:pages.size,sitemapRoutes:expected.length,reachable:seen.size,issues},null,2));
 console.log('HTML pages:',pages.size,'Sitemap routes:',expected.length,'Issues:',issues.length);
 if(issues.length){console.error('See release-report/seo-html.json');process.exitCode=1;}else console.log('Production HTML checks passed');
