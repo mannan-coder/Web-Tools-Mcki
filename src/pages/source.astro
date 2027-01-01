@@ -2,6 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
 ---
-<BaseLayout locale="en" title="Source and legal | MCKI" description="Source code, software license and upstream attribution for MCKI." pathname="/source/" singleLanguage={true}>
+<BaseLayout locale="en" title="Source and legal | MCKI" description="Review MCKI’s source code, software licensing terms and upstream project attribution, with links to the public repository and license." pathname="/source/" singleLanguage={true}>
 <article class="legal-page info-page"><header class="info-hero"><h1>Source and legal</h1><p>Software licensing and attribution.</p></header><div class="info-body"><section><h2>Source code</h2><p>MCKI is based on Toolstack by <a href="https://github.com/onblog">Martin (onblog)</a> and includes additional modifications.</p><p><a href={site.repository}>Access the MCKI source repository</a> and read the <a href={`${site.repository}/blob/HEAD/LICENSE`}>AGPL-3.0 license</a>.</p><p><a href="https://github.com/onblog/toolstack">Original Toolstack project</a>.</p></section></div></article>
 </BaseLayout>
