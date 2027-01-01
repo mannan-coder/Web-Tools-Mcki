@@ -35,6 +35,8 @@ jobs:
           npm run verify:supply-chain
           npm run verify:release-safety
       - name: Regression checks
+        env:
+          SITE_URL: https://mcki.site
         run: |
           npm run check:all
           npm run build
