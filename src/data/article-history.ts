@@ -37,3 +37,43 @@ export const articleCreated: Record<string,string> = {
   "robots-and-indexing-checklist": "2026-12-26T10:57:48Z",
   "xml-sitemap-release-checklist": "2026-12-26T10:57:48Z"
 };
+
+// Latest observed content change between audited daily snapshots (UTC).
+export const articleRevisionSnapshot: Record<string,string> = {
+  "debug-json": "2026-12-28",
+  "prepare-images": "2026-12-28",
+  "safe-pdf-workflow": "2026-12-28",
+  "encoding-vs-encryption": "2026-12-28",
+  "understand-percentages": "2026-12-28",
+  "csv-data-checklist": "2026-12-28",
+  "timestamp-timezones": "2026-12-28",
+  "qr-code-print-check": "2026-12-28",
+  "jwt-inspection": "2026-12-28",
+  "text-length-and-unicode": "2026-12-28",
+  "regex-test-cases": "2026-12-28",
+  "web-image-delivery": "2026-12-28",
+  "http-url-debugging": "2026-12-28",
+  "pdf-export-verification": "2026-12-28",
+  "configuration-conversion": "2026-12-28",
+  "text-cleanup-workflow": "2026-12-28",
+  "character-representation": "2026-12-28",
+  "font-assets-for-web": "2026-12-28",
+  "calendar-and-estimates": "2026-12-28",
+  "network-lookup-limits": "2026-12-28",
+  "development-release-checklist": "2026-12-28",
+  "identifiers-and-integrity": "2026-12-29",
+  "image-assets-and-print": "2026-12-28",
+  "csv-import-troubleshooting": "2026-12-28",
+  "pdf-application-package": "2026-12-28",
+  "website-image-budget": "2026-12-28",
+  "date-time-api-checklist": "2026-12-28",
+  "qr-code-campaign-checklist": "2026-12-28",
+  "json-contract-testing": "2026-12-28",
+  "password-storage-basics": "2026-12-29",
+  "responsive-icon-checklist": "2026-12-28",
+  "loan-estimate-comparison": "2026-12-28",
+  "markdown-publishing-review": "2026-12-28",
+  "seo-metadata-before-publishing": "2026-12-28",
+  "robots-and-indexing-checklist": "2026-12-28",
+  "xml-sitemap-release-checklist": "2026-12-28"
+};
