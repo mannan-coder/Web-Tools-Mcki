@@ -40,6 +40,54 @@ else {
  }
  for(const path of expectedSet)if(!submitted.has(path))report('/sitemap.xml','missing-static-sitemap-url',path);
 }
+const robotsFile=join(root,'robots.txt');
+if(!existsSync(robotsFile))report('/robots.txt','missing-robots','Build did not produce robots.txt');
+else {
+ const rules=readFileSync(robotsFile,'utf8').split(/\r?\n/).map(line=>line.split('#')[0].trim()).filter(Boolean);
+ const expectedRules=['User-agent: *','Allow: /','Disallow: /admin','Disallow: /api/','Disallow: /api, descriptions=new Map(), graph=new Map();
+for(const raw of expected){
+ const path=normalize(raw), p=pages.get(path);
+ if(!p){report(path,'missing-page','Sitemap route has no HTML file');continue;}
+ if(p.noindex)report(path,'noindex','Sitemap page is noindex');
+ if(!p.title)report(path,'title','Missing title');
+ if(!p.description.trim())report(path,'description','Missing description');
+ if(p.h1!==1)report(path,'heading','Expected one H1, found '+p.h1);
+ if(!p.lang?.trim())report(path,'language','Missing HTML language');
+ if(p.missingAlt)report(path,'missing-alt',p.missingAlt+' image(s) without alt attributes');
+ for(const [value,map,kind] of [[p.title,titles,'duplicate-title'],[p.description,descriptions,'duplicate-description']]){
+ const key=value.trim().toLowerCase().replace(/\s+/g,' ');if(!key)continue;
+ if(map.has(key))report(path,kind,map.get(key));else map.set(key,path);
+ }
+ if(p.canon.length!==1)report(path,'canonical','Expected one canonical');
+ else {try{const u=new URL(p.canon[0].href);if(u.origin!==origin||normalize(u.pathname)!==path||u.search||u.hash)report(path,'canonical',u.href);}catch{report(path,'canonical','Invalid URL');}}
+ for(const m of p.html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+ if(attrs(m[1]).type==='application/ld+json'){try{JSON.parse(m[2]);}catch{report(path,'json-ld','Invalid JSON syntax');}}
+ }
+ const edges=new Set();graph.set(path,edges);
+ for(const href of p.links){try{
+ const u=new URL(href,origin+raw);if(u.origin!==origin)continue;
+ const target=normalize(decodeURIComponent(u.pathname));
+ if(pages.has(target)){
+  edges.add(target);
+  // Empty fragments and browser text fragments are not traditional element anchors.
+  if(u.hash.length>1&&!u.hash.includes(':~:text=')){
+   const fragment=decodeURIComponent(u.hash.slice(1));
+   if(!pages.get(target).ids.has(fragment))report(path,'broken-fragment',href);
+  }
+ }
+ else if(!paths.has(target)&&!paths.has(target+'.html'))report(path,'broken-link',href);
+ }catch{report(path,'invalid-link',href);}}
+}
+const seen=new Set(), queue=['/'];while(queue.length){const p=queue.pop();if(seen.has(p))continue;seen.add(p);for(const t of graph.get(p)||[])queue.push(t);}
+for(const raw of expected)if(!seen.has(normalize(raw)))report(raw,'unreachable','Not reachable from home through audited HTML pages');
+mkdirSync('release-report',{recursive:true});
+writeFileSync('release-report/seo-html.json',JSON.stringify({origin,htmlPages:pages.size,sitemapRoutes:expected.length,reachable:seen.size,issues},null,2));
+console.log('HTML pages:',pages.size,'Sitemap routes:',expected.length,'Issues:',issues.length);
+if(issues.length){console.error('See release-report/seo-html.json');process.exitCode=1;}else console.log('Production HTML checks passed');
+,'Sitemap: '+origin+'/sitemap.xml'];
+ for(const rule of expectedRules)if(!rules.includes(rule))report('/robots.txt','crawl-policy', 'Missing expected rule: '+rule);
+ for(const rule of rules)if(!expectedRules.includes(rule))report('/robots.txt','crawl-policy','Unexpected directive requires review: '+rule);
+}
 const titles=new Map(), descriptions=new Map(), graph=new Map();
 for(const raw of expected){
  const path=normalize(raw), p=pages.get(path);
