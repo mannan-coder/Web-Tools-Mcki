@@ -1,3 +1,4 @@
+import { articleRevisionSnapshot } from '../../src/data/article-history.ts';
 import { topics } from '../../src/data/topics.ts';
 import { categories, tools } from '../../src/data/tools.ts';
 import { articles } from '../../src/data/articles.ts';
@@ -10,5 +11,5 @@ export function sitemapPaths(disabled:readonly string[], published:readonly stri
 }
 export function renderSitemap(origin:string, disabled:readonly string[], published:readonly string[]):string{
  const base=new URL(origin); if(!['https:','http:'].includes(base.protocol))throw new Error('Invalid site origin');
- return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemapPaths(disabled,published).map(p=>`<url><loc>${xml(new URL(p,base.origin).href)}</loc></url>`).join('\n')+'\n</urlset>';
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemapPaths(disabled,published).map(p=>{const match=p.match(/^\/learn\/([a-z0-9-]+)\/$/);const lastmod=match&&articleRevisionSnapshot[match[1]];return `<url><loc>${xml(new URL(p,base.origin).href)}</loc>${lastmod?`<lastmod>${xml(lastmod)}</lastmod>`:""}</url>`;}).join('\n')+'\n</urlset>';
 }
