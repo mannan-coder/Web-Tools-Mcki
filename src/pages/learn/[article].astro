@@ -7,6 +7,85 @@ import { articles } from '../../data/articles';
 import { tools } from '../../data/tools';
 export function getStaticPaths(){return articles.map(article=>({params:{article:article.slug},props:{article}}));}
 const {article}=Astro.props;
+const seoOverrides: Record<string, [string, string]> = {
+  "debug-json": [
+    "How to Fix Malformed JSON and API Responses",
+    "Find JSON syntax errors, inspect unexpected API responses and verify corrected payloads with a repeatable debugging workflow."
+  ],
+  "prepare-images": [
+    "Choose Image Formats, Sizes and Compression",
+    "Learn when to crop, resize, convert and compress images for websites while balancing visual quality and download size."
+  ],
+  "safe-pdf-workflow": [
+    "How to Merge and Organize PDFs Safely",
+    "Combine PDF files, arrange pages and verify the finished document before submitting it. Keep original files intact."
+  ],
+  "encoding-vs-encryption": [
+    "Encoding vs Hashing vs Encryption",
+    "Understand the differences between encoding, hashing and encryption, with practical examples and important security limitations."
+  ],
+  "understand-percentages": [
+    "How to Calculate Percentages Correctly",
+    "Calculate discounts, price increases and percentage changes with practical examples that explain which formula to use."
+  ],
+  "csv-data-checklist": [
+    "CSV Export and Import Checklist",
+    "Prepare CSV files for reliable imports. Check identifiers, separators, columns and values before migrating spreadsheet data."
+  ],
+  "timestamp-timezones": [
+    "Convert Unix Timestamps and Time Zones",
+    "Convert Unix timestamps between seconds and milliseconds, interpret UTC dates and avoid common time zone errors in applications."
+  ],
+  "qr-code-print-check": [
+    "How to Check QR Codes Before Printing",
+    "Prepare a printable QR code, check its destination and dimensions, and test physical readability before distributing it."
+  ],
+  "jwt-inspection": [
+    "How to Inspect JWT Claims Safely",
+    "Inspect JWT claims and expiration dates to troubleshoot API errors. Understand why decoding a token does not verify its signature."
+  ],
+  "web-image-delivery": [
+    "Responsive Images for Faster Websites",
+    "Choose image formats and dimensions for responsive websites, reduce download sizes and check visual quality before publishing."
+  ],
+  "configuration-conversion": [
+    "Convert XML, YAML, TOML and Properties Files",
+    "Use a configuration migration checklist to compare converted values, preserve meaning and identify format-specific limitations."
+  ],
+  "text-cleanup-workflow": [
+    "Clean and Format Text for Publishing",
+    "Prepare lists, headings and reusable text for publishing while checking whitespace, formatting and preservation of meaning."
+  ],
+  "character-representation": [
+    "Understand Text Encoding, Characters and Bytes",
+    "Diagnose text encoding problems with reproducible examples and understand the difference between characters, bytes and reversible conversions."
+  ],
+  "font-assets-for-web": [
+    "Prepare and Optimize Web Font Files",
+    "Reduce web font payloads while preserving required characters, readable typography and applicable font licensing rights."
+  ],
+  "network-lookup-limits": [
+    "Understand Network and Contact Lookup Results",
+    "Interpret public network and contact lookup results carefully, and understand what identifiers can and cannot establish."
+  ],
+  "development-release-checklist": [
+    "Code and Configuration Release Checklist",
+    "Review formatting, configuration and repository hygiene before releasing small code changes with a practical verification checklist."
+  ],
+  "identifiers-and-integrity": [
+    "Identifiers, Hashes and Data Integrity",
+    "Compare random identifiers, hashes and keyed authentication to understand their different roles in application data integrity."
+  ],
+  "responsive-icon-checklist": [
+    "Create Readable Favicons and App Icons",
+    "Create recognizable favicons and app icons, inspect small-size exports and verify deployed icon references before publishing."
+  ],
+  "loan-estimate-comparison": [
+    "Compare Loan Payments and Total Borrowing Cost",
+    "Compare fictional fixed-rate loan schedules and see how repayment terms affect monthly payments and total borrowing costs."
+  ]
+};
+const [seoTitle, seoDescription] = seoOverrides[article.slug] ?? [article.title, article.intro];
 const references=articleReferences[article.slug]??[];
 const topic=topics.find(t=>t.categories.includes(article.category));
 const headings = article.sections.map(([heading], index)=>({heading,id:`section-${index+1}`}));
@@ -16,7 +95,7 @@ const words= [article.intro,...article.sections.map(s=>s[1])].join(" ").trim().s
 const canonical = new URL(`/learn/${article.slug}/`,Astro.site ?? 'https://mcki.site').href;
 const structured = JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:article.title,description:article.intro,inLanguage:'en',wordCount:words,mainEntityOfPage:canonical,author:{'@type':'Organization','@id':new URL('/',canonical).href+'#organization',name:'MCKI',url:new URL('/en/about/',canonical).href},publisher:{'@id':new URL('/',canonical).href+'#organization'}}).replace(/</g,'\\u003c');
 ---
-<BaseLayout locale="en" title={`${article.title} | MCKI`} description={article.intro} pathname={`/learn/${article.slug}/`} singleLanguage={true} ogType="article" breadcrumbs={[{name:"Home",path:"/"},{name:"Knowledge center",path:"/learn/"},...(topic?[{name:topic.name,path:`/learn/topic/${topic.slug}/`}]:[]),{name:article.title,path:`/learn/${article.slug}/`}]}>
+<BaseLayout locale="en" title={`${seoTitle} | MCKI`} description={seoDescription} pathname={`/learn/${article.slug}/`} singleLanguage={true} ogType="article" breadcrumbs={[{name:"Home",path:"/"},{name:"Knowledge center",path:"/learn/"},...(topic?[{name:topic.name,path:`/learn/topic/${topic.slug}/`}]:[]),{name:article.title,path:`/learn/${article.slug}/`}]}>
 <script type="application/ld+json" set:html={structured} />
 <article class="legal-page info-page knowledge-article"><header class="info-hero"><a href="/learn/">← Knowledge center</a><p class="eyebrow">{topic ? <a href={`/learn/topic/${topic.slug}/`}>{topic.name}</a> : article.category}</p><h1>{article.title}</h1><p>{article.intro}</p><p class="article-byline">Published by <a rel="author" href="/en/about/">MCKI</a> · {Math.max(1,Math.ceil(words/220))} min read · <a href="/editorial-standards/">Editorial standards and corrections</a></p></header><div class="info-body"><nav aria-label="Article contents" class="article-contents"><h2>Table of contents</h2><ol>{headings.map(({heading,id})=><li><a href={`#${id}`}>{heading}</a></li>)}{references.length>0 && <li><a href="#technical-references">Technical references</a></li>}<li><a href="#related-tools">Related tools</a></li>{related.length>0 && <li><a href="#continue-reading">Continue reading</a></li>}</ol></nav>{article.sections.map(([heading,body],index)=><section id={headings[index].id}><h2>{heading}</h2>{body.split(/\n\s*\n/).filter(Boolean).map(paragraph=><p>{paragraph}</p>)}</section>)}{references.length>0 && <section id="technical-references"><h2>Further reading and technical references</h2><p>Consult these resources for specifications and implementation details.</p><ul>{references.map(([name,url])=><li><a href={url}>{name}</a></li>)}</ul></section>}<section id="related-tools"><h2>Related tools</h2><ul>{article.tools.map(slug=><li><a href={`/en/${slug}`}>{tools.find(t=>t.slug===slug)?.title.en}</a></li>)}</ul></section>{related.length>0 && <section id="continue-reading"><h2>Continue reading</h2><div class="article-related-grid">{related.map(({article:a})=><a href={`/learn/${a.slug}/`}><ToolIcon name={tools.find(t=>t.slug===a.tools[0])?.icon??"grid"}/><strong>{a.title}</strong><span>{a.intro}</span><small>Read article →</small></a>)}</div></section>}</div></article>
 </BaseLayout>
