@@ -5,9 +5,40 @@ import { tools } from '../../data/tools';
 import { workflows } from '../../data/task-workflows';
 export function getStaticPaths(){return workflows.map(w=>({params:{workflow:w.slug},props:{w}}));}
 const {w}=Astro.props;
+const seoMetadata: Record<string,[string,string]> = {
+  "qr-print": [
+    "Prepare QR Codes for Printing",
+    "Generate a QR code, verify its destination and check a printed proof with a practical checklist before distributing your materials."
+  ],
+  "loan-comparison": [
+    "Compare Loan Payments & Total Costs",
+    "Compare loan estimates using consistent terms, check fees and review total repayment rather than monthly payments alone."
+  ],
+  "csv-import": [
+    "CSV Import Preparation Checklist",
+    "Check CSV columns, leading zeros, quoted delimiters and encoding. Validate a small sample before importing your full dataset."
+  ],
+  "date-time": [
+    "Troubleshoot Dates & Unix Timestamps",
+    "Check timestamp units, source time zones and calendar boundaries with a practical date and time troubleshooting workflow."
+  ],
+  "documentation": [
+    "Documentation Publishing Checklist",
+    "Prepare Markdown tables, preview rendered documentation and check links, commands and examples before publishing."
+  ],
+  "website-icons": [
+    "Website Favicon & App Icon Checklist",
+    "Generate favicon and app icon assets, inspect exported dimensions and check readability in the target browser."
+  ],
+  "password-hashes": [
+    "Practice Password Hashing with bcrypt",
+    "Explore bcrypt hashing and verification using fictional credentials, and understand the limits of browser-based password practice."
+  ]
+};
+const [seoTitle, seoDescription] = seoMetadata[w.slug] ?? [w.title,w.checks.join('. ')+'.'];
 const guide=articles.find(a=>a.slug===w.guide);
 ---
-<BaseLayout locale="en" singleLanguage={true} title={w.title+' | MCKI'} description={w.checks.join('. ')+'.'} pathname={'/workflows/'+w.slug+'/'}>
+<BaseLayout locale="en" singleLanguage={true} title={seoTitle+' | MCKI'} description={seoDescription} pathname={'/workflows/'+w.slug+'/'}>
 <div class="tool-page-shell"><article class="tool-page"><nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/#task-finder-title">Tasks</a> › {w.title}</nav><a class="mcki-back" href="/#task-finder-title">← Back to tasks</a><header class="tool-page-head"><div class="tool-page-intro"><p class="studio-tool-kicker">MCKI / PRACTICAL WORKFLOW</p><h1 class="tool-page-title">{w.title}</h1><p>{guide?.intro}</p></div></header>
 <section class="home-section"><h2>Follow the workflow</h2><p>Open each tool in a separate tab to keep this checklist available. Results are not automatically transferred between steps.</p><div class="steps">{w.steps.map(([slug,description],i)=><article><p class="studio-tool-kicker">STEP {i+1}</p><h3>{tools.find(t=>t.slug===slug)?.title.en}</h3><p>{description}</p><a href={'/en/'+slug} target="_blank" rel="noopener">Open tool ↗</a></article>)}</div></section>
 <section class="home-section"><h2>Review checklist</h2><p id="workflow-progress" role="status">0 of {w.checks.length} checked</p><progress id="workflow-meter" max={w.checks.length} value="0"></progress><div class="checks">{w.checks.map(check=><label><input type="checkbox" data-workflow-check/> {check}</label>)}</div><button type="button" id="workflow-reset">Reset checklist</button><p>Checklist progress is temporary and does not certify the output.</p></section>
