@@ -164,6 +164,7 @@
   },
   "overrides": {
     "css-what": ">8.0.0",
-    "domutils": ">4.0.2"
+    "domutils": ">4.0.2",
+    "ws": "8.23.4"
   }
 }
