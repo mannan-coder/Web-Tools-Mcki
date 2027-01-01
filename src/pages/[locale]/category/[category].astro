@@ -21,6 +21,45 @@ const home = homePath(locale);
 const zh = locale === 'zh';
 const descriptions: Record<string,string> = {seo:'Prepare search metadata, crawler rules and XML sitemaps for your website.',security:'Inspect token claims, generate hashes and explore password and encryption utilities with non-sensitive examples.',json:'Format, compare and convert structured data for API development and data exchange.',encoding:'Convert text representations and inspect encoded values for compatible data exchange.',text:'Clean, compare and organize text for writing, documentation and data preparation.',calculator:'Explore numerical estimates, dates, units and everyday calculations.',developer:'Inspect, generate and transform development assets for debugging and software workflows.',image:'Prepare, inspect and convert images for websites, documents and digital projects.',pdf:'Assemble, organize and inspect PDF documents for sharing and submissions.'};
 const description = zh ? label : descriptions[category] ?? label;
+const seoMetadata: Record<string, [string,string]> = {
+  "json": [
+    "Free JSON Tools – Format, Validate & Convert",
+    "Format and validate JSON, compare API responses, test JSONPath and convert CSV, XML or YAML data with free online tools."
+  ],
+  "encoding": [
+    "Free Encoding & Decoding Tools",
+    "Encode and decode Base64, URLs, HTML entities, Unicode, binary and hexadecimal text. Choose the right format for your data."
+  ],
+  "text": [
+    "Free Text Tools – Count, Compare & Format",
+    "Count words, clean whitespace, compare text, sort lines and create Markdown tables with practical online text utilities."
+  ],
+  "calculator": [
+    "Free Online Calculators & Unit Converters",
+    "Calculate percentages, compare loan payments, find date differences and convert measurement units with free online calculators."
+  ],
+  "developer": [
+    "Free Developer Tools for Coding & Debugging",
+    "Test regular expressions, format code, inspect HTTP data and generate identifiers with practical browser-based developer utilities."
+  ],
+  "image": [
+    "Free Image Tools – Convert, Compress & Crop",
+    "Convert image formats, reduce file sizes, crop pictures and create website icons. Explore free image tools and practical guides."
+  ],
+  "pdf": [
+    "Free PDF Tools – Merge, Split & Organize",
+    "Merge and split PDF files, reorder pages, add page numbers and convert documents with free online PDF tools."
+  ],
+  "seo": [
+    "Free SEO Tools – Meta Tags, Robots.txt & Sitemaps",
+    "Generate SEO metadata, robots.txt rules and XML sitemaps. Prepare website discovery files and validate them before publishing."
+  ],
+  "security": [
+    "Free Security Tools – Hash, Encrypt & Decode",
+    "Generate hashes, inspect JWT claims and explore encryption or password checks using non-sensitive examples and practical guidance."
+  ]
+};
+const [seoTitle, seoDescription] = zh ? [label, description] : seoMetadata[category] ?? [label, description];
 const education:Record<string,string[]> = {
 seo:['Technical SEO helps search engines discover and interpret public pages.','Metadata, crawler rules and sitemaps serve different purposes.','These generators do not guarantee indexing or rankings. Review the output against your deployed website.','Identify canonical public URLs','Generate the relevant configuration','Validate and deploy the result'],
 security:['Security utilities help inspect data representations and test cryptographic operations.','Hashes, encryption and token inspection serve different purposes.','Decoding a JWT does not verify its signature. Avoid real credentials and use dedicated production security libraries.','Choose a non-sensitive example','Select the appropriate operation','Verify the result independently'],
@@ -34,7 +73,7 @@ pdf:['PDF utilities organize fixed-layout documents for reading, sharing and sub
 };const lesson=education[category];
 const guides = articles.filter(a=>a.tools.some(slug=>items.some(t=>t.slug===slug))).slice(0,6);
 ---
-<BaseLayout locale={locale} title={label+' | MCKI'} description={description} pathname={`/${locale}/category/${category}/`}>
+<BaseLayout locale={locale} title={seoTitle+' | MCKI'} description={seoDescription} pathname={`/${locale}/category/${category}/`}>
 <div class="tool-page-shell"><article class="tool-page">
 <nav class="tool-breadcrumb" aria-label="Breadcrumb"><a href={home}>Home</a><span aria-hidden="true">›</span><a href={home+'#explore-title'}>Categories</a><span aria-hidden="true">›</span><span aria-current="page">{label}</span></nav>
 <a class="mcki-back" href={home+'#explore-title'}>← {zh?'返回分类':'Back to categories'}</a>
