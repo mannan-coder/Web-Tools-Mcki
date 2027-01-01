@@ -8,4 +8,6 @@ const assets=files.filter(f=>/\.(css|js|mjs|svg|woff2?|png|jpe?g|webp|avif|wasm)
 const totals={};for(const a of assets){const ext=a.file.split('.').pop().toLowerCase();totals[ext]=(totals[ext]||0)+a.bytes;}
 const warnings=assets.filter(a=>/\.css$/i.test(a.file)?a.bytes>150000:/\.(js|mjs)$/i.test(a.file)?a.bytes>500000:/\.(png|jpe?g|webp|avif)$/i.test(a.file)?a.bytes>300000:false);
 mkdirSync('release-report',{recursive:true});writeFileSync('release-report/assets.json',JSON.stringify({totals,assets,warnings},null,2));
-console.table(assets.slice(0,20));console.log('Asset budget warnings:',warnings.length,'(review required; not a release failure)');
+console.table(assets.slice(0,20));
+if(warnings.length){console.log('Assets exceeding review budgets:');console.table(warnings.map(({file,bytes,gzip,brotli})=>({file,bytes,gzip,brotli})));}
+console.log('Asset budget warnings:',warnings.length,'(review required; not a release failure)');
