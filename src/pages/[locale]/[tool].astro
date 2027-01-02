@@ -24,7 +24,7 @@ const workflowTools = [...new Set(relatedArticles.flatMap(article => article.too
 const related = tools.filter((item) => item.category === tool.category && item.slug !== tool.slug).slice(0, 8);
 
 /** Tools that ship their own workspace; everything else uses the generic shell. */
-const dedicatedWorkspaces: Record<string, () => Promise<typeof import('../../components/DiffWorkspace.astro')>> = {
+const dedicatedWorkspaces: Record<string, () => Promise<{ default: typeof import('../../components/DiffWorkspace.astro')['default'] }>> = {
   'seo-meta-generator': () => import('../../components/SeoGeneratorWorkspace.astro'),
   'robots-txt-generator': () => import('../../components/SeoGeneratorWorkspace.astro'),
   'xml-sitemap-generator': () => import('../../components/SeoGeneratorWorkspace.astro'),
