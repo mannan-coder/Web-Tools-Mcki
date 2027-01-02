@@ -800,3 +800,15 @@ html { scroll-padding-top: 88px; }
   :focus-visible { outline: 3px solid Highlight !important; outline-offset: 3px; }
   .skip-to-content:focus { background: Canvas; color: CanvasText; border: 2px solid Highlight; }
 }
+
+/* Narrow viewport corrections from browser baseline #11 (320px). */
+@media (max-width: 380px) {
+  .crontab, .cron-builder, [data-gitignore], [data-codegen], .sql-export, [data-qr-generator] { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .crontab .crontab-dialects, .cron-builder .wk-bar, [data-gitignore] .gi-output-head, [data-gitignore] .gi-output-actions, [data-codegen] .wk-actions, [data-codegen] .cg-langs, .sql-export .wk-bar { flex-wrap: wrap; min-width: 0; }
+  .cron-builder .cron-builder-fields, [data-gitignore] .gi-pickers, [data-codegen] .wk-grid, .sql-export .wk-grid, [data-qr-generator] .img-options { grid-template-columns: minmax(0, 1fr); }
+  [data-gitignore] .sp-field, [data-codegen] .wk-pane, .sql-export .wk-pane, [data-qr-generator] .img-preview-pane { min-width: 0; }
+  [data-gitignore] select, [data-codegen] input, .sql-export textarea, [data-qr-generator] select { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  [data-gitignore] .gi-output, .crontab .crontab-table { max-width: 100%; overflow-wrap: anywhere; }
+  [data-gitignore] .gi-output { overflow-x: auto; }
+  [data-qr-generator] .img-canvas { box-sizing: border-box; }
+}
