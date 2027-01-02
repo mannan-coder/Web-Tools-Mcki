@@ -1,11 +1,22 @@
-# Release verification status
+# Release verification status — 2 January 2027
 
-Expanded 10 tool guides with concrete result interpretation and limitations. 101 guides retain earlier instructions; full editorial review is not complete. Source checks passed for 111 guides, 9 articles, 242 sitemap paths, site configuration and 793 locked dependency metadata records.
+Current development checkpoint: `755779abd2a16d01a2606f89e9b40805717dcd03`.
+This document supersedes older status claims in historical batch notes, not their historical evidence.
 
-Browser: scripts/browser-qa.mjs is a route/render smoke test, not functional QA. On a supported local Node runtime, build and start the local preview on port 8082; install Playwright in a disposable QA copy (`npm install --no-save --package-lock=false playwright`, `npx playwright install chromium`), then run `node scripts/browser-qa.mjs`. Inspect browser-qa.json. Manually test tool outputs, downloads, keyboard navigation, CMS authentication and publishing. No browser result is claimed here.
+## Verified evidence
+- [Quality run 46](https://github.com/mannan-coder/Web-Tools-Mcki/actions/runs/53304276329): dependency installation, high-severity npm audit, build, asset audit, SEO and publisher readiness steps passed. Browser audit still running at checkpoint.
+- [Quality run 45](https://github.com/mannan-coder/Web-Tools-Mcki/actions/runs/53304086683): 190 built pages, 189 sitemap routes, zero metadata/heading/HTML issues; 114 tools with FAQ and editorial link coverage; 36 articles passed automated editorial checks. Publisher email regex false failure corrected in checkpoint above.
+- [Quality run 53301648153](https://github.com/mannan-coder/Web-Tools-Mcki/actions/runs/53301648153): 567 mobile viewport checks, zero overflow and undersized button findings at that revision.
+- Asset audit: three JS budget warnings remain; zero direct HTML references to heavy assets. Runtime loading still needs report review.
 
-Malware: run Microsoft Defender custom scans of the extracted project and generated dist including dependencies. Check protection history and scan completion; no antivirus is installed in the authoring environment. Dependency metadata checks are not malware scans. Five previously reported vulnerabilities remain unverified.
+## Remaining work
+- Review combined browser results: mobile, dual-theme axe, network, lab performance, internal links, content inventory and three interactive scenarios. Fix actual findings and rerun.
+- Verify [production run 444](https://github.com/mannan-coder/Web-Tools-Mcki/actions/runs/53304276290); do not treat pending runs as passing.
+- Review accessibility manually, all tool outputs/downloads, external service failures, CMS authentication and publishing.
+- Independently review content accuracy, originality and third-party licenses. Automated editorial checks are not proof of originality.
+- Measure real-user Core Web Vitals when field data is available; lab timing is not INP.
+- Verify malware scans, monitored mailbox, public crawlability, corresponding source, D1 and required secrets.
+- Keep ads disabled until publisher identity, authorized ads.txt and applicable certified CMP are configured and verified. No approval claimed.
+- Production deployment remains pending.
 
-Ads: leave ads disabled until actual publisher account, authorized ads.txt and certified CMP setup are verified. No approval is claimed. Deployment: configure monitored email, corresponding source repository, D1 and required secrets via Cloudflare, then run release gates. Do not deploy before security and backend checks pass.
-
-Build blocked in authoring environment: Node 22.16 and registry DNS failure. No live deployment or external plagiarism scan performed.
+Historical release notes retain their original dates and counts. Update this checkpoint with completed CI evidence before release.
