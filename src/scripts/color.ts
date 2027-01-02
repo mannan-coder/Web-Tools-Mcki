@@ -59,7 +59,7 @@ if (root) {
       // Show sample text in whichever of black or white reads better.
       const onWhite = contrastAgainst(rgba, { r: 255, g: 255, b: 255, a: 1 });
       const onBlack = contrastAgainst(rgba, { r: 0, g: 0, b: 0, a: 1 });
-      previewText.style.color = onBlack.ratio >= onWhite.ratio ? '#0b1220' : '#ffffff';
+      previewText.style.color = onBlack.ratio >= onWhite.ratio ? '#000000' : '#ffffff';
     }
     if (picker) picker.value = toHex(rgba);
   };
