@@ -38,7 +38,7 @@ const swatch = toHex(initialRgba);
         <input class="color-picker" type="color" data-color-picker value={swatch} />
       </label>
       <div class="color-preview" data-color-preview style={`background: ${swatch}`}>
-        <span class="color-preview-text" data-color-preview-text>{zh ? '示例文字' : 'Sample text'}</span>
+        <span class="color-preview-text" data-color-preview-text style="color: #000000">{zh ? '示例文字' : 'Sample text'}</span>
       </div>
     </div>
     <p class="color-error" data-color-error hidden></p>
