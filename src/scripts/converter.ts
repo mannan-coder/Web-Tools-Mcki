@@ -43,7 +43,7 @@ const initConverters = () => {
       if (to) to.textContent = names[direction === 0 ? 1 : 0] ?? '';
       if (chars) chars.textContent = String((input?.value ?? '').length);
       dirButtons.forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.dir) === direction)));
-      tabs.forEach((tab, index) => tab.setAttribute('aria-selected', String(index === direction)));
+      tabs.forEach((tab, index) => tab.setAttribute(tab.hasAttribute('aria-pressed') ? 'aria-pressed' : 'aria-selected', String(index === direction)));
     };
 
     const setStatus = (state: string, message: string) => {
