@@ -52,7 +52,7 @@ const labels: Array<{ key: string; label: string }> = [
     {labels.map(({ key, label }) => (
       <div class="cc-row" data-row={key}>
         <span class="cc-row-label">{label}</span>
-        <code class="cc-row-value" data-value>{zh ? '待转换' : 'Not converted yet'}</code>
+        <code tabindex="0" class="cc-row-value" data-value>{zh ? '待转换' : 'Not converted yet'}</code>
         <button class="cc-row-copy" type="button" data-copy-row aria-label={`${t.copy} ${label}`}>{t.copy}</button>
       </div>
     ))}
