@@ -14,7 +14,7 @@
   padding: .15rem .42rem;
   border-radius: 4px;
   background: color-mix(in srgb, var(--cat, var(--accent)) 14%, transparent);
-  color: var(--cat, var(--accent));
+  color: var(--text);
   font: 700 .66rem/1.5 var(--font-mono);
   letter-spacing: .06em;
 }
@@ -109,7 +109,7 @@
   padding: .05rem .3rem;
   border-radius: 3px;
   background: color-mix(in srgb, var(--cat, var(--accent)) 14%, transparent);
-  color: var(--cat, var(--accent));
+  color: var(--text);
   font: 700 .6rem/1.5 var(--font-mono);
   font-style: normal;
   white-space: nowrap;
