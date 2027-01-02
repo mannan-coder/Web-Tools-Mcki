@@ -812,3 +812,16 @@ html { scroll-padding-top: 88px; }
   [data-gitignore] .gi-output { overflow-x: auto; }
   [data-qr-generator] .img-canvas { box-sizing: border-box; }
 }
+
+/* Mobile target sizing and remaining narrow Cron layout. */
+@media (max-width: 768px) {
+  main button:not([hidden]) { min-inline-size: 24px; min-block-size: 24px; }
+}
+@media (max-width: 380px) {
+  .crontab .crontab-bar { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .crontab .crontab-dialects { max-width: 100%; box-sizing: border-box; }
+  .crontab .crontab-dialect-note { min-width: 0; overflow-wrap: anywhere; }
+  .crontab .crontab-fields { grid-template-columns: minmax(0, 1fr); }
+  .crontab .crontab-input { box-sizing: border-box; }
+  .cron-builder .wk-bar > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+}
