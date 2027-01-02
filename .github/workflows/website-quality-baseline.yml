@@ -112,9 +112,9 @@ jobs:
             }
             const interactions=[];
             try {
-              for(const scenario of ['calculator','mermaid','font-subset','binary-text','hex-text','csv-json','base64','url-encoder','json-formatter','uuid-generator']) {
+              for(const scenario of ['calculator','mermaid','font-subset','binary-text','hex-text','csv-json','base64','url-encoder','json-formatter','uuid-generator','toml-json','yaml-json','hash-generator']) {
                 const page=await browser.newPage({viewport:{width:390,height:844}});
-                const route='/en/'+({calculator:'web-calculator',mermaid:'mermaid-editor','font-subset':'font-subset','binary-text':'binary-text','hex-text':'hex-text','csv-json':'csv-json','base64':'base64','url-encoder':'url-encoder','json-formatter':'json-formatter','uuid-generator':'uuid-generator'}[scenario])+'/';
+                const route='/en/'+({calculator:'web-calculator',mermaid:'mermaid-editor','font-subset':'font-subset','binary-text':'binary-text','hex-text':'hex-text','csv-json':'csv-json','base64':'base64','url-encoder':'url-encoder','json-formatter':'json-formatter','uuid-generator':'uuid-generator','toml-json':'toml-json','yaml-json':'yaml-json','hash-generator':'hash-generator'}[scenario])+'/';
                 try {
                   await page.goto(base+route,{waitUntil:'load'});
                   const start=Date.now();
@@ -156,6 +156,19 @@ jobs:
                     await page.locator('.uu-count').selectOption('5');
                     await page.locator('[data-generate]').click();
                     await page.waitForFunction(()=>{const values=[...document.querySelectorAll('.uu-value')].map(e=>e.textContent);return values.length===5 && new Set(values).size===5 && values.every(v=>/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v));});
+                  }
+                  if(scenario==='toml-json' || scenario==='yaml-json') {
+                    const toml=scenario==='toml-json';
+                    await page.locator(toml?'[data-tab-id="toml-to-json"]':'[data-dir="1"]').click();
+                    await page.locator('.tool-input').fill(toml?'name = "Alice"':'name: Alice');
+                    if(!toml) await page.locator('[data-run]').click();
+                    await page.waitForFunction(()=>{try{return JSON.parse(document.querySelector('.tool-output').value).name==='Alice';}catch{return false;}});
+                  }
+                  if(scenario==='hash-generator') {
+                    await page.locator('#hs-input').fill('abc');
+                    await page.locator('[data-run]').click();
+                    await page.waitForFunction(()=>document.querySelector('[data-row="SHA-256"] [data-value]')?.textContent==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+                    if(await page.locator('[data-row="MD5"] [data-value]').textContent()!=='900150983cd24fb0d6963f7d28e17f72') throw new Error('MD5 known vector mismatch');
                   }
                   interactions.push({scenario,route,passed:true,elapsedMs:Date.now()-start,resources:await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>({url:e.name,transferBytes:e.transferSize,durationMs:e.duration})))});
                 } catch(error) { interactions.push({scenario,route,passed:false,error:String(error)}); } finally { await page.close(); }
