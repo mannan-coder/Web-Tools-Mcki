@@ -37,17 +37,19 @@ jobs:
           npm run preview -- --host 127.0.0.1 > /tmp/mcki-preview.log 2>&1 &
           node --input-type=module <<'JS'
           import { chromium } from '/tmp/mcki-browser-audit/node_modules/playwright/index.mjs';
-          import { writeFileSync, readdirSync, existsSync } from 'node:fs';
+          import { writeFileSync, readdirSync } from 'node:fs';
           const base = 'http://127.0.0.1:4321';
           for (let i=0;i<60;i++) { try { if ((await fetch(base)).ok) break; } catch {} await new Promise(r=>setTimeout(r,1000)); }
           const browser = await chromium.launch();
-          const routes = ['/', ...readdirSync('dist/en',{withFileTypes:true}).filter(e=>e.isDirectory() && existsSync('dist/en/'+e.name+'/index.html')).map(e=>'/en/'+e.name+'/')];
+          const routes = readdirSync('dist',{recursive:true}).filter(p=>p==='index.html'||p.endsWith('/index.html')).map(p=>'/'+p.slice(0,-'index.html'.length)).sort();
+          if (!routes.length) throw new Error('No built routes found');
           const findings=[];
           try {
             for (const width of [320,390,768]) {
               const page=await browser.newPage({viewport:{width,height:844}});
               for (const route of routes) {
-                const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
+                const response=await page.goto(base+route,{waitUntil:'load',timeout:30000});
+                await page.evaluate(()=>document.fonts.ready);
                 const metrics=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,smallButtons:[...document.querySelectorAll('button')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&(r.width<24||r.height<24)}).length}));
                 findings.push({route,width,status:response?.status(),overflow:Math.max(0,metrics.scrollWidth-metrics.width),smallButtons:metrics.smallButtons});
               }
