@@ -825,3 +825,8 @@ html { scroll-padding-top: 88px; }
   .crontab .crontab-input { box-sizing: border-box; }
   .cron-builder .wk-bar > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 }
+
+/* WCAG AA: verified residual contrast findings, quality run 49. */
+:root[data-theme=light] :is(#quick-run,#batch-run,#assembly-run,#workspace-apply,.info-action,#contact-form button.info-action) { color: #fff; }
+:root[data-theme=light] .holiday-card-work { color: #805500; }
+:root[data-theme=light] :is(.hs-nav-code,.hs-group-code,.hs-code) { color: #30483e; }
