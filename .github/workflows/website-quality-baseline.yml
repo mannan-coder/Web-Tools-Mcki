@@ -131,6 +131,7 @@ jobs:
           console.table(findings.filter(f=>f.overflow>1 || f.smallButtons>0));
           console.log('Accessibility route/theme checks:',accessibility.length,'checks with violations:',accessibility.filter(a=>a.violations.length).length);
           if(accessibility.length!==routes.length*2) throw new Error('Incomplete theme accessibility coverage');
+          if(accessibility.some(a=>a.violations.length>0)) { console.error('Accessibility regression detected'); process.exitCode=1; }
           console.log('Initial network routes:',network.length,'routes loading heavy JS/WASM:',network.filter(r=>r.heavyAssets.length).length);
           console.table(network.filter(r=>r.heavyAssets.length).map(r=>({route:r.route,assets:r.heavyAssets.map(a=>a.path).join(', ')})));
           if(network.length!==routes.length) throw new Error('Incomplete network audit');
