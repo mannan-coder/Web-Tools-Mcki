@@ -34,8 +34,8 @@ const binarySample = '01010100 01101111 01101111 01101100 01110011 01110100 0110
   <div class="wk-bar">
     <div class="wk-actions">
       <div class="wk-segment" role="group" aria-label={zh ? '转换方向' : 'Direction'}>
-        <button class="tool-tab" type="button" data-tab-id="text-to-binary" data-tab-engine="text-to-binary" data-tab-action="0" data-tab-default={textSample} aria-selected="true">{zh ? '文本转二进制' : 'Text → Binary'}</button>
-        <button class="tool-tab" type="button" data-tab-id="binary-to-text" data-tab-engine="text-to-binary" data-tab-action="1" data-tab-default={binarySample} aria-selected="false">{zh ? '二进制转文本' : 'Binary → Text'}</button>
+        <button class="tool-tab" type="button" data-tab-id="text-to-binary" data-tab-engine="text-to-binary" data-tab-action="0" data-tab-default={textSample} aria-pressed="true">{zh ? '文本转二进制' : 'Text → Binary'}</button>
+        <button class="tool-tab" type="button" data-tab-id="binary-to-text" data-tab-engine="text-to-binary" data-tab-action="1" data-tab-default={binarySample} aria-pressed="false">{zh ? '二进制转文本' : 'Binary → Text'}</button>
       </div>
       <button class="wk-link conv-reconvert" type="button">{zh ? '重新转换' : 'Convert again'}</button>
       <button class="wk-btn" type="button" data-action="0" data-run data-reconvert hidden aria-hidden="true" tabindex="-1"></button>
