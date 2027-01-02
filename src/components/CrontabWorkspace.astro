@@ -88,9 +88,9 @@ const specials: Array<{ token: string; text: string }> = [
       {dialectOrder.map((dialect) => (
         <div data-crontab-panel={dialect} hidden={dialect !== 'linux'}>
           <h2>{text.layout}</h2>
-          <pre class="crontab-diagram">{cronDialects[dialect].diagram[locale].join('\n')}</pre>
+          <pre class="crontab-diagram" tabindex="0" role="region" aria-label={locale === 'zh' ? 'Cron 语法图' : 'Cron syntax diagram'}>{cronDialects[dialect].diagram[locale].join('\n')}</pre>
           <h2>{text.rules}</h2>
-          <div class="crontab-table-wrap">
+          <div class="crontab-table-wrap" tabindex="0" role="region" aria-label={locale === 'zh' ? 'Cron 字段表' : 'Cron fields table'}>
             <table class="crontab-table">
               <thead>
                 <tr>
