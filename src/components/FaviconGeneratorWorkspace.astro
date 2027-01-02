@@ -41,7 +41,7 @@ const sizes = [16, 32, 48, 64, 128, 180, 192, 512];
     </div>
 
     <div class="ip-snippet">
-      <pre data-snippet>{zh ? '上传图片后会生成 HTML 引用代码' : 'The HTML snippet appears after you upload an image'}</pre>
+      <pre data-snippet tabindex="0" role="region" aria-label={locale === 'zh' ? 'HTML 代码' : 'HTML snippet'}>{zh ? '上传图片后会生成 HTML 引用代码' : 'The HTML snippet appears after you upload an image'}</pre>
       <div class="img-actions">
         <button class="text-button" type="button" data-copy-snippet disabled>{t.copy}</button>
       </div>
