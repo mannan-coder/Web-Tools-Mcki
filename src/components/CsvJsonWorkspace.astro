@@ -35,8 +35,8 @@ const csvSample = 'name,category\nToolstack,Toolbox\nJSON Formatter,JSON';
   <div class="wk-bar">
     <div class="wk-actions">
       <div class="wk-segment" role="group" aria-label={zh ? '转换方向' : 'Direction'}>
-        <button class="tool-tab" type="button" data-tab-id="json-to-csv" data-tab-engine="json-to-csv" data-tab-action="0" data-tab-default={jsonSample} aria-selected="true">JSON → CSV</button>
-        <button class="tool-tab" type="button" data-tab-id="csv-to-json" data-tab-engine="csv-to-json" data-tab-action="0" data-tab-default={csvSample} aria-selected="false">CSV → JSON</button>
+        <button class="tool-tab" type="button" data-tab-id="json-to-csv" data-tab-engine="json-to-csv" data-tab-action="0" data-tab-default={jsonSample} aria-pressed="true">JSON → CSV</button>
+        <button class="tool-tab" type="button" data-tab-id="csv-to-json" data-tab-engine="csv-to-json" data-tab-action="0" data-tab-default={csvSample} aria-pressed="false">CSV → JSON</button>
       </div>
       <button class="wk-link conv-reconvert" type="button">{zh ? '重新转换' : 'Convert again'}</button>
       <button class="wk-btn" type="button" data-action="0" data-run data-reconvert hidden aria-hidden="true" tabindex="-1"></button>
