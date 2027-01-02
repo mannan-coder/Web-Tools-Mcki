@@ -35,10 +35,10 @@ const navCategories = ['json', 'encoding', 'text', 'calculator', 'developer', 'i
       <a class="mcki-nav-cta" href={`/${locale}/tools/`}>{locale === "en" ? "Explore tools" : "探索工具"}</a>
       <button type="button" class="icon-button mcki-theme" aria-label="Switch color theme" aria-pressed="false">◐</button>
 
-      <button class="mobile-menu-button icon-button" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+      <button class="mobile-menu-button icon-button" type="button" aria-label="Menu" aria-controls="mobile-navigation" aria-expanded="false">☰</button>
     </div>
   </div>
-  <nav class="mobile-nav" aria-label="Mobile navigation" hidden>
+  <nav id="mobile-navigation" class="mobile-nav" aria-label="Mobile navigation" hidden>
     <a href={`/${locale}/tools/`}>{t.allTools}</a>
       {locale === "en" && <a href="/templates/">Templates</a>}
     <a href="/learn/">{locale === "en" ? "Knowledge center" : "学习 (EN)"}</a>
@@ -56,14 +56,15 @@ const navCategories = ['json', 'encoding', 'text', 'calculator', 'developer', 'i
     mobileNav.hidden = isOpen;
     mobileButton.setAttribute('aria-expanded', String(!isOpen));
   });
-  mobileNav?.addEventListener('click', () => {
+  mobileNav?.addEventListener('click', (event) => {
+    if (!event.target.closest?.("a")) return;
     mobileNav.hidden = true;
     mobileButton?.setAttribute('aria-expanded', 'false');
   });
 
   const more = document.querySelector('.mcki-more');
   document.addEventListener('click', (event) => { if (!more?.contains(event.target)) more?.removeAttribute('open'); });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { more?.removeAttribute('open'); results?.setAttribute('hidden',''); mobileNav?.setAttribute('hidden',''); mobileButton?.setAttribute('aria-expanded','false'); } });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { const mobileOpen = mobileButton?.getAttribute('aria-expanded') === 'true'; const moreOpen = more?.hasAttribute('open'); const searchOpen = results && !results.hidden; more?.removeAttribute('open'); results?.setAttribute('hidden',''); mobileNav?.setAttribute('hidden',''); mobileButton?.setAttribute('aria-expanded','false'); if (mobileOpen) mobileButton?.focus(); else if (moreOpen) more?.querySelector('summary')?.focus(); else if (searchOpen) search?.focus(); } });
   more?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => more.removeAttribute('open')));
   const search = document.querySelector('#tool-search');
   const results = document.querySelector('#tool-search-results');
