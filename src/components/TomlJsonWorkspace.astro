@@ -51,8 +51,8 @@ const presets: Array<{ label: string; body: string }> = [
   <div class="wk-bar">
     <div class="wk-actions">
       <div class="wk-segment" role="group" aria-label={zh ? '转换方向' : 'Direction'}>
-        <button class="tool-tab" type="button" data-tab-id="json-to-toml" data-tab-engine="json-to-toml" data-tab-action="0" data-tab-default={jsonSample} aria-selected="true">JSON → TOML</button>
-        <button class="tool-tab" type="button" data-tab-id="toml-to-json" data-tab-engine="toml-to-json" data-tab-action="0" data-tab-default={tomlSample} aria-selected="false">TOML → JSON</button>
+        <button class="tool-tab" type="button" data-tab-id="json-to-toml" data-tab-engine="json-to-toml" data-tab-action="0" data-tab-default={jsonSample} aria-pressed="true">JSON → TOML</button>
+        <button class="tool-tab" type="button" data-tab-id="toml-to-json" data-tab-engine="toml-to-json" data-tab-action="0" data-tab-default={tomlSample} aria-pressed="false">TOML → JSON</button>
       </div>
       <button class="wk-link conv-reconvert" type="button">{zh ? '重新转换' : 'Convert again'}</button>
       <button class="wk-btn" type="button" data-action="0" data-run data-reconvert hidden aria-hidden="true" tabindex="-1"></button>
