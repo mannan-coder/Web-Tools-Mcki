@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   baseline:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       SITE_URL: https://mcki.site
@@ -31,9 +31,9 @@ jobs:
       - run: npm run audit:seo
       - name: Browser mobile viewport audit
         run: |
-          npm exec --yes --package=@playwright/test@1.58.2 -- playwright install --with-deps chromium
           mkdir -p /tmp/mcki-browser-audit
           npm install --prefix /tmp/mcki-browser-audit --no-save --ignore-scripts playwright@1.58.2
+          /tmp/mcki-browser-audit/node_modules/.bin/playwright install --with-deps chromium
           npm run preview -- --host 127.0.0.1 > /tmp/mcki-preview.log 2>&1 &
           node --input-type=module <<'JS'
           import { chromium } from '/tmp/mcki-browser-audit/node_modules/playwright/index.mjs';
@@ -55,6 +55,7 @@ jobs:
             }
           } finally { await browser.close(); writeFileSync('release-report/mobile-browser.json',JSON.stringify(findings,null,2)); }
           console.log('Mobile viewport checks:',findings.length,'overflow findings:',findings.filter(f=>f.overflow>1).length);
+          console.table(findings.filter(f=>f.overflow>1 || f.smallButtons>0));
           if(findings.some(f=>f.status!==200)) process.exitCode=1;
           JS
       - uses: actions/upload-artifact@v4
