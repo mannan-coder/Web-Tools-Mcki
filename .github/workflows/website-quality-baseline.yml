@@ -49,14 +49,24 @@ jobs:
           const findings=[];
           const accessibility=[];
           const network=[];
+          const performanceLab=[];
           const assetSizes=new Map(readdirSync('dist',{recursive:true}).filter(p=>/\.(?:js|mjs|wasm|css)$/.test(p)).map(p=>['/'+p,statSync('dist/'+p).size]));
           try {
             for (const width of [320,390,768]) {
               const page=await browser.newPage({viewport:{width,height:844}});
+              if(width===390) await page.addInitScript(()=>{
+                const metrics={lcp:null,cls:0,sessionValue:0,sessionStart:0,lastShift:0};
+                window.__mckiLab=metrics;
+                try { new PerformanceObserver(list=>{for(const e of list.getEntries()) metrics.lcp=e.startTime;}).observe({type:'largest-contentful-paint',buffered:true}); } catch {}
+                try { new PerformanceObserver(list=>{for(const e of list.getEntries()){if(e.hadRecentInput)continue; if(metrics.sessionValue && e.startTime-metrics.lastShift<1000 && e.startTime-metrics.sessionStart<5000){metrics.sessionValue+=e.value;}else{metrics.sessionStart=e.startTime;metrics.sessionValue=e.value;}metrics.lastShift=e.startTime;metrics.cls=Math.max(metrics.cls,metrics.sessionValue);}}).observe({type:'layout-shift',buffered:true}); } catch {}
+              });
               for (const route of routes) {
                 const response=await page.goto(base+route,{waitUntil:'load',timeout:30000});
                 await page.evaluate(()=>document.fonts.ready);
                 if (width===390) {
+                  await page.waitForTimeout(500);
+                  const lab=await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];const fcp=performance.getEntriesByName('first-contentful-paint')[0];return {lcpMs:window.__mckiLab?.lcp??null,cls:window.__mckiLab?.cls??null,fcpMs:fcp?.startTime??null,ttfbMs:n?.responseStart??null,loadMs:n?.loadEventEnd??null};});
+                  performanceLab.push({route,...lab});
                   const resources=await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>({url:e.name,initiator:e.initiatorType,transferBytes:e.transferSize,encodedBytes:e.encodedBodySize,decodedBytes:e.decodedBodySize,durationMs:Math.round(e.duration)})));
                   const assets=resources.filter(e=>new URL(e.url).origin===base && assetSizes.has(new URL(e.url).pathname)).map(e=>({...e,path:new URL(e.url).pathname,buildBytes:assetSizes.get(new URL(e.url).pathname)}));
                   network.push({route,assets,heavyAssets:assets.filter(e=>e.buildBytes>500000 && /\.(?:js|mjs|wasm)$/.test(e.path))});
@@ -74,7 +84,7 @@ jobs:
               }
               await page.close();
             }
-          } finally { await browser.close(); writeFileSync('release-report/mobile-browser.json',JSON.stringify(findings,null,2)); writeFileSync('release-report/accessibility-browser.json',JSON.stringify(accessibility,null,2)); writeFileSync('release-report/network-browser.json',JSON.stringify(network,null,2)); }
+          } finally { await browser.close(); writeFileSync('release-report/mobile-browser.json',JSON.stringify(findings,null,2)); writeFileSync('release-report/accessibility-browser.json',JSON.stringify(accessibility,null,2)); writeFileSync('release-report/network-browser.json',JSON.stringify(network,null,2)); writeFileSync('release-report/performance-lab.json',JSON.stringify(performanceLab,null,2)); }
           console.log('Mobile viewport checks:',findings.length,'overflow findings:',findings.filter(f=>f.overflow>1).length);
           console.table(findings.filter(f=>f.overflow>1 || f.smallButtons>0));
           console.log('Accessibility route/theme checks:',accessibility.length,'checks with violations:',accessibility.filter(a=>a.violations.length).length);
@@ -82,6 +92,8 @@ jobs:
           console.log('Initial network routes:',network.length,'routes loading heavy JS/WASM:',network.filter(r=>r.heavyAssets.length).length);
           console.table(network.filter(r=>r.heavyAssets.length).map(r=>({route:r.route,assets:r.heavyAssets.map(a=>a.path).join(', ')})));
           if(network.length!==routes.length) throw new Error('Incomplete network audit');
+          console.log('Lab performance routes:',performanceLab.length,'LCP above 2500ms:',performanceLab.filter(r=>r.lcpMs!==null&&r.lcpMs>2500).length,'CLS above 0.1:',performanceLab.filter(r=>r.cls!==null&&r.cls>0.1).length,'Missing LCP:',performanceLab.filter(r=>r.lcpMs===null).length);
+          if(performanceLab.length!==routes.length) throw new Error('Incomplete lab performance coverage');
           const counts={}; for(const a of accessibility) for(const v of a.violations) counts[v.id]=(counts[v.id]||0)+v.nodes.length; console.table(counts);
           if(findings.some(f=>f.status!==200 || f.overflow>1 || f.smallButtons>0)) {
             console.error('Mobile regression: HTTP status, horizontal overflow or button sizing failed');
