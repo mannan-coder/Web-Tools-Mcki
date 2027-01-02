@@ -40,7 +40,7 @@ jobs:
           npm run preview -- --host 127.0.0.1 > /tmp/mcki-preview.log 2>&1 &
           node --input-type=module <<'JS'
           import { chromium } from '/tmp/mcki-browser-audit/node_modules/playwright/index.mjs';
-          import { writeFileSync, readdirSync } from 'node:fs';
+          import { writeFileSync, readdirSync, statSync } from 'node:fs';
           const base = 'http://127.0.0.1:4321';
           for (let i=0;i<60;i++) { try { if ((await fetch(base)).ok) break; } catch {} await new Promise(r=>setTimeout(r,1000)); }
           const browser = await chromium.launch();
@@ -48,6 +48,8 @@ jobs:
           if (!routes.length) throw new Error('No built routes found');
           const findings=[];
           const accessibility=[];
+          const network=[];
+          const assetSizes=new Map(readdirSync('dist',{recursive:true}).filter(p=>/\.(?:js|mjs|wasm|css)$/.test(p)).map(p=>['/'+p,statSync('dist/'+p).size]));
           try {
             for (const width of [320,390,768]) {
               const page=await browser.newPage({viewport:{width,height:844}});
@@ -55,6 +57,9 @@ jobs:
                 const response=await page.goto(base+route,{waitUntil:'load',timeout:30000});
                 await page.evaluate(()=>document.fonts.ready);
                 if (width===390) {
+                  const resources=await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>({url:e.name,initiator:e.initiatorType,transferBytes:e.transferSize,encodedBytes:e.encodedBodySize,decodedBytes:e.decodedBodySize,durationMs:Math.round(e.duration)})));
+                  const assets=resources.filter(e=>new URL(e.url).origin===base && assetSizes.has(new URL(e.url).pathname)).map(e=>({...e,path:new URL(e.url).pathname,buildBytes:assetSizes.get(new URL(e.url).pathname)}));
+                  network.push({route,assets,heavyAssets:assets.filter(e=>e.buildBytes>500000 && /\.(?:js|mjs|wasm)$/.test(e.path))});
                   await page.addScriptTag({path:'/tmp/mcki-browser-audit/node_modules/axe-core/axe.min.js'});
                   for (const theme of ['light','dark']) {
                     await page.evaluate(theme=>{ if(document.documentElement.dataset.theme!==theme) document.querySelector('.mcki-theme')?.click(); },theme);
@@ -69,11 +74,14 @@ jobs:
               }
               await page.close();
             }
-          } finally { await browser.close(); writeFileSync('release-report/mobile-browser.json',JSON.stringify(findings,null,2)); writeFileSync('release-report/accessibility-browser.json',JSON.stringify(accessibility,null,2)); }
+          } finally { await browser.close(); writeFileSync('release-report/mobile-browser.json',JSON.stringify(findings,null,2)); writeFileSync('release-report/accessibility-browser.json',JSON.stringify(accessibility,null,2)); writeFileSync('release-report/network-browser.json',JSON.stringify(network,null,2)); }
           console.log('Mobile viewport checks:',findings.length,'overflow findings:',findings.filter(f=>f.overflow>1).length);
           console.table(findings.filter(f=>f.overflow>1 || f.smallButtons>0));
           console.log('Accessibility route/theme checks:',accessibility.length,'checks with violations:',accessibility.filter(a=>a.violations.length).length);
           if(accessibility.length!==routes.length*2) throw new Error('Incomplete theme accessibility coverage');
+          console.log('Initial network routes:',network.length,'routes loading heavy JS/WASM:',network.filter(r=>r.heavyAssets.length).length);
+          console.table(network.filter(r=>r.heavyAssets.length).map(r=>({route:r.route,assets:r.heavyAssets.map(a=>a.path).join(', ')})));
+          if(network.length!==routes.length) throw new Error('Incomplete network audit');
           const counts={}; for(const a of accessibility) for(const v of a.violations) counts[v.id]=(counts[v.id]||0)+v.nodes.length; console.table(counts);
           if(findings.some(f=>f.status!==200 || f.overflow>1 || f.smallButtons>0)) {
             console.error('Mobile regression: HTTP status, horizontal overflow or button sizing failed');
