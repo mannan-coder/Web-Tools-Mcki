@@ -112,15 +112,31 @@ jobs:
             }
             const interactions=[];
             try {
-              for(const scenario of ['calculator','mermaid','font-subset']) {
+              for(const scenario of ['calculator','mermaid','font-subset','binary-text','hex-text','csv-json']) {
                 const page=await browser.newPage({viewport:{width:390,height:844}});
-                const route='/en/'+({calculator:'web-calculator',mermaid:'mermaid-editor','font-subset':'font-subset'}[scenario])+'/';
+                const route='/en/'+({calculator:'web-calculator',mermaid:'mermaid-editor','font-subset':'font-subset','binary-text':'binary-text','hex-text':'hex-text','csv-json':'csv-json'}[scenario])+'/';
                 try {
                   await page.goto(base+route,{waitUntil:'load'});
                   const start=Date.now();
                   if(scenario==='calculator') { await page.locator('[data-expression]').fill('1+2*3'); await page.locator('[data-expression]').press('Enter'); await page.waitForFunction(()=>document.querySelector('[data-result]')?.textContent?.trim()==='7' && document.querySelector('[data-result]')?.getAttribute('data-official')==='true'); }
                   if(scenario==='mermaid') { await page.locator('[data-input]').fill('graph TD\n A-->B'); await page.locator('[data-render]').click(); await page.waitForFunction(()=>!document.querySelector('[data-export-svg]')?.disabled,{},{timeout:60000}); }
                   if(scenario==='font-subset') { await page.locator('[data-sample]').click(); await page.locator('[data-result]').waitFor({state:'visible',timeout:60000}); }
+                  if(scenario==='binary-text' || scenario==='hex-text') {
+                    const binary=scenario==='binary-text';
+                    const expected=binary?'01000001':'41';
+                    const reverse=binary?'binary-to-text':'hex-to-text';
+                    await page.locator('.tool-input').fill('A');
+                    await page.waitForFunction(expected=>document.querySelector('.tool-output')?.value.trim().toLowerCase()===expected,expected);
+                    await page.locator('[data-tab-id="'+reverse+'"]').click();
+                    await page.locator('.tool-input').fill(expected);
+                    await page.waitForFunction(()=>document.querySelector('.tool-output')?.value.trim()==='A');
+                    if(await page.locator('[data-tab-id="'+reverse+'"]').getAttribute('aria-pressed')!=='true') throw new Error('Direction state not updated');
+                  }
+                  if(scenario==='csv-json') {
+                    await page.locator('[data-tab-id="csv-to-json"]').click();
+                    await page.locator('.tool-input').fill('name\nAlice');
+                    await page.waitForFunction(()=>{try{return JSON.parse(document.querySelector('.tool-output').value)[0].name==='Alice';}catch{return false;}});
+                  }
                   interactions.push({scenario,route,passed:true,elapsedMs:Date.now()-start,resources:await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>({url:e.name,transferBytes:e.transferSize,durationMs:e.duration})))});
                 } catch(error) { interactions.push({scenario,route,passed:false,error:String(error)}); } finally { await page.close(); }
               }
