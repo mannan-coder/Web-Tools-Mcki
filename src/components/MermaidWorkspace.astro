@@ -40,12 +40,13 @@ const initial = mermaidTemplates.find((template) => template.id === DEFAULT_TEMP
         <span>{zh ? 'Mermaid 代码' : 'Mermaid source'}</span>
         <em data-syntax>{initial.syntax}</em>
       </div>
-      <textarea class="mm-input" aria-label={zh ? "Mermaid 代码" : "Mermaid source"} data-input spellcheck="false" autocapitalize="off" autocorrect="off">{initial.code}</textarea>
+      <textarea class="mm-input" aria-label={zh ? "Mermaid 代码" : "Mermaid source"} aria-describedby="mermaid-keyboard-help" data-input spellcheck="false" autocapitalize="off" autocorrect="off">{initial.code}</textarea>
+      <p id="mermaid-keyboard-help" class="sp-hint">{zh ? "使用 Tab 或 Shift+Tab 移动焦点，Ctrl+Alt+I 插入两个空格。" : "Use Tab or Shift+Tab to move focus, and Ctrl+Alt+I to insert two spaces."}</p>
     </div>
     <div class="mm-pane">
       <div class="mm-pane-head">
         <span>{zh ? '实时预览' : 'Live preview'}</span>
-        <em data-status></em>
+        <em data-status role="status" aria-live="polite"></em>
       </div>
       <div class="mm-preview" data-preview>
         <p class="mm-note">{zh ? '渲染引擎将在首次渲染时下载。' : 'Select Render diagram to load the engine and preview your diagram.'}</p>
@@ -53,7 +54,7 @@ const initial = mermaidTemplates.find((template) => template.id === DEFAULT_TEMP
     </div>
   </div>
 
-  <div class="mm-error" data-error hidden></div>
+  <div class="mm-error" data-error role="alert" hidden></div>
 
   <p class="sp-hint">
     {zh
