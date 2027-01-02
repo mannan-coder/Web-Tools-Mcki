@@ -13,7 +13,7 @@ import {
   type FontFormat,
   type OutputFormat
 } from '../lib/font-squeeze';
-import { subsetFont } from '../lib/font-squeeze-engine';
+import type { subsetFont } from '../lib/font-squeeze-engine';
 
 /**
  * 字体按需压缩工作区。
@@ -104,6 +104,7 @@ if (root) {
   };
 
   let previewFace: FontFace | null = null;
+  let running = false;
 
   const notify = (message: string, isError = false) => {
     if (!toast) return;
@@ -203,7 +204,7 @@ if (root) {
     const hasFont = Boolean(state.bytes);
     const hasChars = state.chars.length > 0;
     const hasFormat = woff2Toggle.checked || ttfToggle.checked;
-    runButton.disabled = !(hasFont && hasChars && hasFormat);
+    runButton.disabled = running || !(hasFont && hasChars && hasFormat);
 
     if (!hasFont) runHint.textContent = text('Choose a font file first', '请先选择字体文件');
     else if (!hasChars) runHint.textContent = text('Enter the characters to keep first', '请先填入需要保留的文字');
@@ -533,13 +534,18 @@ if (root) {
   };
 
   runButton.addEventListener('click', async () => {
-    if (!state.bytes) return;
+    if (running || !state.bytes || !state.chars) return;
     clearError();
 
     const formats: OutputFormat[] = [];
     if (woff2Toggle.checked) formats.push('woff2');
     if (ttfToggle.checked) formats.push('ttf');
 
+    if (!formats.length) return;
+    const bytes = state.bytes;
+    const chars = state.chars;
+    const noHinting = noHintingToggle.checked;
+    running = true;
     const label = runButton.textContent ?? '';
     runButton.disabled = true;
     runButton.classList.add('is-busy');
@@ -552,14 +558,13 @@ if (root) {
       });
       runButton.textContent = text('Subsetting…', '裁剪中…');
 
-      const result = await subsetFont(state.bytes, state.chars, {
-        formats,
-        noHinting: noHintingToggle.checked
-      });
-      renderResult(result);
+      const { subsetFont } = await import('../lib/font-squeeze-engine');
+      const result = await subsetFont(bytes, chars, { formats, noHinting });
+      if (state.bytes === bytes && state.chars === chars) renderResult(result);
     } catch (error) {
       showError(friendlyError(error));
     } finally {
+      running = false;
       runButton.classList.remove('is-busy');
       runButton.textContent = label;
       syncRunState();
