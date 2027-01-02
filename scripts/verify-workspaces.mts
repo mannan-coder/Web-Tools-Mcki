@@ -41,7 +41,7 @@ const stripComments = (text: string): string =>
 
 const code = stripComments(source);
 const block = code.slice(code.indexOf('const dedicatedWorkspaces'), code.indexOf('const Workspace ='));
-const registered = Array.from(block.matchAll(/^\s*'?([a-z0-9-]+)'?:\s*([A-Za-z]\w*)/gm)).map((match) => ({
+const registered = Array.from(block.matchAll(/^\s*'?([a-z0-9-]+)'?:\s*\(\)\s*=>\s*import\(['"]\.\.\/\.\.\/components\/([A-Za-z]\w*)\.astro['"]\)/gm)).map((match) => ({
   slug: match[1],
   component: match[2]
 }));
