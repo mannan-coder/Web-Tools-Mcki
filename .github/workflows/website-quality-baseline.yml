@@ -32,7 +32,7 @@ jobs:
       - name: Browser mobile viewport audit
         run: |
           mkdir -p /tmp/mcki-browser-audit
-          npm install --prefix /tmp/mcki-browser-audit --no-save --ignore-scripts playwright@1.58.2
+          npm install --prefix /tmp/mcki-browser-audit --no-save --ignore-scripts playwright@1.58.2 axe-core@4.11.1
           /tmp/mcki-browser-audit/node_modules/.bin/playwright install --with-deps chromium
           npm run preview -- --host 127.0.0.1 > /tmp/mcki-preview.log 2>&1 &
           node --input-type=module <<'JS'
@@ -44,20 +44,28 @@ jobs:
           const routes = readdirSync('dist',{recursive:true}).filter(p=>p==='index.html'||p.endsWith('/index.html')).map(p=>'/'+p.slice(0,-'index.html'.length)).sort();
           if (!routes.length) throw new Error('No built routes found');
           const findings=[];
+          const accessibility=[];
           try {
             for (const width of [320,390,768]) {
               const page=await browser.newPage({viewport:{width,height:844}});
               for (const route of routes) {
                 const response=await page.goto(base+route,{waitUntil:'load',timeout:30000});
                 await page.evaluate(()=>document.fonts.ready);
+                if (width===390) {
+                  await page.addScriptTag({path:'/tmp/mcki-browser-audit/node_modules/axe-core/axe.min.js'});
+                  const result=await page.evaluate(async()=>await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
+                  accessibility.push({route,violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:result.incomplete.map(v=>({id:v.id,nodes:v.nodes.length}))});
+                }
                 const metrics=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,smallButtons:[...document.querySelectorAll('button')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&(r.width<24||r.height<24)}).length}));
                 findings.push({route,width,status:response?.status(),overflow:Math.max(0,metrics.scrollWidth-metrics.width),smallButtons:metrics.smallButtons});
               }
               await page.close();
             }
-          } finally { await browser.close(); writeFileSync('release-report/mobile-browser.json',JSON.stringify(findings,null,2)); }
+          } finally { await browser.close(); writeFileSync('release-report/mobile-browser.json',JSON.stringify(findings,null,2)); writeFileSync('release-report/accessibility-browser.json',JSON.stringify(accessibility,null,2)); }
           console.log('Mobile viewport checks:',findings.length,'overflow findings:',findings.filter(f=>f.overflow>1).length);
           console.table(findings.filter(f=>f.overflow>1 || f.smallButtons>0));
+          console.log('Accessibility routes:',accessibility.length,'routes with violations:',accessibility.filter(a=>a.violations.length).length);
+          const counts={}; for(const a of accessibility) for(const v of a.violations) counts[v.id]=(counts[v.id]||0)+v.nodes.length; console.table(counts);
           if(findings.some(f=>f.status!==200)) process.exitCode=1;
           JS
       - uses: actions/upload-artifact@v4
