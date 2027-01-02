@@ -19,6 +19,7 @@ if (root) {
   /** Loaded lazily: the engine is around 1 MB and most visits never render one. */
   type MermaidEngine = { render: (id: string, code: string) => Promise<{ svg: string }>; initialize: (config: Record<string, unknown>) => void };
   let engine: MermaidEngine | null = null;
+  let engineLoading: Promise<MermaidEngine> | null = null;
   let currentSvg = '';
   let renderToken = 0;
   let timer: number | undefined;
@@ -51,6 +52,8 @@ if (root) {
   const loadEngine = async (): Promise<MermaidEngine> => {
     if (engine) return engine;
     setStatus(zh ? '加载引擎…' : 'loading engine…');
+    if (engineLoading) return engineLoading;
+    engineLoading = (async () => {
     const module = await import('mermaid');
     const instance = (module.default ?? module) as MermaidEngine;
     instance.initialize({
@@ -64,6 +67,8 @@ if (root) {
     });
     engine = instance;
     return instance;
+    })();
+    try { return await engineLoading; } finally { engineLoading = null; }
   };
 
   const syncButtons = () => {
@@ -119,7 +124,7 @@ if (root) {
     window.clearTimeout(timer);
     // Typing pauses are short; 300ms keeps the preview feeling live without
     // re-rendering on every keystroke.
-    if (engine) timer = window.setTimeout(() => void render(), 300);
+    if (engine || engineLoading) timer = window.setTimeout(() => void render(), 300);
   };
 
   const downloadSvg = () => {
@@ -163,8 +168,8 @@ if (root) {
 
   input?.addEventListener('input', schedule);
   input?.addEventListener('keydown', (event) => {
-    // Tab should indent rather than move focus out of the editor.
-    if (event.key !== 'Tab') return;
+    // Tab indents; Shift+Tab remains available to leave the editor.
+    if (event.key !== 'Tab' || event.shiftKey) return;
     event.preventDefault();
     const start = input.selectionStart;
     const end = input.selectionEnd;
