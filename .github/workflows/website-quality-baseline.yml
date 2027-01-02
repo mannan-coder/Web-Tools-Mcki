@@ -29,6 +29,7 @@ jobs:
           node-version: '24'
       - run: npm ci
       - run: npm audit --audit-level=high
+      - run: node --test scripts/finance-calculations.test.mjs
       - run: npm run build
       - run: npm run audit:assets
       - run: npm run audit:seo
