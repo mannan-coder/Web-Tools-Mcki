@@ -84,6 +84,22 @@ jobs:
               }
               await page.close();
             }
+            const interactions=[];
+            try {
+              for(const scenario of ['calculator','mermaid','font-subset']) {
+                const page=await browser.newPage({viewport:{width:390,height:844}});
+                const route='/en/'+({calculator:'web-calculator',mermaid:'mermaid-editor','font-subset':'font-subset'}[scenario])+'/';
+                try {
+                  await page.goto(base+route,{waitUntil:'load'});
+                  const start=Date.now();
+                  if(scenario==='calculator') { await page.locator('[data-expression]').fill('1+2*3'); await page.locator('[data-expression]').press('Enter'); await page.waitForFunction(()=>document.querySelector('[data-result]')?.textContent?.trim()==='7' && document.querySelector('[data-result]')?.getAttribute('data-official')==='true'); }
+                  if(scenario==='mermaid') { await page.locator('[data-input]').fill('graph TD\n A-->B'); await page.locator('[data-render]').click(); await page.waitForFunction(()=>!document.querySelector('[data-export-svg]')?.disabled,{},{timeout:60000}); }
+                  if(scenario==='font-subset') { await page.locator('[data-sample]').click(); await page.locator('[data-result]').waitFor({state:'visible',timeout:60000}); }
+                  interactions.push({scenario,route,passed:true,elapsedMs:Date.now()-start,resources:await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>({url:e.name,transferBytes:e.transferSize,durationMs:e.duration})))});
+                } catch(error) { interactions.push({scenario,route,passed:false,error:String(error)}); } finally { await page.close(); }
+              }
+            } finally { writeFileSync('release-report/interactive-performance.json',JSON.stringify(interactions,null,2)); console.table(interactions.map(({resources,...r})=>r)); }
+            if(interactions.some(r=>!r.passed)) process.exitCode=1;
           } finally { await browser.close(); writeFileSync('release-report/mobile-browser.json',JSON.stringify(findings,null,2)); writeFileSync('release-report/accessibility-browser.json',JSON.stringify(accessibility,null,2)); writeFileSync('release-report/network-browser.json',JSON.stringify(network,null,2)); writeFileSync('release-report/performance-lab.json',JSON.stringify(performanceLab,null,2)); }
           console.log('Mobile viewport checks:',findings.length,'overflow findings:',findings.filter(f=>f.overflow>1).length);
           console.table(findings.filter(f=>f.overflow>1 || f.smallButtons>0));
