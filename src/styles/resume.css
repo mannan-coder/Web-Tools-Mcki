@@ -98,7 +98,7 @@
   letter-spacing: .06em;
   text-transform: uppercase;
 }
-.rs-pane-label span { color: var(--line-strong); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.rs-pane-label span { color: var(--muted); font-weight: 600; letter-spacing: 0; text-transform: none; }
 
 .rs-editor-panel textarea {
   width: 100%;
