@@ -144,7 +144,7 @@
 .is-ghost .pdf-file-info span,
 .is-ghost .pdf-plan-meta,
 .is-ghost .pdf-page-caption,
-.is-ghost .pdf-info-key { color: var(--line-strong); }
+.is-ghost .pdf-info-key { color: var(--muted); }
 .pdf-file-thumb.is-ghost,
 .pdf-page.is-ghost .pdf-page-frame { border: 1px dashed var(--line-strong); background: var(--canvas); }
 
