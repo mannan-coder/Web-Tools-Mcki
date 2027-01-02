@@ -548,7 +548,7 @@ if (workspace) {
       editorKey = nextId;
       editorConfig = editorLanguages[nextId];
       for (const other of workspace.querySelectorAll<HTMLButtonElement>('.tool-tab')) {
-        other.setAttribute('aria-selected', String(other === tab));
+        other.setAttribute(other.hasAttribute('aria-pressed') ? 'aria-pressed' : 'aria-selected', String(other === tab));
       }
       // The other direction reads a different format, so load that direction's sample
       // instead of leaving a payload the new parser cannot read.
