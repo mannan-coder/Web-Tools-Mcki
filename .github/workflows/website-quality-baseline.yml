@@ -32,6 +32,22 @@ jobs:
       - run: npm run build
       - run: npm run audit:assets
       - run: npm run audit:seo
+      - name: Publisher readiness source checks
+        run: |
+          npm run verify:tool-content
+          npm run verify:editorial
+          npm run verify:content-seo
+          npm run verify:release-safety
+          node --input-type=module <<'JS'
+          import {readFileSync,existsSync,writeFileSync} from 'node:fs';
+          const site=JSON.parse(readFileSync('site.json','utf8'));
+          const required=['en/about','en/contact','en/privacy','editorial-standards'];
+          const pages=required.map(route=>({route,present:existsSync('dist/'+route+'/index.html')}));
+          const privacy=pages[2].present?readFileSync('dist/en/privacy/index.html','utf8'):'';
+          const report={pages,contactConfigured:/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(site.contactEmail||''),privacyDisclosures:['cookies','advertising','partner-sites','local storage'].map(term=>({term,present:privacy.toLowerCase().includes(term)})),adsTxtPresent:existsSync('dist/ads.txt'),manualPending:['Mailbox delivery','Live crawlability','Independent editorial and license review','Publisher ID and authorized ads.txt when applicable','Certified CMP where required before ad serving','AdSense review']};
+          writeFileSync('release-report/publisher-readiness.json',JSON.stringify(report,null,2));
+          if(pages.some(p=>!p.present)||!report.contactConfigured||report.privacyDisclosures.some(p=>!p.present)) throw new Error('Publisher readiness source checks failed');
+          JS
       - name: Browser mobile viewport audit
         run: |
           mkdir -p /tmp/mcki-browser-audit
