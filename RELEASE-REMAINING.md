@@ -33,3 +33,7 @@ Historical release notes retain their original dates and counts. Update this che
 - [Production #462](https://github.com/mannan-coder/Web-Tools-Mcki/actions/runs/53308482166) passed. [Quality #58](https://github.com/mannan-coder/Web-Tools-Mcki/actions/runs/53308482156) failed: 11 of 16 functional scenarios passed; binary, hex, CSV, URL encoder and TOML timed out. Mobile 567/567, axe 378/378, initial network, lab and internal link checks passed recorded thresholds.
 - Source fix 3cb28dd adds debounced live conversion to five affected workspaces; fresh CI pending. 98 existing tools still lack scenarios in this browser suite. Do not deploy until failed scenarios are resolved and release gates satisfied.
 - New-tool expansion: proposed 200-tool milestone (86 net additions), not yet a verified backlog. Inventory existing slugs, deduplicate candidates, validate demand and feasibility, then implement tested batches with unique content and registry integration. No new tool added in this checkpoint.
+
+## Follow-up verification
+- Quality [#59](https://github.com/mannan-coder/Web-Tools-Mcki/actions/runs/53321653461) browser quality job completed successfully after live conversion fix. Production #463 was cancelled, not a pass.
+- New-tool candidate register: [NEW-TOOLS-REGISTER.md](NEW-TOOLS-REGISTER.md), 86 proposed additions, no exact slug collisions against 114 existing workspaces. No new public tool implemented yet.
