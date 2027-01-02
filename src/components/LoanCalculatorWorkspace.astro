@@ -68,7 +68,7 @@ const termLabel = (months: number) => `${months} ${zh ? '期' : 'months'} · ${m
 
   <section class="loan-block">
     <h2>{zh ? '按年还款明细' : 'Yearly schedule'}</h2>
-    <div class="loan-table-wrap">
+    <div class="loan-table-wrap" tabindex="0" role="region" aria-label={locale === 'zh' ? '贷款还款表' : 'Loan repayment table'}>
       <table class="loan-table">
         <thead>
           <tr>
