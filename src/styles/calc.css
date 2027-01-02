@@ -32,8 +32,8 @@
   font: 1.02rem/1.5 var(--font-mono);
   text-align: right;
 }
-.calc-expression:focus { outline: none; }
-.calc-expression::placeholder { color: var(--line-strong); }
+.calc-expression:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.calc-expression::placeholder { color: var(--muted); }
 .calc-result {
   min-height: 2rem;
   color: var(--text);
@@ -89,7 +89,7 @@
   letter-spacing: .06em;
   text-transform: uppercase;
 }
-.calc-history-head h2 span { color: var(--line-strong); }
+.calc-history-head h2 span { color: var(--muted); }
 .calc-history-empty { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.6; }
 .calc-history-list { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
 
