@@ -56,7 +56,7 @@ const zh = locale === 'zh';
         <span>{zh ? '只看多音字' : 'Polyphonic only'}</span>
       </label>
     </div>
-    <div class="ce-table-wrap">
+    <div class="ce-table-wrap" tabindex="0" role="region" aria-label={locale === 'zh' ? '拼音参考表' : 'Pinyin reference table'}>
       <table class="ce-table">
         <thead>
           <tr>
