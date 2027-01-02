@@ -85,7 +85,7 @@
 .rs-preview td { padding: 8px; border: 1px solid #bdc3c7; text-align: left; }
 .rs-preview th { background: #f2f2f2; font-weight: 700; }
 
-.rs-preview a { color: #17679b; }
+.rs-preview a { text-decoration: underline; color: #17679b; }
 .rs-preview hr {
   height: 1px;
   margin: 1em 0;
@@ -243,7 +243,7 @@
   .rs-preview p,
   .rs-preview li { orphans: 3; widows: 3; }
   .rs-preview pre { white-space: pre-wrap !important; }
-  .rs-preview a { text-decoration: underline !important; }
+  .rs-preview a { text-decoration: underline; text-decoration: underline !important; }
 
   * {
     -webkit-print-color-adjust: exact !important;
