@@ -11,6 +11,9 @@ on:
       - 'package*.json'
       - 'astro.config.*'
   workflow_dispatch:
+concurrency:
+  group: website-quality-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -53,8 +56,13 @@ jobs:
                 await page.evaluate(()=>document.fonts.ready);
                 if (width===390) {
                   await page.addScriptTag({path:'/tmp/mcki-browser-audit/node_modules/axe-core/axe.min.js'});
+                  for (const theme of ['light','dark']) {
+                    await page.evaluate(theme=>{ if(document.documentElement.dataset.theme!==theme) document.querySelector('.mcki-theme')?.click(); },theme);
+                    await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
+                    await page.evaluate(()=>document.fonts.ready);
                   const result=await page.evaluate(async()=>await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
-                  accessibility.push({route,violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:result.incomplete.map(v=>({id:v.id,nodes:v.nodes.length}))});
+                  accessibility.push({route,theme,violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:result.incomplete.map(v=>({id:v.id,nodes:v.nodes.length}))});
+                  }
                 }
                 const metrics=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,smallButtons:[...document.querySelectorAll('button')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&(r.width<24||r.height<24)}).length}));
                 findings.push({route,width,status:response?.status(),overflow:Math.max(0,metrics.scrollWidth-metrics.width),smallButtons:metrics.smallButtons});
@@ -64,7 +72,8 @@ jobs:
           } finally { await browser.close(); writeFileSync('release-report/mobile-browser.json',JSON.stringify(findings,null,2)); writeFileSync('release-report/accessibility-browser.json',JSON.stringify(accessibility,null,2)); }
           console.log('Mobile viewport checks:',findings.length,'overflow findings:',findings.filter(f=>f.overflow>1).length);
           console.table(findings.filter(f=>f.overflow>1 || f.smallButtons>0));
-          console.log('Accessibility routes:',accessibility.length,'routes with violations:',accessibility.filter(a=>a.violations.length).length);
+          console.log('Accessibility route/theme checks:',accessibility.length,'checks with violations:',accessibility.filter(a=>a.violations.length).length);
+          if(accessibility.length!==routes.length*2) throw new Error('Incomplete theme accessibility coverage');
           const counts={}; for(const a of accessibility) for(const v of a.violations) counts[v.id]=(counts[v.id]||0)+v.nodes.length; console.table(counts);
           if(findings.some(f=>f.status!==200 || f.overflow>1 || f.smallButtons>0)) {
             console.error('Mobile regression: HTTP status, horizontal overflow or button sizing failed');
