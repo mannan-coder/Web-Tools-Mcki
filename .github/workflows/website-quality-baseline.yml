@@ -97,6 +97,9 @@ jobs:
                   for (const theme of ['light','dark']) {
                     await page.evaluate(theme=>{ if(document.documentElement.dataset.theme!==theme) document.querySelector('.mcki-theme')?.click(); },theme);
                     await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
+                    await page.emulateMedia({reducedMotion:'reduce'});
+                    await page.evaluate(async()=>{await Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})));});
+                    await page.waitForTimeout(350);
                     await page.evaluate(()=>document.fonts.ready);
                   const result=await page.evaluate(async()=>await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
                   accessibility.push({route,theme,violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:result.incomplete.map(v=>({id:v.id,nodes:v.nodes.length}))});
