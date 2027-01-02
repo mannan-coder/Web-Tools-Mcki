@@ -112,9 +112,9 @@ jobs:
             }
             const interactions=[];
             try {
-              for(const scenario of ['calculator','mermaid','font-subset','binary-text','hex-text','csv-json']) {
+              for(const scenario of ['calculator','mermaid','font-subset','binary-text','hex-text','csv-json','base64','url-encoder','json-formatter','uuid-generator']) {
                 const page=await browser.newPage({viewport:{width:390,height:844}});
-                const route='/en/'+({calculator:'web-calculator',mermaid:'mermaid-editor','font-subset':'font-subset','binary-text':'binary-text','hex-text':'hex-text','csv-json':'csv-json'}[scenario])+'/';
+                const route='/en/'+({calculator:'web-calculator',mermaid:'mermaid-editor','font-subset':'font-subset','binary-text':'binary-text','hex-text':'hex-text','csv-json':'csv-json','base64':'base64','url-encoder':'url-encoder','json-formatter':'json-formatter','uuid-generator':'uuid-generator'}[scenario])+'/';
                 try {
                   await page.goto(base+route,{waitUntil:'load'});
                   const start=Date.now();
@@ -136,6 +136,26 @@ jobs:
                     await page.locator('[data-tab-id="csv-to-json"]').click();
                     await page.locator('.tool-input').fill('name\nAlice');
                     await page.waitForFunction(()=>{try{return JSON.parse(document.querySelector('.tool-output').value)[0].name==='Alice';}catch{return false;}});
+                  }
+                  if(scenario==='base64' || scenario==='url-encoder') {
+                    const b64=scenario==='base64';
+                    const plain=b64?'Hello':'a b&c';
+                    const encoded=b64?'SGVsbG8=':'a%20b%26c';
+                    await page.locator('.tool-input').fill(plain);
+                    await page.waitForFunction(expected=>document.querySelector('.tool-output')?.value===expected,encoded);
+                    await page.locator('button[data-action="1"][aria-pressed]').click();
+                    await page.locator('.tool-input').fill(encoded);
+                    await page.waitForFunction(expected=>document.querySelector('.tool-output')?.value===expected,plain);
+                  }
+                  if(scenario==='json-formatter') {
+                    await page.locator('#jf-input').fill('{ "a": 1, "b": [2, 3] }');
+                    await page.locator('button[data-action="1"]').click();
+                    await page.waitForFunction(()=>document.querySelector('#jf-output')?.value==='{"a":1,"b":[2,3]}');
+                  }
+                  if(scenario==='uuid-generator') {
+                    await page.locator('.uu-count').selectOption('5');
+                    await page.locator('[data-generate]').click();
+                    await page.waitForFunction(()=>{const values=[...document.querySelectorAll('.uu-value')].map(e=>e.textContent);return values.length===5 && new Set(values).size===5 && values.every(v=>/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v));});
                   }
                   interactions.push({scenario,route,passed:true,elapsedMs:Date.now()-start,resources:await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>({url:e.name,transferBytes:e.transferSize,durationMs:e.duration})))});
                 } catch(error) { interactions.push({scenario,route,passed:false,error:String(error)}); } finally { await page.close(); }
