@@ -91,7 +91,7 @@
   border-style: dashed;
   background: color-mix(in srgb, var(--canvas) 55%, transparent);
 }
-.gif-frame.is-placeholder .gif-frame-order { color: var(--line-strong); }
+.gif-frame.is-placeholder .gif-frame-order { color: var(--muted); }
 .gif-frame.is-placeholder .gif-frame-name { color: var(--muted); }
 .gif-frame.is-placeholder .gif-frame-delay { font-style: italic; }
 
