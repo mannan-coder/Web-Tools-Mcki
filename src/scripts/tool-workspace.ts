@@ -591,6 +591,23 @@ if (workspace) {
     control.addEventListener('input', scheduleRun);
   });
 
+  // Live conversion for workspaces whose explicit run control is hidden.
+  // Read the current action at execution time, not the initial direction.
+  const hiddenRun = workspace.querySelector<HTMLButtonElement>('[data-run][hidden]');
+  if (hiddenRun && ['binary-text', 'hex-text', 'csv-json', 'toml-json', 'url-encoder'].includes(workspace.dataset.slug ?? '')) {
+    let liveTimer = 0;
+    input?.addEventListener('input', () => {
+      window.clearTimeout(liveTimer);
+      liveTimer = window.setTimeout(() => {
+        void run(Number(workspace.dataset.fixedAction ?? hiddenRun.dataset.action ?? '0'));
+      }, 180);
+    });
+    workspace.querySelectorAll('.tool-tab, .wk-segment button').forEach(button => {
+      button.addEventListener('click', () => window.clearTimeout(liveTimer));
+    });
+    workspace.querySelector('.clear-tool')?.addEventListener('click', () => window.clearTimeout(liveTimer));
+  }
+
   applyLanguages();
   refreshEditors();
 
