@@ -56,7 +56,7 @@ jobs:
           npm run preview -- --host 127.0.0.1 > /tmp/mcki-preview.log 2>&1 &
           node --input-type=module <<'JS'
           import { chromium } from '/tmp/mcki-browser-audit/node_modules/playwright/index.mjs';
-          import { writeFileSync, readdirSync, statSync } from 'node:fs';
+          import { writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
           const base = 'http://127.0.0.1:4321';
           for (let i=0;i<60;i++) { try { if ((await fetch(base)).ok) break; } catch {} await new Promise(r=>setTimeout(r,1000)); }
           const browser = await chromium.launch();
@@ -65,6 +65,9 @@ jobs:
           const findings=[];
           const accessibility=[];
           const network=[];
+          const internalLinks=[];
+          const contentInventory=[];
+          const routeSet=new Set(routes.map(r=>r.replace(/\/$/,'')||'/'));
           const performanceLab=[];
           const assetSizes=new Map(readdirSync('dist',{recursive:true}).filter(p=>/\.(?:js|mjs|wasm|css)$/.test(p)).map(p=>['/'+p,statSync('dist/'+p).size]));
           try {
@@ -83,6 +86,9 @@ jobs:
                   await page.waitForTimeout(500);
                   const lab=await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];const fcp=performance.getEntriesByName('first-contentful-paint')[0];return {lcpMs:window.__mckiLab?.lcp??null,cls:window.__mckiLab?.cls??null,fcpMs:fcp?.startTime??null,ttfbMs:n?.responseStart??null,loadMs:n?.loadEventEnd??null};});
                   performanceLab.push({route,...lab});
+                  const editorial=await page.evaluate(()=>{const main=document.querySelector('main')||document.body;return {title:document.title,h1:[...main.querySelectorAll('h1')].map(e=>e.textContent.trim()),words:(main.innerText.match(/\\S+/g)||[]).length,links:[...document.querySelectorAll('a[href]')].map(a=>({href:a.href,text:a.textContent.trim()}))};});
+                  contentInventory.push({route,title:editorial.title,h1:editorial.h1,visibleWords:editorial.words});
+                  for(const link of editorial.links){let u;try{u=new URL(link.href);}catch{continue;}if(u.origin!==base)continue;const target=u.pathname.replace(/\/$/,'')||'/';if(!routeSet.has(target)&&!existsSync('dist'+u.pathname))internalLinks.push({route,target,text:link.text});}
                   const resources=await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>({url:e.name,initiator:e.initiatorType,transferBytes:e.transferSize,encodedBytes:e.encodedBodySize,decodedBytes:e.decodedBodySize,durationMs:Math.round(e.duration)})));
                   const assets=resources.filter(e=>new URL(e.url).origin===base && assetSizes.has(new URL(e.url).pathname)).map(e=>({...e,path:new URL(e.url).pathname,buildBytes:assetSizes.get(new URL(e.url).pathname)}));
                   network.push({route,assets,heavyAssets:assets.filter(e=>e.buildBytes>500000 && /\.(?:js|mjs|wasm)$/.test(e.path))});
@@ -116,7 +122,7 @@ jobs:
               }
             } finally { writeFileSync('release-report/interactive-performance.json',JSON.stringify(interactions,null,2)); console.table(interactions.map(({resources,...r})=>r)); }
             if(interactions.some(r=>!r.passed)) process.exitCode=1;
-          } finally { await browser.close(); writeFileSync('release-report/mobile-browser.json',JSON.stringify(findings,null,2)); writeFileSync('release-report/accessibility-browser.json',JSON.stringify(accessibility,null,2)); writeFileSync('release-report/network-browser.json',JSON.stringify(network,null,2)); writeFileSync('release-report/performance-lab.json',JSON.stringify(performanceLab,null,2)); }
+          } finally { await browser.close(); writeFileSync('release-report/mobile-browser.json',JSON.stringify(findings,null,2)); writeFileSync('release-report/accessibility-browser.json',JSON.stringify(accessibility,null,2)); writeFileSync('release-report/network-browser.json',JSON.stringify(network,null,2)); writeFileSync('release-report/performance-lab.json',JSON.stringify(performanceLab,null,2)); writeFileSync('release-report/internal-links.json',JSON.stringify(internalLinks,null,2)); writeFileSync('release-report/content-inventory.json',JSON.stringify(contentInventory,null,2)); }
           console.log('Mobile viewport checks:',findings.length,'overflow findings:',findings.filter(f=>f.overflow>1).length);
           console.table(findings.filter(f=>f.overflow>1 || f.smallButtons>0));
           console.log('Accessibility route/theme checks:',accessibility.length,'checks with violations:',accessibility.filter(a=>a.violations.length).length);
@@ -126,6 +132,8 @@ jobs:
           if(network.length!==routes.length) throw new Error('Incomplete network audit');
           console.log('Lab performance routes:',performanceLab.length,'LCP above 2500ms:',performanceLab.filter(r=>r.lcpMs!==null&&r.lcpMs>2500).length,'CLS above 0.1:',performanceLab.filter(r=>r.cls!==null&&r.cls>0.1).length,'Missing LCP:',performanceLab.filter(r=>r.lcpMs===null).length);
           if(performanceLab.length!==routes.length) throw new Error('Incomplete lab performance coverage');
+          console.log('Content inventory routes:',contentInventory.length,'unresolved internal link occurrences:',internalLinks.length);
+          if(contentInventory.length!==routes.length) throw new Error('Incomplete content inventory');
           const counts={}; for(const a of accessibility) for(const v of a.violations) counts[v.id]=(counts[v.id]||0)+v.nodes.length; console.table(counts);
           if(findings.some(f=>f.status!==200 || f.overflow>1 || f.smallButtons>0)) {
             console.error('Mobile regression: HTTP status, horizontal overflow or button sizing failed');
