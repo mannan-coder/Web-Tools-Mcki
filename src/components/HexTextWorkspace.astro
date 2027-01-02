@@ -34,8 +34,8 @@ const hexSample = '54 6f 6f 6c 73 74 61 63 6b';
   <div class="wk-bar">
     <div class="wk-actions">
       <div class="wk-segment" role="group" aria-label={zh ? '转换方向' : 'Direction'}>
-        <button class="tool-tab" type="button" data-tab-id="text-to-hex" data-tab-engine="text-to-hex" data-tab-action="0" data-tab-default={textSample} aria-selected="true">{zh ? '文本转十六进制' : 'Text → Hex'}</button>
-        <button class="tool-tab" type="button" data-tab-id="hex-to-text" data-tab-engine="hex-to-text" data-tab-action="0" data-tab-default={hexSample} aria-selected="false">{zh ? '十六进制转文本' : 'Hex → Text'}</button>
+        <button class="tool-tab" type="button" data-tab-id="text-to-hex" data-tab-engine="text-to-hex" data-tab-action="0" data-tab-default={textSample} aria-pressed="true">{zh ? '文本转十六进制' : 'Text → Hex'}</button>
+        <button class="tool-tab" type="button" data-tab-id="hex-to-text" data-tab-engine="hex-to-text" data-tab-action="0" data-tab-default={hexSample} aria-pressed="false">{zh ? '十六进制转文本' : 'Hex → Text'}</button>
       </div>
       <button class="wk-link conv-reconvert" type="button">{zh ? '重新转换' : 'Convert again'}</button>
       <button class="wk-btn" type="button" data-action="0" data-run data-reconvert hidden aria-hidden="true" tabindex="-1"></button>
