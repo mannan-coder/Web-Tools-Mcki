@@ -66,7 +66,10 @@ jobs:
           console.table(findings.filter(f=>f.overflow>1 || f.smallButtons>0));
           console.log('Accessibility routes:',accessibility.length,'routes with violations:',accessibility.filter(a=>a.violations.length).length);
           const counts={}; for(const a of accessibility) for(const v of a.violations) counts[v.id]=(counts[v.id]||0)+v.nodes.length; console.table(counts);
-          if(findings.some(f=>f.status!==200)) process.exitCode=1;
+          if(findings.some(f=>f.status!==200 || f.overflow>1 || f.smallButtons>0)) {
+            console.error('Mobile regression: HTTP status, horizontal overflow or button sizing failed');
+            process.exitCode=1;
+          }
           JS
       - uses: actions/upload-artifact@v4
         if: always()
