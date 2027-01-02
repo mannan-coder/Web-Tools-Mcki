@@ -1,7 +1,7 @@
 /* HTTP status code reference. Static page: navigation is plain anchors. */
 
 :root { --hs-1: #5b9bd5; --hs-2: #16b887; --hs-3: #d8a02f; --hs-4: #e8833a; --hs-5: #ef6b73; }
-:root[data-theme="light"] { --hs-1: #2b6cb0; --hs-2: #0c9269; --hs-3: #8a5f00; --hs-4: #b45309; --hs-5: #ce3f4c; }
+:root[data-theme="light"] { --hs-1: #23558b; --hs-2: #087052; --hs-3: #8a5f00; --hs-4: #91420a; --hs-5: #a82c38; }
 
 .hs { position: relative; }
 
