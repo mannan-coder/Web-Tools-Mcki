@@ -101,7 +101,7 @@ const zh = locale === 'zh';
 
   <section class="tax-block">
     <h2>{zh ? '月度累计预扣明细' : 'Monthly withholding schedule'}</h2>
-    <div class="tax-table-wrap">
+    <div class="tax-table-wrap" tabindex="0" role="region" aria-label={locale === 'zh' ? '税费计算表' : 'Tax calculation table'}>
       <table class="tax-table">
         <thead>
           <tr>
