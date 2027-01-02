@@ -791,3 +791,12 @@ body { font-size: 16px; line-height: 1.65; }
   .legal-page.info-page > .info-body > .info-grid { grid-template-columns: minmax(0, 1fr); }
   .legal-page.info-page > .info-hero .info-action { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 }
+
+/* Keep keyboard focus visible below the sticky header and in high-contrast mode. */
+html { scroll-padding-top: 88px; }
+#main-content { scroll-margin-top: 8px; }
+@media (max-width: 760px) { html { scroll-padding-top: 76px; } }
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight !important; outline-offset: 3px; }
+  .skip-to-content:focus { background: Canvas; color: CanvasText; border: 2px solid Highlight; }
+}
