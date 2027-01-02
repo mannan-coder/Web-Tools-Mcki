@@ -29,6 +29,34 @@ jobs:
       - run: npm run build
       - run: npm run audit:assets
       - run: npm run audit:seo
+      - name: Browser mobile viewport audit
+        run: |
+          npm exec --yes --package=@playwright/test@1.58.2 -- playwright install --with-deps chromium
+          mkdir -p /tmp/mcki-browser-audit
+          npm install --prefix /tmp/mcki-browser-audit --no-save --ignore-scripts playwright@1.58.2
+          npm run preview -- --host 127.0.0.1 > /tmp/mcki-preview.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from '/tmp/mcki-browser-audit/node_modules/playwright/index.mjs';
+          import { writeFileSync, readdirSync, existsSync } from 'node:fs';
+          const base = 'http://127.0.0.1:4321';
+          for (let i=0;i<60;i++) { try { if ((await fetch(base)).ok) break; } catch {} await new Promise(r=>setTimeout(r,1000)); }
+          const browser = await chromium.launch();
+          const routes = ['/', ...readdirSync('dist/en',{withFileTypes:true}).filter(e=>e.isDirectory() && existsSync('dist/en/'+e.name+'/index.html')).map(e=>'/en/'+e.name+'/')];
+          const findings=[];
+          try {
+            for (const width of [320,390,768]) {
+              const page=await browser.newPage({viewport:{width,height:844}});
+              for (const route of routes) {
+                const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
+                const metrics=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,smallButtons:[...document.querySelectorAll('button')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&(r.width<24||r.height<24)}).length}));
+                findings.push({route,width,status:response?.status(),overflow:Math.max(0,metrics.scrollWidth-metrics.width),smallButtons:metrics.smallButtons});
+              }
+              await page.close();
+            }
+          } finally { await browser.close(); writeFileSync('release-report/mobile-browser.json',JSON.stringify(findings,null,2)); }
+          console.log('Mobile viewport checks:',findings.length,'overflow findings:',findings.filter(f=>f.overflow>1).length);
+          if(findings.some(f=>f.status!==200)) process.exitCode=1;
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
