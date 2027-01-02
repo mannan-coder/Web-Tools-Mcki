@@ -168,8 +168,9 @@ if (root) {
 
   input?.addEventListener('input', schedule);
   input?.addEventListener('keydown', (event) => {
-    // Tab indents; Shift+Tab remains available to leave the editor.
-    if (event.key !== 'Tab' || event.shiftKey) return;
+    // Preserve native forward/backward Tab navigation; Alt+Tab is reserved by the OS.
+    // Use Ctrl+Alt+I for optional indentation without trapping keyboard focus.
+    if (event.key.toLowerCase() !== 'i' || !event.ctrlKey || !event.altKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     const start = input.selectionStart;
     const end = input.selectionEnd;
